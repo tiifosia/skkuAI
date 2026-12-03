@@ -72,7 +72,7 @@ print(1 + 2)`,
         { type: 'mc', q: '`print("1 + 2")`를 실행하면 화면에 무엇이 나올까요?', choices: ['`3`', '`1 + 2`', '`"1 + 2"`', '아무것도 안 나온다'], answer: 1, explain: '따옴표 안은 글자 그대로 출력돼요. 따옴표 자체는 출력되지 않아요.' },
         { type: 'ox', q: '컴퓨터는 코드를 위에서 아래로 한 줄씩 차례대로 실행한다.', answer: true, explain: '맞아요. 순서가 바뀌면 결과도 바뀌어요.' },
         { type: 'output', code: `print(3 + 4)`, answer: '7', explain: '따옴표가 없으니 3 + 4를 계산한 7이 출력돼요.' },
-        { type: 'output', code: `print("2 * 3")`, answer: '2 * 3', explain: '따옴표 안은 계산하지 않고 글자 그대로 출력해요.' },
+        { type: 'output', code: `print("2 * 3")`, answer: '2 * 3', looseSpace: true, explain: '따옴표 안은 계산하지 않고 글자 그대로 출력해요.' },
         { type: 'blank', q: '화면에 Hello를 출력하려면 빈칸에 무엇을 써야 할까요?', code: `___("Hello")`, options: ['print', 'show', 'input', 'say'], answer: ['print'], explain: '화면에 출력하는 명령은 `print`예요.' },
         { type: 'order', q: '"하나 → 둘 → 셋" 순서로 출력되도록 줄을 쌓으세요.', lines: ['print("하나")', 'print("둘")', 'print("셋")'], explain: '코드는 위에서 아래로 실행되니까 출력하고 싶은 순서대로 쓰면 돼요.' },
         { type: 'match', pairs: [['프로그램', '컴퓨터에게 시킬 일을 순서대로 적은 것'], ['코딩', '명령을 작성하는 일'], ['출력', '결과를 화면에 보여 주는 것'], ['파이썬', '우리가 배울 프로그래밍 언어']], explain: '이 네 낱말은 앞으로 계속 나와요.' },
@@ -331,7 +331,7 @@ print("내년 : " + ___(___(year) + 1))`, options: ['str', 'int', 'print', 'inpu
         { type: 'mc', q: '`Print("hi")`를 실행하면?', choices: ['`hi`', '`Print("hi")`', '에러가 난다', '`hi`가 두 번 출력된다'], answer: 2, explain: '대소문자를 구분하므로 `Print`는 없는 이름 → NameError.' },
         { type: 'output', code: `print("가", "나", sep="")
 print("다", end="!")
-print("라")`, answer: '가나\n다!라', explain: '첫 줄은 구분자가 없어 "가나". 둘째 줄은 끝 문자가 "!"라서 줄이 안 바뀌고 "라"가 이어져요.' },
+print("라")`, answer: '가나\n다!라', strictSpace: true, explain: '첫 줄은 구분자가 없어 "가나". 둘째 줄은 끝 문자가 "!"라서 줄이 안 바뀌고 "라"가 이어져요.' },
         { type: 'ox', q: '`>>>` 프롬프트에서 명령을 입력할 때는 일반적으로 첫 칸부터 입력한다.', answer: true, explain: '블록이 아닌데 앞에 공백을 넣으면 IndentationError가 나요.' },
         { type: 'output', code: `year = "2021"
 print("내년 : " + str(int(year) + 1))`, answer: '내년 : 2022', explain: 'int로 숫자로 바꿔 1을 더하고, str로 다시 문자열로 바꿔 이어 붙여요.' },
@@ -816,7 +816,7 @@ print(a)`, answer: '14', explain: '10 - 3 = 7, 7 × 2 = 14' },
         { type: 'mc', q: '정수 x가 **짝수**인지 확인하는 식은?', choices: ['`x % 2 == 0`', '`x / 2 == 0`', '`x // 2 == 1`', '`x ** 2 == 0`'], answer: 0, explain: '2로 나눈 나머지가 0이면 짝수예요.' },
         { type: 'output', code: `s1 = "대한민국"
 s2 = "만세"
-print(s1 + s2)`, answer: '대한민국만세', explain: '문자열 + 문자열 = 연결 (사이에 공백 없음)' },
+print(s1 + s2)`, answer: '대한민국만세', strictSpace: true, explain: '문자열 + 문자열 = 연결 (사이에 공백 없음)' },
         { type: 'blank', q: '`korea2002`가 출력되도록 빈칸을 채우세요.', code: `print("korea" + ___(2002))`, options: ['str', 'int', 'float', 'print'], answer: ['str'], explain: '숫자 2002를 문자열 "2002"로 바꿔야 연결할 수 있어요.' },
         { type: 'mc', q: '대입 연산자 `=`에 대한 설명으로 옳은 것은?', choices: ['`변수 = 수식` 형태로, 오른쪽을 계산해 왼쪽 변수에 저장한다', '양쪽 값이 같은지 비교한다', '변수의 타입을 미리 정해야 쓸 수 있다', '왼쪽 값을 오른쪽 변수에 넣는다'], answer: 0, explain: '대입되는 값에 따라 변수 타입이 결정돼요. 비교는 ==.' },
         { type: 'output', code: `print(10 + float("314e-2"))`, answer: '13.14', explain: '"314e-2" = 314 × 10⁻² = 3.14 → 10 + 3.14' },

@@ -155,18 +155,23 @@
   /* ───────────── 저장 ───────────── */
   const KEY = 'pyquest.v1';
   const DEFAULT = {
-    name: '', xp: 0, stages: {}, wrong: {}, lessonsDone: {}, lessonPos: {}, seen: {}, labCode: null, resume: null,
+    name: '', xp: 0, stages: {}, wrong: {}, lessonsDone: {}, lessonPos: {}, seen: {}, labCode: null, resumes: {},
     settings: { sound: true, unlockAll: false },
     onboarded: false, exams: [], streak: { day: '', count: 0 }, answered: 0, correct: 0,
   };
+  let lastRaw = null; // 이 탭이 마지막으로 읽거나 쓴 저장본
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
+      lastRaw = raw;
       if (raw) {
         const d = JSON.parse(raw);
         const s = Object.assign(clone(DEFAULT), d);
         s.settings = Object.assign({}, DEFAULT.settings, d.settings || {});
-        ['stages', 'wrong', 'lessonsDone', 'lessonPos', 'seen'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
+        ['stages', 'wrong', 'lessonsDone', 'lessonPos', 'seen', 'resumes'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
+        // 예전 버전은 풀던 도전을 하나(resume)만 저장했다 → 스테이지별 저장(resumes)으로 옮겨 담는다
+        if (s.resume && typeof s.resume === 'object' && s.resume.stageId && !s.resumes[s.resume.stageId]) s.resumes[s.resume.stageId] = s.resume;
+        delete s.resume;
         if (!Array.isArray(s.exams)) s.exams = [];
         return s;
       }
@@ -175,7 +180,7 @@
   }
   let S = load();
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 무시 */ }
+    try { const raw = JSON.stringify(S); localStorage.setItem(KEY, raw); lastRaw = raw; } catch (e) { /* 무시 */ }
   }
 
   /* ───────────── 레벨 ───────────── */
@@ -272,12 +277,20 @@
     });
   }
 
+  // 도전 도중에 나갈 때의 안내: 스테이지 도전만 이어 풀기가 되고, 틀린 문제는 어느 모드든 오답노트에 이미 저장돼 있다
+  function quitMessage(se) {
+    return se && se.mode === 'stage'
+      ? '지금까지 푼 기록은 저장돼요. 지도에서 이 스테이지를 다시 누르면 이어서 풀 수 있어요.'
+      : '이번 ' + ({ boss: '보스전은', exam: '모의고사는', review: '복습은' }[se && se.mode] || '풀이는') + ' 처음부터 다시 시작해야 해요. 지금까지 틀린 문제는 오답노트에 저장돼 있어요.';
+  }
+
   /* ───────────── 라우팅 ───────────── */
   let view = { name: 'home' };
   let keyHandler = null;
   const timers = new Set();
   function stopTimers() { timers.forEach((t) => clearInterval(t)); timers.clear(); }
   function go(name, params = {}, opts = {}) {
+    flushLab();
     stopTimers();
     keyHandler = null;
     view = Object.assign({ name }, params);
@@ -292,7 +305,7 @@
     const st = e.state && e.state.pq;
     if (view.name === 'quiz' && SESSION && !SESSION.done) {
       try { history.pushState({ pq: { name: 'quiz' } }, ''); } catch (er) { /* 무시 */ }
-      confirmBox('그만할까요?', '지금 풀던 문제는 저장되지 않아요.', '그만하기', () => {
+      confirmBox('그만할까요?', quitMessage(SESSION), '그만하기', () => {
         SESSION = null;
         if (st && st.name !== 'quiz' && st.name !== 'result') go(st.name, { id: st.id, li: st.li }); else go('home');
       });
@@ -302,6 +315,19 @@
     if (!st || st.name === 'quiz' || st.name === 'result') { go('home', {}, { noPush: true }); return; }
     go(st.name, { id: st.id, li: st.li }, { noPush: true });
   });
+  // 같은 기기에서 탭을 여러 개 열어도 오래된 탭이 새 기록을 덮어쓰지 않도록, 다른 탭이 저장하면 최신 기록을 다시 읽는다
+  function syncFromStorage() {
+    let raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return; }
+    if (raw === lastRaw || raw === null) return; // 저장본이 사라졌으면 이 탭의 기록을 지키고, 다음 저장 때 다시 써 넣는다
+    S = load();
+    if (view.name === 'home' || view.name === 'wrong') render(); else renderTop();
+  }
+  window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) syncFromStorage(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) syncFromStorage(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncFromStorage(); else flushLab(); });
+  window.addEventListener('pagehide', () => flushLab());
+
   function render() {
     document.body.classList.toggle('focus', view.name === 'quiz');
     renderTop();
@@ -358,7 +384,7 @@
       b.onclick = () => {
         const target = b.dataset.go;
         if (view.name === 'quiz' && SESSION && !SESSION.done) {
-          confirmBox('그만할까요?', '지금 풀던 문제는 저장되지 않아요.', '그만하기', () => go(target));
+          confirmBox('그만할까요?', quitMessage(SESSION), '그만하기', () => { SESSION = null; go(target); });
         } else go(target);
       };
     });
@@ -384,7 +410,7 @@
       modal('<h2>풀던 도전이 있어요</h2><p class="muted">' + esc(item.title) + ' · ' + r.idx + ' / ' + r.qids.length + '문제까지 풀었고 하트가 ' + r.hearts + '개 남아 있어요.</p><div class="stack"><button class="btn primary" data-a type="button">이어서 풀기</button><button class="btn" data-b type="button">배우기 카드부터 보기</button><button class="btn ghost" data-c type="button">처음부터 다시 풀기</button></div>', (m, close) => {
         $('[data-a]', m).onclick = () => { close(); resumeStage(item); };
         $('[data-b]', m).onclick = () => { close(); go('stage', { id: item.id, li: 0 }); };
-        $('[data-c]', m).onclick = () => { close(); S.resume = null; save(); startStage(item); };
+        $('[data-c]', m).onclick = () => { close(); delete S.resumes[item.id]; save(); startStage(item); };
       });
       return;
     }
@@ -427,8 +453,9 @@
 
     // 오늘 할 일: 오답 복습, 모의고사 추천
     const todo = [];
-    const rs = S.resume && STAGE[S.resume.stageId] && validResume(S.resume.stageId);
-    if (rs) todo.push({ t: '풀던 도전: ' + STAGE[rs.stageId].title, d: rs.idx + ' / ' + rs.qids.length + '문제까지 풀었어요 · 하트 ' + rs.hearts + '개 남음', b: '이어서 풀기', f: () => resumeStage(STAGE[rs.stageId]) });
+    Object.keys(S.resumes).filter((id) => STAGE[id] && validResume(id)).map((id) => S.resumes[id]).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 3).forEach((rs) => {
+      todo.push({ t: '풀던 도전: ' + STAGE[rs.stageId].num + '. ' + STAGE[rs.stageId].title, d: rs.idx + ' / ' + rs.qids.length + '문제까지 풀었어요 · 하트 ' + rs.hearts + '개 남음', b: '이어서 풀기', f: () => resumeStage(STAGE[rs.stageId]) });
+    });
     const wc = wrongCount();
     if (wc) todo.push({ t: '오답 ' + wc + '개가 기다려요', d: '틀린 문제만 다시 풀어서 오답노트를 비워 보세요.', b: '오답 복습하기', f: () => startReview(Object.keys(S.wrong).filter((k) => QINDEX[k])) });
     const doneWorld = WORLDS.filter((w) => w.stages.every((s) => isCleared(s.id)));
@@ -451,7 +478,8 @@
         const r = rec(item.id);
         const unlocked = isUnlocked(item);
         const cls = ['node', item.kind === 'boss' ? 'boss' : '', r.cleared ? 'cleared' : '', !unlocked ? 'locked' : '', cur && cur.id === item.id ? 'current' : ''].join(' ');
-        const right = r.cleared ? starsHTML(r.stars || 0) : !unlocked ? '<span class="pill">잠김</span>' : cur && cur.id === item.id ? '<span class="pill lav">지금 여기</span>' : '<span class="pill">도전 가능</span>';
+        const rr = item.kind === 'stage' && unlocked && !r.cleared && validResume(item.id);
+        const right = r.cleared ? starsHTML(r.stars || 0) : !unlocked ? '<span class="pill">잠김</span>' : rr ? '<span class="pill lav">이어 풀기 ' + rr.idx + '/' + rr.qids.length + '</span>' : cur && cur.id === item.id ? '<span class="pill lav">지금 여기</span>' : '<span class="pill">도전 가능</span>';
         const qn = item.kind === 'boss' ? '' : ' · 문제 ' + (item.quiz || []).length + '개';
         const b = el('<button class="' + cls + '" type="button"><span class="node-num">' + esc(item.kind === 'boss' ? '♛' : item.num) + '</span><span style="min-width:0"><span class="node-title">' + esc(item.title) + '</span><span class="node-sub" style="display:block">' + esc(item.sub || '') + (item.kind === 'stage' ? qn : '') + '</span></span><span class="node-right">' + right + '</span></button>');
         b.onclick = () => openItem(item);
@@ -723,13 +751,13 @@
   // 문제가 많은 스테이지는 하트도 많이 (20문제까지 5개, 그 위로 4문제당 1개, 최대 9개)
   const heartsFor = (n) => Math.min(9, Math.max(5, Math.ceil(n / 4)));
   function startStage(st) {
-    if (S.resume && S.resume.stageId === st.id) S.resume = null;
+    delete S.resumes[st.id];
     const qs = shuffle(st.quiz.map((q) => q));
     startSession({ mode: 'stage', stageId: st.id, title: st.title, questions: qs, hearts: heartsFor(qs.length) });
   }
   // 도전 도중에 나가도 이어서 풀 수 있도록 저장된 기록
   function validResume(id) {
-    const r = S.resume;
+    const r = S.resumes[id];
     if (!r || r.stageId !== id || !Array.isArray(r.qids) || !r.qids.every((k) => QINDEX[k])) return null;
     if (r.qids.length !== STAGE[id].quiz.length || r.idx >= r.qids.length) return null;
     return r;
@@ -753,8 +781,53 @@
     startSession({ mode: 'exam', title: '모의고사', questions: shuffle(pool).slice(0, n), worldIds });
   }
 
+  /* ───────────── 출력 예측 채점 ─────────────
+     코드에서 의미가 있는 차이(줄 수, 따옴표, 대소문자, 영문·숫자 사이 공백)는 엄격하게,
+     사람이 쓰는 문장(한글) 쪽의 띄어쓰기와 문장 끝 마침표, 휴대폰 키보드가 바꿔 넣는 문자는 너그럽게 본다.
+     문제에 strictSpace: true 가 있으면 띄어쓰기 자체가 문제의 핵심이라 한글 띄어쓰기도 봐주지 않고,
+     looseSpace: true 가 있으면 영문·기호 사이 공백도 봐준다. */
+  function unifyChars(s) {
+    return String(s)
+      .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)) // 전각 → 반각 (한글 자판 Shift+Space)
+      .replace(/[‘’‚‛′]/g, "'") // 스마트 따옴표 (아이폰 등)
+      .replace(/[“”„‟″]/g, '"')
+      .replace(/…/g, '...')
+      .replace(/—/g, '--') // 아이폰은 -- 를 — 로 바꿈
+      .replace(/–/g, '-')
+      .replace(/₩/g, '\\'); // 맥 한글 자판의 ₩ = 역슬래시 키
+  }
   function normalizeOut(s) {
-    return String(s).replace(/\r/g, '').split('\n').map((l) => l.trim().replace(/\s+/g, ' ')).join('\n').replace(/^\n+|\n+$/g, '').trim();
+    return unifyChars(s).replace(/\r/g, '').split('\n').map((l) => l.trim().replace(/\s+/g, ' ')).join('\n').replace(/^\n+|\n+$/g, '').trim();
+  }
+  const HANGUL_CH = 'ᄀ-ᇿ㄰-㆏가-힣';
+  const RE_HAS_HANGUL = new RegExp('[' + HANGUL_CH + ']');
+  const RE_SP_AFTER_H = new RegExp('([' + HANGUL_CH + '])\\s+', 'g');
+  const RE_SP_BEFORE_H = new RegExp('\\s+([' + HANGUL_CH + '])', 'g');
+  const squashPunct = (x) => x.replace(/\s*([,:()\[\]{}])\s*/g, '$1');
+  function looseLine(l, allSpace) {
+    let x = squashPunct(l);
+    if (allSpace) return x.replace(/\s+/g, '');
+    x = x.replace(RE_SP_AFTER_H, '$1').replace(RE_SP_BEFORE_H, '$1');
+    if (RE_HAS_HANGUL.test(x)) x = x.replace(/\s*[.!?~]+$/, '');
+    return x;
+  }
+  const looseOut = (s, allSpace) => s.split('\n').map((l) => looseLine(l, allSpace)).join('\n');
+  // q: 출력 예측 문제, raw: 사용자가 입력한 그대로 → { ok, note, loose }
+  function judgeOutput(q, raw) {
+    const g = normalizeOut(raw);
+    const acc = [q.answer].concat(q.accept || []).map(normalizeOut);
+    if (acc.includes(g)) return { ok: true };
+    const gl = looseOut(g, q.looseSpace), sameLoose = acc.some((a) => looseOut(a, q.looseSpace) === gl);
+    if (sameLoose && !q.strictSpace) return { ok: true, loose: true, note: '띄어쓰기나 문장 끝 마침표만 달라서 정답으로 인정했어요. 정확한 출력은 아래와 같아요.' };
+    if (sameLoose || acc.some((a) => a.replace(/\s+/g, '') === g.replace(/\s+/g, ''))) {
+      return { ok: false, note: q.strictSpace ? '글자는 모두 맞았는데 **띄어쓰기**가 달라요. 이 문제는 공백이 생기는지 아닌지가 핵심이에요.' : '글자는 모두 맞았는데 **공백**이 달라요. 영문·숫자·기호 사이의 공백은 출력 모양 그 자체라 정확히 써야 해요. (print의 쉼표 사이는 공백 한 칸, `+`는 공백 없이 이어 붙여요)' };
+    }
+    let note = '';
+    const unq = g.split('\n').map((l) => l.replace(/^(['"])(.*)\1$/, '$2')).join('\n');
+    if (unq !== g && acc.includes(unq)) note = '내용은 맞았어요! 하지만 print는 문자열의 **따옴표를 출력하지 않아요**.';
+    else if (acc.some((a) => a.toLowerCase() === g.toLowerCase())) note = '대소문자가 달라요. 파이썬은 `True`, `False`, `None`처럼 대소문자를 정확히 구분해요.';
+    else if (g.split('\n').length !== acc[0].split('\n').length) note = '줄 수가 달라요. 정답은 **' + acc[0].split('\n').length + '줄**이에요. print 한 번에 한 줄, `end=""`이면 줄이 바뀌지 않아요.';
+    return { ok: false, note };
   }
 
   /* 문제 유형별 위젯: { el, ready(), check() -> {ok, given}, reveal(ok), key(e) } */
@@ -807,26 +880,12 @@
     if (q.type === 'output') {
       const multi = q.answer.includes('\n');
       W.el = el('<div class="stack"><label for="ans-input" class="muted" style="font-size:14px">' + (multi ? '출력 결과를 그대로 입력하세요. 여러 줄이면 줄을 바꿔서 쓰세요. (제출: <kbd>Ctrl</kbd>+<kbd>Enter</kbd>)' : '출력 결과를 그대로 입력하세요. (제출: <kbd>Enter</kbd>)') + '</label>' +
-        (multi ? '<textarea id="ans-input" class="answer-input" rows="' + Math.min(9, q.answer.split('\n').length + 1) + '" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>'
-          : '<input id="ans-input" class="answer-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">') + '</div>');
+        (multi ? '<textarea id="ans-input" class="answer-input" rows="' + Math.min(9, q.answer.split('\n').length + 1) + '" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>'
+          : '<input id="ans-input" class="answer-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="done">') + '</div>');
       const inp = $('#ans-input', W.el);
       inp.addEventListener('input', onChange);
       W.ready = () => inp.value.trim().length > 0;
-      W.check = () => {
-        const raw = inp.value;
-        const g = normalizeOut(raw);
-        const acc = [q.answer].concat(q.accept || []).map(normalizeOut);
-        if (acc.includes(g)) return { ok: true, given: raw };
-        // 쉼표·괄호 주변 공백만 다르면 정답으로 인정하고 실제 모양을 알려 줌
-        const squash = (x) => x.replace(/\s*([,:()\[\]{}])\s*/g, '$1');
-        if (acc.some((a) => squash(a) === squash(g))) return { ok: true, given: raw, note: '공백 위치만 달라서 정답으로 인정했어요. 실제 출력은 `' + q.answer.split('\n')[0] + '` 모양이에요.' };
-        let note = '';
-        const unq = g.split('\n').map((l) => l.replace(/^(['"])(.*)\1$/, '$2')).join('\n');
-        if (unq !== g && acc.includes(unq)) note = '내용은 맞았어요! 하지만 print는 문자열의 **따옴표를 출력하지 않아요**.';
-        else if (acc.some((a) => a.toLowerCase() === g.toLowerCase())) note = '대소문자가 달라요. 파이썬은 `True`, `False`, `None`처럼 대소문자를 정확히 구분해요.';
-        else if (g.split('\n').length !== acc[0].split('\n').length) note = '줄 수가 달라요. 정답은 **' + acc[0].split('\n').length + '줄**이에요. print 한 번에 한 줄, `end=""`이면 줄이 바뀌지 않아요.';
-        return { ok: false, given: raw, note };
-      };
+      W.check = () => Object.assign({ given: inp.value }, judgeOutput(q, inp.value));
       W.reveal = (ok) => { inp.readOnly = true; inp.classList.add(ok ? 'right' : 'wrong'); };
       W.focus = () => inp.focus();
       W.multi = multi;
@@ -985,10 +1044,12 @@
       }
       paint();
       W.ready = () => link.every((x) => x !== null);
-      W.check = () => ({ ok: link.every((ri, i) => ri === i), given: link.map((ri, i) => pairs[i][0] + ' → ' + pairs[ri][1]).join('\n') });
+      // 오른쪽 글자가 같은 짝끼리는 서로 바꿔 넣어도 정답 (원본 위치가 아니라 내용으로 비교)
+      const good = (i, ri) => ri !== null && ri >= 0 && pairs[ri][1] === pairs[i][1];
+      W.check = () => ({ ok: link.every((ri, i) => good(i, ri)), given: link.map((ri, i) => pairs[i][0] + ' → ' + pairs[ri][1]).join('\n') });
       W.reveal = () => {
-        $$('.mitem', lc).forEach((b, i) => b.classList.add(link[i] === i ? 'right' : 'wrong'));
-        $$('.mitem', rc).forEach((b) => { const owner = link.indexOf(+b.dataset.i); b.classList.add(owner === +b.dataset.i ? 'right' : 'wrong'); });
+        $$('.mitem', lc).forEach((b, i) => b.classList.add(good(i, link[i]) ? 'right' : 'wrong'));
+        $$('.mitem', rc).forEach((b) => { const ri = +b.dataset.i, owner = link.indexOf(ri); b.classList.add(owner >= 0 && good(owner, ri) ? 'right' : 'wrong'); });
       };
       W.answerText = () => pairs.map((p) => p[0].replace(/`/g, '') + '  →  ' + p[1].replace(/`/g, '')).join('\n');
       return W;
@@ -1052,8 +1113,7 @@
       actions.insertBefore(hb, $('[data-giveup]', actions));
     }
     const quitRow = el('<div class="row" style="margin-top:14px"><button class="btn ghost small" type="button">그만하기</button><span class="muted" style="font-size:13px">' + (q.type === 'mc' ? '숫자키 <kbd>1</kbd>~<kbd>4</kbd> 로 고르고 <kbd>Enter</kbd> 로 확인' : q.type === 'ox' ? '<kbd>O</kbd> / <kbd>X</kbd> 키로 고르고 <kbd>Enter</kbd> 로 확인' : '') + '</span></div>');
-    const quitMsg = se.mode === 'stage' ? '지금까지 푼 기록은 저장돼요. 지도에서 이 스테이지를 다시 누르면 이어서 풀 수 있어요.' : '지금 풀던 기록은 저장되지 않아요.';
-    $('button', quitRow).onclick = () => confirmBox('그만할까요?', quitMsg, '그만하기', () => { SESSION = null; go(se.mode === 'review' ? 'wrong' : se.mode === 'exam' ? 'exam' : 'home'); });
+    $('button', quitRow).onclick = () => confirmBox('그만할까요?', quitMessage(se), '그만하기', () => { SESSION = null; go(se.mode === 'review' ? 'wrong' : se.mode === 'exam' ? 'exam' : 'home'); });
     scr.appendChild(quitRow);
     if (W.focus) setTimeout(W.focus, 30);
 
@@ -1081,8 +1141,9 @@
         S.wrong[q.qid] = { n: w.n + 1, t: Date.now() };
       }
       if (se.mode === 'stage') {
-        S.resume = se.hearts === 0 || se.idx + 1 >= total ? null : {
-          stageId: se.stageId, qids: se.questions.map((x) => x.qid), idx: se.idx + 1, hearts: se.hearts, maxHearts: se.maxHearts,
+        if (se.hearts === 0 || se.idx + 1 >= total) delete S.resumes[se.stageId];
+        else S.resumes[se.stageId] = {
+          t: Date.now(), stageId: se.stageId, qids: se.questions.map((x) => x.qid), idx: se.idx + 1, hearts: se.hearts, maxHearts: se.maxHearts,
           mistakes: se.mistakes, combo: se.combo, maxCombo: se.maxCombo, xp: se.xp, log: se.log,
         };
       }
@@ -1094,7 +1155,7 @@
       const praise = ['정답!', '좋아요!', '완벽해요!', '바로 그거예요!'];
       const fb = el('<div class="feedback ' + (ok ? 'ok' : 'bad') + '"><div class="fb-title">' + (ok ? praise[Math.floor(Math.random() * praise.length)] + (se.combo >= 3 ? ' ' + se.combo + '콤보!' : '') : res.timeout ? '시간 초과!' : '아쉬워요') + '</div>' +
         (res.note ? '<div class="lesson-body"><p>' + inl(res.note) + '</p></div>' : '') +
-        (ok ? '' : '<div><span class="muted" style="font-size:13px">정답</span>' + ansHTML + '</div>') +
+        (ok && !res.loose ? '' : '<div><span class="muted" style="font-size:13px">' + (ok ? '정확한 출력' : '정답') + '</span>' + ansHTML + '</div>') +
         (q.explain ? '<div class="lesson-body">' + md(q.explain) + '</div>' : '') + '</div>');
       fbSlot.appendChild(fb);
       const status = ok ? '경험치 획득!' : se.hearts !== Infinity ? '하트 ' + se.hearts + '개 남음 · 오답노트에 저장했어요' : '오답노트에 저장했어요';
@@ -1155,7 +1216,7 @@
   function endSession() {
     const se = SESSION;
     se.done = true;
-    if (se.mode === 'stage' && S.resume && S.resume.stageId === se.stageId) S.resume = null;
+    if (se.mode === 'stage') delete S.resumes[se.stageId];
     stopTimers();
     se.correct = se.log.filter((x) => x.ok).length;
     const total = se.questions.length;
@@ -1318,14 +1379,17 @@
     scr.appendChild(box);
     function draw(qs) {
       box.innerHTML = '';
-      const needle = qs.trim().toLowerCase();
+      // 띄어쓰기와 상관없이 찾기: "for 문" 으로도 "for문" 이 나오게
+      const flat = (x) => unifyChars(x).toLowerCase().replace(/[\s`]+/g, '');
+      const needle = flat(qs);
+      const hit = (x) => flat(x).includes(needle);
       let any = false;
       WORLDS.forEach((w) => {
         const sec = el('<section class="note-world"><span class="caption">' + esc(w.lecture) + '</span><h2 style="font-size:24px;margin:2px 0 10px">' + esc(w.title) + '</h2></section>');
         let count = 0;
         w.stages.forEach((s) => {
-          const items = (s.summary || []).filter((x) => !needle || x.toLowerCase().includes(needle) || s.title.toLowerCase().includes(needle));
-          const traps = (s.traps || []).filter((x) => !needle || x.toLowerCase().includes(needle) || s.title.toLowerCase().includes(needle));
+          const items = (s.summary || []).filter((x) => !needle || hit(x) || hit(s.title));
+          const traps = (s.traps || []).filter((x) => !needle || hit(x) || hit(s.title));
           if (!items.length && !traps.length) return;
           count++;
           const d = el('<details class="note"' + (needle ? ' open' : '') + '><summary><span class="pill lav">' + esc(s.num) + '</span>' + esc(s.title) + '</summary><div class="note-body"><div class="lesson-body">' + md(items.map((x) => '- ' + x).join('\n')) + '</div></div></details>');
@@ -1459,7 +1523,15 @@
     }
   }
   const LAB_DEFAULT = '# 마음대로 고쳐서 실행해 보세요!\nname = "파이"\nfor i in range(3):\n    print(i + 1, "번째 인사:", "안녕,", name)\n\nscore = [88, 95, 70]\nprint("평균 =", sum(score) / len(score))\n';
-  let labCode = null;
+  let labCode = null, labDirty = false, labSaveT = null;
+  function flushLab() {
+    clearTimeout(labSaveT);
+    if (!labDirty) return;
+    labDirty = false;
+    S.labCode = labCode;
+    save();
+  }
+  const markLab = () => { labDirty = true; clearTimeout(labSaveT); labSaveT = setTimeout(flushLab, 600); };
   SCREENS.lab = function (scr) {
     if (view.code) { labCode = view.code; view.code = null; }
     if (labCode == null) labCode = S.labCode || LAB_DEFAULT;
@@ -1479,12 +1551,7 @@
     p.appendChild(top);
     const ed = el('<textarea class="editor" id="lab-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="파이썬 코드"></textarea>');
     ed.value = labCode;
-    let saveT = null;
-    ed.addEventListener('input', () => {
-      labCode = ed.value;
-      clearTimeout(saveT);
-      saveT = setTimeout(() => { S.labCode = labCode; save(); }, 600);
-    });
+    ed.addEventListener('input', () => { labCode = ed.value; markLab(); });
     ed.addEventListener('keydown', (e) => {
       if (e.key === 'Tab') {
         e.preventDefault();
@@ -1492,6 +1559,7 @@
         ed.value = ed.value.slice(0, s) + '    ' + ed.value.slice(en);
         ed.selectionStart = ed.selectionEnd = s + 4;
         labCode = ed.value;
+        markLab();
       }
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
     });
@@ -1506,9 +1574,10 @@
       if (!sel.value) return;
       const [sid, i] = sel.value.split('|');
       ed.value = labCode = STAGE[sid].lessons[+i].code;
+      markLab();
       sel.value = '';
     };
-    $('[data-reset]', acts).onclick = () => { ed.value = labCode = LAB_DEFAULT; S.labCode = null; save(); };
+    $('[data-reset]', acts).onclick = () => { ed.value = labCode = LAB_DEFAULT; labDirty = false; clearTimeout(labSaveT); S.labCode = null; save(); };
     async function run() {
       const o = $('.out', out);
       o.classList.remove('err');
@@ -1627,5 +1696,5 @@
   if (!S.onboarded) onboarding(false);
 
   // 디버그·검증용
-  window.__PQ = { ORDER, QINDEX, STAGE, state: () => S, session: () => SESSION };
+  window.__PQ = { ORDER, QINDEX, STAGE, state: () => S, session: () => SESSION, judgeOutput };
 })();
