@@ -5,8 +5,15 @@
   'use strict';
 
   const PQ = window.PQ || { worlds: [], traces: {} };
-  const WORLDS = PQ.worlds || [];
   const TRACES = PQ.traces || {};
+  // 두 갈래: 파이썬(코드 연습)과 개념 공부(이론 수업). 지도·요약노트·오답노트·모의고사는 지금 고른 갈래의 것만 보여 준다.
+  // 기록은 한 저장본에 함께 두고 스테이지 id(s00…, c00…)로 구분한다.
+  const TRACK_INFO = {
+    py: { worlds: PQ.worlds || [], brand: '파이썬 퀘스트', prompt: '&gt;&gt;&gt;' },
+    concept: { worlds: PQ.concept || [], brand: 'AI 개념 퀘스트', prompt: '#' },
+  };
+  let TRACK = 'py';
+  let WORLDS = TRACK_INFO.py.worlds;
 
   /* ───────────── 작은 도구들 ───────────── */
   const $ = (s, el = document) => el.querySelector(s);
@@ -123,34 +130,48 @@
   }
 
   /* ───────────── 콘텐츠 색인 ───────────── */
-  const ORDER = [];
   const STAGE = {};
   const QINDEX = {};
-  WORLDS.forEach((w, wi) => {
-    w.index = wi;
-    w.stages.forEach((s) => {
-      s.world = w;
-      s.kind = 'stage';
-      s.order = ORDER.length;
-      ORDER.push(s);
-      STAGE[s.id] = s;
-      (s.quiz || []).forEach((q, i) => {
-        q.qid = s.id + ':' + i;
-        q.stage = s;
-        QINDEX[q.qid] = q;
+  Object.keys(TRACK_INFO).forEach((t) => {
+    const T = TRACK_INFO[t];
+    const order = (T.order = []);
+    T.worlds.forEach((w, wi) => {
+      w.index = wi;
+      w.track = t;
+      w.stages.forEach((s) => {
+        s.world = w;
+        s.kind = 'stage';
+        s.track = t;
+        s.order = order.length;
+        order.push(s);
+        STAGE[s.id] = s;
+        (s.quiz || []).forEach((q, i) => {
+          q.qid = s.id + ':' + i;
+          q.stage = s;
+          QINDEX[q.qid] = q;
+        });
       });
+      const boss = {
+        id: w.id + '-boss', kind: 'boss', world: w, num: 'BOSS', track: t,
+        title: w.bossTitle || w.lecture + ' 보스전', sub: w.bossSub || '이 강의 전체에서 무작위 출제 · 제한 시간 · 하트 3개',
+      };
+      boss.order = order.length;
+      w.boss = boss;
+      order.push(boss);
+      STAGE[boss.id] = boss;
     });
-    const boss = {
-      id: w.id + '-boss', kind: 'boss', world: w, num: 'BOSS',
-      title: w.bossTitle || w.lecture + ' 보스전', sub: w.bossSub || '이 강의 전체에서 무작위 출제 · 제한 시간 · 하트 3개',
-    };
-    boss.order = ORDER.length;
-    w.boss = boss;
-    ORDER.push(boss);
-    STAGE[boss.id] = boss;
+    T.real = order.filter((x) => x.kind === 'stage' && !x.tutorial);
   });
-  const REAL_STAGES = ORDER.filter((x) => x.kind === 'stage' && !x.tutorial);
-  const ALL_ITEMS = ORDER.length;
+  let ORDER, REAL_STAGES, ALL_ITEMS;
+  function setTrack(t) {
+    if (!TRACK_INFO[t]) t = 'py';
+    TRACK = t;
+    WORLDS = TRACK_INFO[t].worlds;
+    ORDER = TRACK_INFO[t].order;
+    REAL_STAGES = TRACK_INFO[t].real;
+    ALL_ITEMS = ORDER.length;
+  }
+  setTrack('py');
 
   /* ───────────── 저장 ───────────── */
   const KEY = 'pyquest.v1';
@@ -213,7 +234,8 @@
     if (S.settings.unlockAll) return true;
     if (item.kind === 'boss') return item.world.stages.every((s) => isCleared(s.id));
     let prev = null;
-    for (let i = item.order - 1; i >= 0; i--) if (ORDER[i].kind === 'stage') { prev = ORDER[i]; break; }
+    const ord = TRACK_INFO[item.track || TRACK].order;
+    for (let i = item.order - 1; i >= 0; i--) if (ord[i].kind === 'stage') { prev = ord[i]; break; }
     return !prev || isCleared(prev.id);
   }
   function currentItem() {
@@ -222,7 +244,10 @@
   function totalStars() {
     return ORDER.reduce((a, x) => a + (rec(x.id).stars || 0), 0);
   }
-  const wrongCount = () => Object.keys(S.wrong).filter((k) => QINDEX[k]).length;
+  // 지금 갈래의 오답과 모의고사 기록만
+  const wrongIds = () => Object.keys(S.wrong).filter((k) => QINDEX[k] && QINDEX[k].stage.track === TRACK);
+  const wrongCount = () => wrongIds().length;
+  const myExams = () => S.exams.filter((x) => (x.t || 'py') === TRACK);
 
   /* ───────────── 소리 ───────────── */
   let AC = null;
@@ -295,7 +320,7 @@
     keyHandler = null;
     view = Object.assign({ name }, params);
     if (!opts.noPush) {
-      try { history.pushState({ pq: { name, id: params.id, li: params.li } }, ''); } catch (e) { /* 일부 환경은 history를 막음 */ }
+      try { history.pushState({ pq: { name, id: params.id, li: params.li, track: TRACK } }, ''); } catch (e) { /* 일부 환경은 history를 막음 */ }
     }
     render();
     window.scrollTo(0, 0);
@@ -307,12 +332,14 @@
       try { history.pushState({ pq: { name: 'quiz' } }, ''); } catch (er) { /* 무시 */ }
       confirmBox('그만할까요?', quitMessage(SESSION), '그만하기', () => {
         SESSION = null;
+        if (st && st.track) setTrack(st.track);
         if (st && st.name !== 'quiz' && st.name !== 'result') go(st.name, { id: st.id, li: st.li }); else go('home');
       });
       return;
     }
     $('#modal-root').innerHTML = '';
     if (!st) { go('start', {}, { noPush: true }); return; }
+    if (st.track) setTrack(st.track);
     if (st.name === 'quiz' || st.name === 'result') { go('home', {}, { noPush: true }); return; }
     go(st.name, { id: st.id, li: st.li }, { noPush: true });
   });
@@ -330,8 +357,10 @@
   window.addEventListener('pagehide', () => flushLab());
 
   function render() {
+    if (view.id && STAGE[view.id]) setTrack(STAGE[view.id].track);
     document.body.classList.toggle('focus', view.name === 'quiz');
-    document.body.classList.toggle('landing', view.name === 'start' || view.name === 'concept');
+    document.body.classList.toggle('landing', view.name === 'start');
+    document.body.dataset.track = TRACK;
     renderTop();
     const scr = $('#screen');
     scr.innerHTML = '';
@@ -349,7 +378,9 @@
   });
 
   /* ───────────── 상단 바 ───────────── */
-  const NAV = [['home', '지도'], ['notes', '요약노트'], ['wrong', '오답노트'], ['exam', '모의고사'], ['lab', '실습실'], ['settings', '설정']];
+  const NAV_ALL = [['home', '지도'], ['notes', '요약노트'], ['wrong', '오답노트'], ['exam', '모의고사'], ['lab', '실습실'], ['settings', '설정']];
+  // 개념 공부에는 코드 실습실이 필요 없다
+  const NAV = () => (TRACK === 'concept' ? NAV_ALL.filter(([k]) => k !== 'lab') : NAV_ALL);
   const ICON = {
     home: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',
     notes: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4',
@@ -368,13 +399,14 @@
     const wc = wrongCount();
     $('#topbar').innerHTML =
       '<div class="topbar-inner">' +
-      '<button class="brand" data-go="start" aria-label="처음 화면으로 (개념 공부 / 파이썬 선택)"><span class="prompt">&gt;&gt;&gt;</span>파이썬 퀘스트</button>' +
+      '<button class="brand" data-go="start" aria-label="처음 화면으로 (개념 공부 / 파이썬 선택)"><span class="prompt">' + TRACK_INFO[TRACK].prompt + '</span>' + TRACK_INFO[TRACK].brand + '</button>' +
       '<div class="lvl-chip" title="경험치"><b>Lv.' + L.lvl + '</b><span class="bar"><i style="width:' + Math.round((L.cur / L.need) * 100) + '%"></i></span><span>' + L.cur + '/' + L.need + '</span></div>' +
       '<button class="icon-btn" data-sound type="button" aria-label="효과음 ' + (S.settings.sound ? '끄기' : '켜기') + '" title="효과음 ' + (S.settings.sound ? '끄기' : '켜기') + '">' + icon(S.settings.sound ? 'soundOn' : 'soundOff') + '</button>' +
       '<nav class="nav" aria-label="메뉴">' +
-      NAV.map(([k, t]) => '<button data-go="' + k + '"' + (navName === k ? ' aria-current="page"' : '') + '>' + t + (k === 'wrong' && wc ? ' <span class="nav-badge">' + wc + '</span>' : '') + '</button>').join('') +
+      NAV().map(([k, t]) => '<button data-go="' + k + '"' + (navName === k ? ' aria-current="page"' : '') + '>' + t + (k === 'wrong' && wc ? ' <span class="nav-badge">' + wc + '</span>' : '') + '</button>').join('') +
       '</nav></div>';
-    $('#tabbar').innerHTML = NAV.map(([k, t]) => '<button data-go="' + k + '" type="button"' + (navName === k ? ' aria-current="page"' : '') + '>' + icon(k) + '<span>' + t + '</span>' + (k === 'wrong' && wc ? '<i class="badge">' + wc + '</i>' : '') + '</button>').join('');
+    $('#tabbar').style.gridTemplateColumns = 'repeat(' + NAV().length + ', minmax(0, 1fr))';
+    $('#tabbar').innerHTML = NAV().map(([k, t]) => '<button data-go="' + k + '" type="button"' + (navName === k ? ' aria-current="page"' : '') + '>' + icon(k) + '<span>' + t + '</span>' + (k === 'wrong' && wc ? '<i class="badge">' + wc + '</i>' : '') + '</button>').join('');
     $('[data-sound]', $('#topbar')).onclick = () => {
       S.settings.sound = !S.settings.sound;
       save();
@@ -423,35 +455,34 @@
   const SCREENS = {};
 
   /* ───────────── 처음 화면: 개념 공부 / 파이썬 선택 ───────────── */
+  function trackStats(t) {
+    const order = TRACK_INFO[t].order;
+    const stages = order.filter((x) => x.kind === 'stage');
+    return { cleared: order.filter((x) => isCleared(x.id)).length, total: order.length, stages: stages.length, questions: stages.reduce((a, s) => a + (s.quiz || []).length, 0), started: order.some((x) => rec(x.id).cleared || validResume(x.id) || S.lessonPos[x.id]) };
+  }
   SCREENS.start = function (scr) {
     const L = levelInfo(S.xp);
-    const cleared = ORDER.filter((x) => isCleared(x.id)).length;
+    const P = trackStats('py'), C = trackStats('concept');
+    const cleared = P.cleared;
     const started = S.onboarded && (S.answered > 0 || cleared > 0);
     const box = el(
       '<section class="start">' +
-      '<div class="start-head"><span class="caption">파이썬 및 필요 모듈 리뷰 · 시험 대비</span>' +
+      '<div class="start-head"><span class="caption">데이터분석과 AI 기초 · 시험 대비</span>' +
       '<h1 class="hero-title">무엇을 공부할까요?</h1>' +
       '<p class="muted">수업 개념을 먼저 이해하고 싶다면 <strong>개념 공부</strong>, 코드를 읽고 결과를 맞히는 연습은 <strong>파이썬</strong>을 골라요. 언제든 왼쪽 위 이름을 눌러 이 화면으로 돌아올 수 있어요.</p></div>' +
       '<div class="start-grid">' +
       '<button class="panel start-card" type="button" data-concept>' + icon('notes') +
       '<span class="start-name">개념 공부</span>' +
-      '<span class="muted">수업 내용을 쉬운 설명으로 익히고 문제로 확인해요.</span>' +
-      '<span class="pill">준비 중</span></button>' +
+      '<span class="muted">이론 수업 자료를 쉬운 설명으로 익히고 객관식 · O/X · 단답형 문제로 확인해요. ' + C.stages + '개 스테이지 · ' + C.questions + '문제</span>' +
+      '<span class="pill lav">' + (C.started ? '클리어 ' + C.cleared + '/' + C.total + ' · 이어하기' : '기말 이론 시험 대비') + '</span></button>' +
       '<button class="panel start-card" type="button" data-python>' + icon('lab') +
       '<span class="start-name">파이썬</span>' +
-      '<span class="muted">코드를 읽고 실행 결과를 맞히는 ' + ORDER.filter((x) => x.kind === 'stage').length + '개 스테이지 · ' + Object.keys(QINDEX).length + '문제</span>' +
-      '<span class="pill lav">' + (started ? 'Lv.' + L.lvl + ' · 클리어 ' + cleared + '/' + ALL_ITEMS + ' · 이어하기' : '처음부터 시작') + '</span></button>' +
+      '<span class="muted">코드를 읽고 실행 결과를 맞히는 ' + P.stages + '개 스테이지 · ' + P.questions + '문제</span>' +
+      '<span class="pill lav">' + (started ? 'Lv.' + L.lvl + ' · 클리어 ' + cleared + '/' + P.total + ' · 이어하기' : '처음부터 시작') + '</span></button>' +
       '</div></section>'
     );
-    $('[data-python]', box).onclick = () => { go('home'); if (!S.onboarded) onboarding(false); };
-    $('[data-concept]', box).onclick = () => go('concept');
-    scr.appendChild(box);
-  };
-  SCREENS.concept = function (scr) {
-    const box = el('<section class="start"><div class="start-head"><span class="caption">개념 공부</span><h1 class="hero-title">준비 중이에요</h1>' +
-      '<p class="muted">수업 자료를 바탕으로 개념 설명과 문제를 만들고 있어요. 완성되면 이 자리에서 바로 공부할 수 있어요.</p></div>' +
-      '<div class="row"><button class="btn primary" type="button" data-back>◀ 처음 화면으로</button></div></section>');
-    $('[data-back]', box).onclick = () => go('start');
+    $('[data-python]', box).onclick = () => { setTrack('py'); go('home'); if (!S.onboarded) onboarding(false, 'py'); };
+    $('[data-concept]', box).onclick = () => { setTrack('concept'); go('home'); if (!S.seen.conceptIntro) onboarding(false, 'concept'); };
     scr.appendChild(box);
   };
   SCREENS.home = function (scr) {
@@ -461,10 +492,15 @@
     const hero = el(
       '<section class="hero">' +
       '<div class="hero-main">' +
-      '<span class="caption">파이썬 및 필요 모듈 리뷰 · 시험 대비 게임</span>' +
-      '<h1 class="hero-title">파이썬 퀘스트</h1>' +
-      '<div class="terminal-line"><span class="p">&gt;&gt;&gt;</span> print("코딩 처음이어도 시험 정복")<span class="cursor"></span></div>' +
-      '<p class="muted" style="max-width:52ch">수업 4개 강의의 모든 범위를 ' + ORDER.filter((x) => x.kind === 'stage').length + '개 스테이지와 ' + WORLDS.length + '개 보스전으로 나눴어요. 각 스테이지에서 개념을 배우고 문제로 확인한 다음, 강의마다 보스전을 깨고 마지막에 모의고사로 실력을 점검해요.</p>' +
+      (TRACK === 'concept'
+        ? '<span class="caption">데이터분석과 AI 기초 · 기말 이론 시험 대비</span>' +
+          '<h1 class="hero-title">AI 개념 퀘스트</h1>' +
+          '<div class="terminal-line"><span class="p">#</span> 50분 필기 시험, 개념부터 차근차근<span class="cursor"></span></div>' +
+          '<p class="muted" style="max-width:52ch">이론 수업 자료의 모든 내용을 ' + ORDER.filter((x) => x.kind === 'stage').length + '개 스테이지와 ' + WORLDS.length + '개 보스전으로 나눴어요. 쉬운 설명 카드로 배우고, 시험처럼 객관식 · O/X · 단답형 문제로 확인한 다음 모의고사로 점검해요.</p>'
+        : '<span class="caption">파이썬 및 필요 모듈 리뷰 · 시험 대비 게임</span>' +
+          '<h1 class="hero-title">파이썬 퀘스트</h1>' +
+          '<div class="terminal-line"><span class="p">&gt;&gt;&gt;</span> print("코딩 처음이어도 시험 정복")<span class="cursor"></span></div>' +
+          '<p class="muted" style="max-width:52ch">수업 4개 강의의 모든 범위를 ' + ORDER.filter((x) => x.kind === 'stage').length + '개 스테이지와 ' + WORLDS.length + '개 보스전으로 나눴어요. 각 스테이지에서 개념을 배우고 문제로 확인한 다음, 강의마다 보스전을 깨고 마지막에 모의고사로 실력을 점검해요.</p>') +
       '<div class="row">' +
       (cur ? '<button class="btn primary" data-continue>' + (cleared ? '이어하기' : '시작하기') + ' · ' + esc(cur.kind === 'boss' ? cur.title : cur.num + '. ' + cur.title) + '</button>'
         : '<button class="btn primary" data-exam>모든 스테이지 클리어! 모의고사 보기</button>') +
@@ -484,7 +520,7 @@
     if (cbtn) cbtn.onclick = () => openItem(cur);
     const ebtn = $('[data-exam]', hero);
     if (ebtn) ebtn.onclick = () => go('exam');
-    $('[data-tutorial]', hero).onclick = () => onboarding(true);
+    $('[data-tutorial]', hero).onclick = () => onboarding(true, TRACK);
 
     // 오늘 할 일: 오답 복습, 모의고사 추천
     const todo = [];
@@ -492,9 +528,9 @@
       todo.push({ t: '풀던 도전: ' + STAGE[rs.stageId].num + '. ' + STAGE[rs.stageId].title, d: rs.idx + ' / ' + rs.qids.length + '문제까지 풀었어요 · 하트 ' + rs.hearts + '개 남음', b: '이어서 풀기', f: () => resumeStage(STAGE[rs.stageId]) });
     });
     const wc = wrongCount();
-    if (wc) todo.push({ t: '오답 ' + wc + '개가 기다려요', d: '틀린 문제만 다시 풀어서 오답노트를 비워 보세요.', b: '오답 복습하기', f: () => startReview(Object.keys(S.wrong).filter((k) => QINDEX[k])) });
+    if (wc) todo.push({ t: '오답 ' + wc + '개가 기다려요', d: '틀린 문제만 다시 풀어서 오답노트를 비워 보세요.', b: '오답 복습하기', f: () => startReview(wrongIds()) });
     const doneWorld = WORLDS.filter((w) => w.stages.every((s) => isCleared(s.id)));
-    if (doneWorld.length && !S.exams.length) todo.push({ t: doneWorld.map((w) => w.lecture).join(', ') + ' 범위를 다 배웠어요', d: '모의고사로 실전처럼 점검해 보세요.', b: '모의고사 보기', f: () => go('exam') });
+    if (doneWorld.length && !myExams().length) todo.push({ t: doneWorld.map((w) => w.lecture).join(', ') + ' 범위를 다 배웠어요', d: '모의고사로 실전처럼 점검해 보세요.', b: '모의고사 보기', f: () => go('exam') });
     if (todo.length) {
       const box = el('<section class="todo" aria-label="오늘 할 일"></section>');
       todo.forEach((x) => {
@@ -509,7 +545,14 @@
       const done = w.stages.filter((s) => isCleared(s.id)).length;
       const sec = el('<section class="world"><div class="world-head"><div><span class="caption">' + esc(w.lecture) + '</span><h2>' + esc(w.title) + '</h2></div><span class="meta">' + esc(w.desc) + ' · ' + done + '/' + w.stages.length + ' 클리어</span></div><div class="world-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + w.stages.length + '" aria-valuenow="' + done + '" aria-label="' + esc(w.lecture) + ' 진행률"><i style="width:' + Math.round((done / w.stages.length) * 100) + '%"></i></div><div class="trail"></div></section>');
       const trail = $('.trail', sec);
-      [...w.stages, w.boss].forEach((item) => {
+      [...w.stages, ...(w.upcoming || []).map((u) => Object.assign({ kind: 'upcoming' }, u)), w.boss].forEach((item) => {
+        if (item.kind === 'upcoming') {
+          // 아직 자료가 공개되지 않은 주차: 자리만 보여 주고 누르면 안내
+          const u = el('<button class="node locked upcoming" type="button"><span class="node-num">' + esc(item.num) + '</span><span style="min-width:0"><span class="node-title">' + esc(item.title) + '</span><span class="node-sub" style="display:block">' + esc(item.sub || '') + '</span></span><span class="node-right"><span class="pill">공개 예정</span></span></button>');
+          u.onclick = () => modal('<h2>' + esc(item.title) + '</h2><p class="muted">' + esc(item.note || '수업 자료가 공개되면 이 자리에 배우기 카드와 문제가 추가돼요.') + '</p><div class="row end"><button class="btn primary" data-x>확인</button></div>', (m, close) => { $('[data-x]', m).onclick = close; });
+          trail.appendChild(u);
+          return;
+        }
         const r = rec(item.id);
         const unlocked = isUnlocked(item);
         const cls = ['node', item.kind === 'boss' ? 'boss' : '', r.cleared ? 'cleared' : '', !unlocked ? 'locked' : '', cur && cur.id === item.id ? 'current' : ''].join(' ');
@@ -705,6 +748,17 @@
     return box;
   }
 
+  // 단계 흐름 그림: flow: ['데이터 수집', '전처리', ...] 또는 [['제목', '설명'], ...]
+  function flowBlock(f) {
+    const steps = Array.isArray(f) ? f : f.steps;
+    const box = el('<div class="flow' + (f.wrap ? ' wrap' : '') + '" role="list"></div>');
+    steps.forEach((x, i) => {
+      const [t, d] = Array.isArray(x) ? x : [x, ''];
+      if (i) box.appendChild(el('<span class="flow-arrow" aria-hidden="true">→</span>'));
+      box.appendChild(el('<div class="flow-step" role="listitem"><span class="flow-n">' + (i + 1) + '</span><strong>' + inl(t) + '</strong>' + (d ? '<span>' + inl(d) + '</span>' : '') + '</div>'));
+    });
+    return box;
+  }
   function tipBlock(text) {
     return el('<div class="tip">' + mascot() + '<div><span class="who">파이의 한마디</span><div class="lesson-body">' + md(text) + '</div></div></div>');
   }
@@ -722,6 +776,7 @@
       card.appendChild(codeBlock(c.code, { output: c.output, trace: fresh, file: c.file, lab: !c.file || c.file === 'main.py' }));
     }
     if (c.chart) card.appendChild(chart(c.chart));
+    if (c.flow) card.appendChild(flowBlock(c.flow));
     if (c.after) card.appendChild(el('<div class="lesson-body">' + md(c.after) + '</div>'));
     if (c.tip) card.appendChild(tipBlock(c.tip));
     if (c.warn) card.appendChild(warnBlock(c.warn));
@@ -769,8 +824,10 @@
 
   /* ───────────── 퀴즈 세션 ───────────── */
   let SESSION = null;
-  const TYPE_LABEL = { mc: '객관식', ox: 'O / X', output: '출력 예측', blank: '빈칸 채우기', order: '코드 순서 맞추기', match: '짝 맞추기' };
+  const TYPE_LABEL = { mc: '객관식', ox: 'O / X', output: '출력 예측', blank: '빈칸 채우기', order: '코드 순서 맞추기', match: '짝 맞추기', short: '단답형' };
+  const typeLabel = (q) => (q.type === 'order' && q.text ? '순서 맞추기' : TYPE_LABEL[q.type]);
   const DEFAULT_Q = {
+    short: '알맞은 말을 쓰세요.',
     output: '이 코드를 실행하면 무엇이 출력될까요?',
     order: '줄을 올바른 순서로 눌러 쌓아서 코드를 완성하세요.',
     match: '서로 관련된 것끼리 짝지어 주세요.',
@@ -865,6 +922,19 @@
     return { ok: false, note };
   }
 
+  /* ───────────── 단답형 채점 ─────────────
+     용어를 직접 쓰는 문제. 띄어쓰기, 영문 대소문자, 문장부호, 하이픈은 따지지 않는다.
+     정답(answer)과 함께 인정할 다른 표기(accept: 영문 약어, 다른 번역 등)를 함께 본다. */
+  const shortKey = (x) => unifyChars(x).toLowerCase().replace(/[\s`'".,·\-_/()\[\]{}:;!?~]/g, '');
+  function judgeShort(q, raw) {
+    const g = shortKey(raw);
+    if (!g) return { ok: false, note: '' };
+    const acc = [q.answer].concat(q.accept || []);
+    if (acc.some((a) => String(a).trim() === String(raw).trim())) return { ok: true };
+    if (acc.some((a) => shortKey(a) === g)) return { ok: true, loose: true, note: '띄어쓰기나 대소문자만 달라서 정답으로 인정했어요. 교재 표기는 아래와 같아요.' };
+    return { ok: false, note: '' };
+  }
+
   /* 문제 유형별 위젯: { el, ready(), check() -> {ok, given}, reveal(ok), key(e) } */
   function widget(q, onChange) {
     let locked = false;
@@ -937,18 +1007,39 @@
       return W;
     }
 
+    if (q.type === 'short') {
+      W.el = el('<div class="stack"><label for="ans-input" class="muted" style="font-size:14px">알맞은 용어를 입력하세요. 띄어쓰기와 영문 대소문자는 상관없어요. (제출: <kbd>Enter</kbd>)</label>' +
+        '<input id="ans-input" class="answer-input txt" type="text" spellcheck="false" autocomplete="off" autocorrect="off" enterkeyhint="done"' + (q.ph ? ' placeholder="' + esc(q.ph) + '"' : '') + '></div>');
+      const inp = $('#ans-input', W.el);
+      inp.addEventListener('input', onChange);
+      W.ready = () => inp.value.trim().length > 0;
+      W.check = () => Object.assign({ given: inp.value }, judgeShort(q, inp.value));
+      W.reveal = (ok) => { inp.readOnly = true; inp.classList.add(ok ? 'right' : 'wrong'); };
+      W.focus = () => inp.focus();
+      W.answerText = () => q.answer + (q.accept && q.accept.length ? '  (' + q.accept.join(', ') + '도 정답)' : '');
+      let hintStep = 0;
+      W.hintMax = 2;
+      W.hint = () => {
+        hintStep++;
+        const a = String(q.answer);
+        if (hintStep === 1) return a.replace(/\s/g, '').length + '글자 · "' + a[0] + '"(으)로 시작' + (q.hint ? ' · ' + q.hint : '');
+        return '"' + a.slice(0, Math.max(1, Math.ceil(a.length / 2))) + '…"';
+      };
+      return W;
+    }
+
     if (q.type === 'blank') {
-      const parts = q.code.split('___');
+      const parts = (typeof q.text === 'string' ? q.text : q.code).split('___');
       const n = parts.length - 1;
       const fill = new Array(n).fill(null); // 각 칸에 들어간 bank 인덱스
       const bank = shuffle(q.options.map((t, i) => i));
       let active = 0;
       let html = '';
       parts.forEach((p, i) => {
-        html += hlInline(p);
+        html += q.text ? esc(p).replace(/\n/g, '<br>') : hlInline(p);
         if (i < n) html += '<span class="slot empty" data-s="' + i + '" role="button" tabindex="0"></span>';
       });
-      W.el = el('<div class="stack"><div class="code"><pre>' + html + '</pre></div><div class="bank"></div></div>');
+      W.el = el('<div class="stack">' + (q.text ? '<div class="blank-text">' + html + '</div>' : '<div class="code"><pre>' + html + '</pre></div>') + '<div class="bank' + (q.text ? ' txt' : '') + '"></div></div>');
       const bankEl = $('.bank', W.el);
       function paint() {
         $$('.slot', W.el).forEach((s, i) => {
@@ -994,7 +1085,7 @@
         });
       };
       W.answerText = () => { let s = ''; parts.forEach((p, i) => { s += p; if (i < n) s += q.answer[i]; }); return s; };
-      W.answerIsCode = true;
+      W.answerIsCode = !q.text;
       return W;
     }
 
@@ -1125,7 +1216,7 @@
     }
     scr.appendChild(hud);
 
-    const card = el('<section class="panel qcard"><div class="row between"><span class="qtype">' + TYPE_LABEL[q.type] + '</span><span class="pill">' + esc(q.stage.world.lecture + ' · ' + q.stage.num + '. ' + q.stage.title) + '</span></div><div class="qtext">' + inl(q.q || DEFAULT_Q[q.type] || '') + '</div></section>');
+    const card = el('<section class="panel qcard"><div class="row between"><span class="qtype">' + typeLabel(q) + '</span><span class="pill">' + esc(q.stage.world.lecture + ' · ' + q.stage.num + '. ' + q.stage.title) + '</span></div><div class="qtext">' + inl(q.q || DEFAULT_Q[q.type] || '') + '</div></section>');
     if (q.code && q.type !== 'blank') card.appendChild(codeBlock(q.code, { lab: false }));
     const fbSlot = el('<div></div>');
     const giveLabel = isExam ? '모르겠어요 (넘기기)' : se.maxHearts ? '정답 보기 (♥ -1)' : '정답 보기';
@@ -1190,7 +1281,7 @@
       const praise = ['정답!', '좋아요!', '완벽해요!', '바로 그거예요!'];
       const fb = el('<div class="feedback ' + (ok ? 'ok' : 'bad') + '"><div class="fb-title">' + (ok ? praise[Math.floor(Math.random() * praise.length)] + (se.combo >= 3 ? ' ' + se.combo + '콤보!' : '') : res.timeout ? '시간 초과!' : '아쉬워요') + '</div>' +
         (res.note ? '<div class="lesson-body"><p>' + inl(res.note) + '</p></div>' : '') +
-        (ok && !res.loose ? '' : '<div><span class="muted" style="font-size:13px">' + (ok ? '정확한 출력' : '정답') + '</span>' + ansHTML + '</div>') +
+        (ok && !res.loose ? '' : '<div><span class="muted" style="font-size:13px">' + (ok ? (q.type === 'short' ? '정확한 표기' : '정확한 출력') : '정답') + '</span>' + ansHTML + '</div>') +
         (q.explain ? '<div class="lesson-body">' + md(q.explain) + '</div>' : '') + '</div>');
       fbSlot.appendChild(fb);
       const status = ok ? '경험치 획득!' : se.hearts !== Infinity ? '하트 ' + se.hearts + '개 남음 · 오답노트에 저장했어요' : '오답노트에 저장했어요';
@@ -1217,7 +1308,7 @@
 
     // 타이머
     if (se.timer) {
-      let left = q.type === 'output' || q.type === 'order' || q.type === 'match' || q.type === 'blank' ? 45 : 25;
+      let left = q.type === 'output' || q.type === 'order' || q.type === 'match' || q.type === 'blank' || q.type === 'short' ? 45 : 25;
       timerEl.textContent = '⏱ ' + left + '초';
       const t = setInterval(() => {
         left--;
@@ -1275,8 +1366,8 @@
       (cleared ? SFX.clear : SFX.fail)();
     } else if (se.mode === 'exam') {
       se.score = Math.round((se.correct / total) * 100);
-      S.exams.unshift({ d: Date.now(), score: se.score, n: total, c: se.correct, sec: Math.round((Date.now() - se.startedAt) / 1000), w: se.worldIds });
-      S.exams = S.exams.slice(0, 20);
+      S.exams.unshift({ d: Date.now(), score: se.score, n: total, c: se.correct, sec: Math.round((Date.now() - se.startedAt) / 1000), w: se.worldIds, t: TRACK });
+      S.exams = S.exams.slice(0, 40);
       se.bonus = Math.round(se.score / 2);
       addXP(se.xp + se.bonus);
       SFX.clear();
@@ -1408,7 +1499,7 @@
   /* ───────────── 요약노트 ───────────── */
   SCREENS.notes = function (scr) {
     scr.appendChild(el('<div class="stage-head"><span class="caption">시험 직전 훑어보기</span><h1>요약노트</h1><p class="muted">스테이지마다 꼭 기억할 내용과 시험 함정을 모았어요. 검색으로 원하는 개념을 바로 찾을 수 있어요.</p></div>'));
-    const search = el('<input class="search" id="note-search" type="search" placeholder="예: 슬라이스, append, loc, 들여쓰기" aria-label="요약노트 검색">');
+    const search = el('<input class="search" id="note-search" type="search" placeholder="' + (TRACK === 'concept' ? '예: 튜링 테스트, 지도 학습, 손실 함수, 클라우드' : '예: 슬라이스, append, loc, 들여쓰기') + '" aria-label="요약노트 검색">');
     scr.appendChild(search);
     const box = el('<div></div>');
     scr.appendChild(box);
@@ -1461,7 +1552,7 @@
         scr.appendChild(el('<h2 style="font-size:20px;margin:22px 0 8px">' + esc(q.stage.world.lecture + ' · ' + q.stage.num + '. ' + q.stage.title) + '</h2>'));
       }
       const w = widget(q, () => {});
-      const item = el('<section class="panel wrong-item"><div class="meta"><span class="qtype">' + TYPE_LABEL[q.type] + '</span><span class="pill bad">' + S.wrong[qid].n + '번 틀림</span></div><div class="qtext" style="font-size:16px">' + inl(q.q || DEFAULT_Q[q.type] || '') + '</div></section>');
+      const item = el('<section class="panel wrong-item"><div class="meta"><span class="qtype">' + typeLabel(q) + '</span><span class="pill bad">' + S.wrong[qid].n + '번 틀림</span></div><div class="qtext" style="font-size:16px">' + inl(q.q || DEFAULT_Q[q.type] || '') + '</div></section>');
       if (q.code && q.type !== 'blank') item.appendChild(codeBlock(q.code, {}));
       item.appendChild(el('<details class="note"><summary>정답과 해설 보기</summary><div class="note-body"><div class="code"><pre>' + (w.answerIsCode ? hlInline(w.answerText()) : esc(String(w.answerText()).replace(/`/g, ''))) + '</pre></div>' + (q.explain ? '<div class="lesson-body">' + md(q.explain) + '</div>' : '') + '</div></details>'));
       const acts = el('<div class="row"><button class="btn small" data-one type="button">이 문제만 풀기</button><button class="btn small ghost" data-del type="button">목록에서 지우기</button></div>');
@@ -1573,7 +1664,7 @@
     scr.appendChild(el('<div class="stage-head"><span class="caption">직접 쳐보면 두 배로 기억나요</span><h1>실습실</h1><p class="muted">브라우저 안에서 진짜 파이썬이 돌아가요. 처음 실행할 때 엔진(약 10MB)을 내려받느라 시간이 조금 걸려요. numpy, pandas도 import 하면 자동으로 불러와요. 그래프(matplotlib)는 Google Colab에서 확인하세요.</p></div>'));
     const p = el('<section class="panel stack"></section>');
     const sel = el('<select id="lab-example" aria-label="예제 불러오기"><option value="">예제 불러오기…</option></select>');
-    WORLDS.forEach((w) => w.stages.forEach((s) => {
+    TRACK_INFO.py.worlds.forEach((w) => w.stages.forEach((s) => {
       const og = document.createElement('optgroup');
       og.label = s.num + '. ' + s.title;
       s.lessons.forEach((c, i) => { if (c.code) { const o = document.createElement('option'); o.value = s.id + '|' + i; o.textContent = c.title; og.appendChild(o); } });
@@ -1673,12 +1764,27 @@
   };
 
   /* ───────────── 처음 안내 (튜토리얼) ───────────── */
-  function onboarding(again) {
-    const pages = [
+  function onboarding(again, kind) {
+    kind = kind || 'py';
+    const nameField = again ? '' : '<div class="stack" style="margin-top:14px"><label for="ob-name" class="muted" style="font-size:14px">뭐라고 불러드릴까요?</label><input type="text" id="ob-name" maxlength="12" placeholder="닉네임 (예: 코딩새싹)" autofocus></div>';
+    const pages = kind === 'concept' ? [
+      {
+        t: 'AI 개념 퀘스트에 온 걸 환영해요',
+        b: '여기서는 <strong>데이터분석과 AI 기초</strong>의 이론 수업 자료(AI 개요와 역사, AI 트렌드, 클라우드, Agentic AI, 머신러닝, 이미지 처리와 NLP, 생성형 AI)를 처음부터 끝까지 공부해요. 기말고사는 <strong>50분 이론 필기시험</strong>이라, 시험에 나올 모양 그대로 연습할 수 있게 만들었어요.' + nameField,
+      },
+      {
+        t: '스테이지는 이렇게 진행돼요',
+        b: '<ol style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li><strong>배우기</strong> · 수업 자료의 내용을 쉬운 비유와 표로 풀어 쓴 카드를 넘겨요. <span class="pill">⚠ 시험 함정</span> 상자는 꼭 읽어 두세요.</li><li><strong>도전</strong> · 객관식, O/X, <strong>단답형</strong>(용어 직접 쓰기), 빈칸 채우기, 순서 맞추기, 짝 맞추기 문제를 풀어요. 단답형은 띄어쓰기와 영문 대소문자를 신경 쓰지 않아도 돼요.</li><li><strong>결과</strong> · 틀린 문제는 해설과 함께 오답노트에 자동 저장돼요.</li></ol>',
+      },
+      {
+        t: '시험 직전엔 이것만',
+        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li><strong>요약노트</strong> · 주차별 핵심과 시험 함정을 한 화면에, 검색도 돼요.</li><li><strong>오답노트</strong> · 틀린 문제만 다시 풀어서 0개로.</li><li><strong>모의고사</strong> · 범위와 문항 수를 골라 실전처럼.</li><li>하트·별·보스전 규칙은 파이썬과 같아요. 급하면 설정의 <strong>자유 모드</strong>로 원하는 주차부터.</li></ul>',
+      },
+    ] : [
       {
         t: '파이썬 퀘스트에 온 걸 환영해요',
         b: '저는 길잡이 뱀 <strong>파이</strong>예요. 코딩을 한 번도 안 해봤어도 괜찮아요. 수업 PDF 4개의 범위를 처음부터 끝까지 게임처럼 차근차근 같이 갈 거예요.' +
-          (again ? '' : '<div class="stack" style="margin-top:14px"><label for="ob-name" class="muted" style="font-size:14px">뭐라고 불러드릴까요?</label><input type="text" id="ob-name" maxlength="12" placeholder="닉네임 (예: 코딩새싹)" autofocus></div>'),
+          nameField,
       },
       {
         t: '스테이지는 이렇게 진행돼요',
@@ -1702,7 +1808,7 @@
           '<div class="row" style="gap:14px;align-items:center">' + mascot('avatar') + '<h2 style="flex:1;min-width:0">' + pg.t + '</h2></div>' +
           '<div class="lesson-body" style="max-width:none"><div>' + pg.b + '</div></div>' +
           '<div class="dots-nav">' + pages.map((_, i) => '<i class="' + (i === k ? 'on' : '') + '"></i>').join('') + '</div>' +
-          '<div class="row between"><button class="btn ghost" data-p type="button"' + (k === 0 ? ' disabled' : '') + '>◀ 이전</button><button class="btn primary" data-n type="button">' + (k === pages.length - 1 ? (again ? '닫기' : '프롤로그 시작하기 ▶') : '다음 ▶') + '</button></div>';
+          '<div class="row between"><button class="btn ghost" data-p type="button"' + (k === 0 ? ' disabled' : '') + '>◀ 이전</button><button class="btn primary" data-n type="button">' + (k === pages.length - 1 ? (again ? '닫기' : kind === 'concept' ? '첫 스테이지 시작하기 ▶' : '프롤로그 시작하기 ▶') : '다음 ▶') + '</button></div>';
         const nameInput = $('#ob-name', m);
         if (nameInput) { nameInput.value = S.name || ''; nameInput.addEventListener('input', () => { S.name = nameInput.value.trim(); }); setTimeout(() => nameInput.focus(), 30); }
         $('[data-p]', m).onclick = () => { if (k > 0) { k--; draw(); } };
@@ -1711,9 +1817,10 @@
           closeFn();
           if (!again) {
             S.name = S.name || '모험가';
-            S.onboarded = true;
+            if (kind === 'concept') S.seen.conceptIntro = true; else S.onboarded = true;
             save();
-            go('stage', { id: ORDER[0].id, li: 0 });
+            setTrack(kind);
+            go('stage', { id: TRACK_INFO[kind].order[0].id, li: 0 });
           }
         };
       }
@@ -1730,5 +1837,5 @@
   render();
 
   // 디버그·검증용
-  window.__PQ = { ORDER, QINDEX, STAGE, state: () => S, session: () => SESSION, judgeOutput };
+  window.__PQ = { get ORDER() { return ORDER; }, get TRACK() { return TRACK; }, TRACK_INFO, setTrack, QINDEX, STAGE, state: () => S, session: () => SESSION, judgeOutput, judgeShort };
 })();

@@ -653,3 +653,24 @@ body.landing .screen { padding-bottom: 64px; }
 .start-card svg { width: 40px; height: 40px; color: var(--lav); }
 .start-name { font-family: var(--f-display); font-size: 34px; line-height: 1.1; }
 .start-card .pill { margin-top: auto; }
+
+/* ───── 개념 공부 ───── */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 14px 0; }
+.flow-step {
+  flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 4px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-m); padding: 10px 12px;
+}
+.flow-step strong { font-size: 14.5px; }
+.flow-step span:not(.flow-n) { font-size: 13px; color: var(--mute); line-height: 1.5; }
+.flow-n { font-family: var(--f-code); font-size: 11.5px; color: var(--lav); }
+.flow-arrow { align-self: center; color: var(--lav); font-size: 18px; }
+@media (max-width: 620px) {
+  .flow { flex-direction: column; }
+  .flow-arrow { transform: rotate(90deg); }
+}
+.blank-text { font-size: 17px; line-height: 2.1; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-m); overflow-wrap: anywhere; }
+.blank-text .slot { min-width: 4em; line-height: 1.5; }
+.bank.txt .token { font-family: inherit; white-space: normal; }
+.answer-input.txt { font-family: inherit; font-size: 16px; }
+.node.upcoming { border-style: dashed; }
+.node.upcoming .node-num { font-size: 12px; }
