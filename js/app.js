@@ -759,6 +759,15 @@
     });
     return box;
   }
+  // 가로 막대 그래프: bars: { title, unit, data: [['라벨', 값], ...], hi: 강조할 번호 }
+  function barsBlock(b) {
+    const max = Math.max(...b.data.map((d) => d[1]));
+    const box = el('<figure class="bars">' + (b.title ? '<figcaption>' + esc(b.title) + '</figcaption>' : '') + '</figure>');
+    b.data.forEach(([label, v], i) => {
+      box.appendChild(el('<div class="bar-row' + (i === b.hi ? ' hi' : '') + '"><span class="bar-label">' + esc(label) + '</span><span class="bar-track"><i style="width:' + Math.max(2, (v / max) * 100).toFixed(1) + '%"></i></span><span class="bar-v">' + esc(String(v)) + (b.unit || '') + '</span></div>'));
+    });
+    return box;
+  }
   function tipBlock(text) {
     return el('<div class="tip">' + mascot() + '<div><span class="who">파이의 한마디</span><div class="lesson-body">' + md(text) + '</div></div></div>');
   }
@@ -777,6 +786,7 @@
     }
     if (c.chart) card.appendChild(chart(c.chart));
     if (c.flow) card.appendChild(flowBlock(c.flow));
+    if (c.bars) card.appendChild(barsBlock(c.bars));
     if (c.after) card.appendChild(el('<div class="lesson-body">' + md(c.after) + '</div>'));
     if (c.tip) card.appendChild(tipBlock(c.tip));
     if (c.warn) card.appendChild(warnBlock(c.warn));
@@ -1535,7 +1545,7 @@
 
   /* ───────────── 오답노트 ───────────── */
   SCREENS.wrong = function (scr) {
-    const ids = Object.keys(S.wrong).filter((k) => QINDEX[k]).sort((a, b) => QINDEX[a].stage.order - QINDEX[b].stage.order);
+    const ids = wrongIds().sort((a, b) => QINDEX[a].stage.order - QINDEX[b].stage.order);
     scr.appendChild(el('<div class="stage-head"><span class="caption">틀린 문제만 모아서</span><h1>오답노트</h1><p class="muted">틀린 문제는 자동으로 여기에 저장되고, 다시 맞히면 사라져요. 시험 전에 이 목록을 0개로 만드는 게 목표예요.</p></div>'));
     if (!ids.length) {
       scr.appendChild(el('<section class="panel stack" style="align-items:center;text-align:center;padding:36px">' + mascot('avatar') + '<h2 style="font-size:24px">오답이 하나도 없어요</h2><p class="muted">스테이지를 풀다가 틀린 문제가 생기면 여기에 모여요.</p></section>'));
@@ -1584,9 +1594,9 @@
       startExam(ws, parseInt($('#exam-count').value, 10));
     };
     scr.appendChild(p);
-    if (S.exams.length) {
+    if (myExams().length) {
       scr.appendChild(el('<h2 style="font-size:22px;margin:24px 0 10px">지난 기록</h2>'));
-      const rows = [['날짜', '범위', '점수', '정답', '시간']].concat(S.exams.map((x) => {
+      const rows = [['날짜', '범위', '점수', '정답', '시간']].concat(myExams().slice(0, 20).map((x) => {
         const d = new Date(x.d);
         return [(d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), (x.w || []).map((id) => (WORLDS.find((w) => w.id === id) || {}).lecture).join(', '), x.score + '점', x.c + '/' + x.n, Math.floor(x.sec / 60) + '분 ' + (x.sec % 60) + '초'];
       }));
