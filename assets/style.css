@@ -636,3 +636,20 @@ select, input[type="text"], input[type="number"] {
 @media (max-width: 360px) {
   .brand .prompt { display: none; }
 }
+
+/* ───────── 처음 화면: 개념 공부 / 파이썬 선택 ───────── */
+body.landing .topbar, body.landing .tabbar { display: none; }
+body.landing .screen { padding-bottom: 64px; }
+.start { display: flex; flex-direction: column; gap: 28px; padding-top: clamp(16px, 8vh, 72px); }
+.start-head { display: flex; flex-direction: column; gap: 12px; max-width: 60ch; }
+.start-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 620px) { .start-grid { grid-template-columns: 1fr; } }
+.start-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  text-align: left; cursor: pointer; padding: 24px; min-height: 220px;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.start-card:hover { border-color: var(--lav); transform: translateY(-2px); }
+.start-card svg { width: 40px; height: 40px; color: var(--lav); }
+.start-name { font-family: var(--f-display); font-size: 34px; line-height: 1.1; }
+.start-card .pill { margin-top: auto; }

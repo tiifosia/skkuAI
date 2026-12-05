@@ -285,7 +285,7 @@
   }
 
   /* ───────────── 라우팅 ───────────── */
-  let view = { name: 'home' };
+  let view = { name: 'start' };
   let keyHandler = null;
   const timers = new Set();
   function stopTimers() { timers.forEach((t) => clearInterval(t)); timers.clear(); }
@@ -312,7 +312,8 @@
       return;
     }
     $('#modal-root').innerHTML = '';
-    if (!st || st.name === 'quiz' || st.name === 'result') { go('home', {}, { noPush: true }); return; }
+    if (!st) { go('start', {}, { noPush: true }); return; }
+    if (st.name === 'quiz' || st.name === 'result') { go('home', {}, { noPush: true }); return; }
     go(st.name, { id: st.id, li: st.li }, { noPush: true });
   });
   // 같은 기기에서 탭을 여러 개 열어도 오래된 탭이 새 기록을 덮어쓰지 않도록, 다른 탭이 저장하면 최신 기록을 다시 읽는다
@@ -330,6 +331,7 @@
 
   function render() {
     document.body.classList.toggle('focus', view.name === 'quiz');
+    document.body.classList.toggle('landing', view.name === 'start' || view.name === 'concept');
     renderTop();
     const scr = $('#screen');
     scr.innerHTML = '';
@@ -366,7 +368,7 @@
     const wc = wrongCount();
     $('#topbar').innerHTML =
       '<div class="topbar-inner">' +
-      '<button class="brand" data-go="home" aria-label="지도로 가기"><span class="prompt">&gt;&gt;&gt;</span>파이썬 퀘스트</button>' +
+      '<button class="brand" data-go="start" aria-label="처음 화면으로 (개념 공부 / 파이썬 선택)"><span class="prompt">&gt;&gt;&gt;</span>파이썬 퀘스트</button>' +
       '<div class="lvl-chip" title="경험치"><b>Lv.' + L.lvl + '</b><span class="bar"><i style="width:' + Math.round((L.cur / L.need) * 100) + '%"></i></span><span>' + L.cur + '/' + L.need + '</span></div>' +
       '<button class="icon-btn" data-sound type="button" aria-label="효과음 ' + (S.settings.sound ? '끄기' : '켜기') + '" title="효과음 ' + (S.settings.sound ? '끄기' : '켜기') + '">' + icon(S.settings.sound ? 'soundOn' : 'soundOff') + '</button>' +
       '<nav class="nav" aria-label="메뉴">' +
@@ -419,6 +421,39 @@
     if (pos > 0) toast('지난번에 보던 ' + (pos + 1) + '번째 카드부터 이어서 볼게요');
   }
   const SCREENS = {};
+
+  /* ───────────── 처음 화면: 개념 공부 / 파이썬 선택 ───────────── */
+  SCREENS.start = function (scr) {
+    const L = levelInfo(S.xp);
+    const cleared = ORDER.filter((x) => isCleared(x.id)).length;
+    const started = S.onboarded && (S.answered > 0 || cleared > 0);
+    const box = el(
+      '<section class="start">' +
+      '<div class="start-head"><span class="caption">파이썬 및 필요 모듈 리뷰 · 시험 대비</span>' +
+      '<h1 class="hero-title">무엇을 공부할까요?</h1>' +
+      '<p class="muted">수업 개념을 먼저 이해하고 싶다면 <strong>개념 공부</strong>, 코드를 읽고 결과를 맞히는 연습은 <strong>파이썬</strong>을 골라요. 언제든 왼쪽 위 이름을 눌러 이 화면으로 돌아올 수 있어요.</p></div>' +
+      '<div class="start-grid">' +
+      '<button class="panel start-card" type="button" data-concept>' + icon('notes') +
+      '<span class="start-name">개념 공부</span>' +
+      '<span class="muted">수업 내용을 쉬운 설명으로 익히고 문제로 확인해요.</span>' +
+      '<span class="pill">준비 중</span></button>' +
+      '<button class="panel start-card" type="button" data-python>' + icon('lab') +
+      '<span class="start-name">파이썬</span>' +
+      '<span class="muted">코드를 읽고 실행 결과를 맞히는 ' + ORDER.filter((x) => x.kind === 'stage').length + '개 스테이지 · ' + Object.keys(QINDEX).length + '문제</span>' +
+      '<span class="pill lav">' + (started ? 'Lv.' + L.lvl + ' · 클리어 ' + cleared + '/' + ALL_ITEMS + ' · 이어하기' : '처음부터 시작') + '</span></button>' +
+      '</div></section>'
+    );
+    $('[data-python]', box).onclick = () => { go('home'); if (!S.onboarded) onboarding(false); };
+    $('[data-concept]', box).onclick = () => go('concept');
+    scr.appendChild(box);
+  };
+  SCREENS.concept = function (scr) {
+    const box = el('<section class="start"><div class="start-head"><span class="caption">개념 공부</span><h1 class="hero-title">준비 중이에요</h1>' +
+      '<p class="muted">수업 자료를 바탕으로 개념 설명과 문제를 만들고 있어요. 완성되면 이 자리에서 바로 공부할 수 있어요.</p></div>' +
+      '<div class="row"><button class="btn primary" type="button" data-back>◀ 처음 화면으로</button></div></section>');
+    $('[data-back]', box).onclick = () => go('start');
+    scr.appendChild(box);
+  };
   SCREENS.home = function (scr) {
     const L = levelInfo(S.xp);
     const cur = currentItem();
@@ -1691,9 +1726,8 @@
   }
 
   /* ───────────── 시작 ───────────── */
-  try { history.replaceState({ pq: { name: 'home' } }, ''); } catch (e) { /* 무시 */ }
+  try { history.replaceState({ pq: { name: 'start' } }, ''); } catch (e) { /* 무시 */ }
   render();
-  if (!S.onboarded) onboarding(false);
 
   // 디버그·검증용
   window.__PQ = { ORDER, QINDEX, STAGE, state: () => S, session: () => SESSION, judgeOutput };
