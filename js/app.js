@@ -495,7 +495,7 @@
       (TRACK === 'concept'
         ? '<span class="caption">데이터분석과 AI 기초 · 기말 이론 시험 대비</span>' +
           '<h1 class="hero-title">AI 개념 퀘스트</h1>' +
-          '<div class="terminal-line"><span class="p">#</span> 50분 필기 시험, 개념부터 차근차근<span class="cursor"></span></div>' +
+          '<div class="terminal-line"><span class="p">#</span> 1~15주차 개념, 처음부터 차근차근<span class="cursor"></span></div>' +
           '<p class="muted" style="max-width:52ch">이론 수업 자료의 모든 내용을 ' + ORDER.filter((x) => x.kind === 'stage').length + '개 스테이지와 ' + WORLDS.length + '개 보스전으로 나눴어요. 쉬운 설명 카드로 배우고, 시험처럼 객관식 · O/X · 단답형 문제로 확인한 다음 모의고사로 점검해요.</p>'
         : '<span class="caption">파이썬 및 필요 모듈 리뷰 · 시험 대비 게임</span>' +
           '<h1 class="hero-title">파이썬 퀘스트</h1>' +
@@ -1756,17 +1756,21 @@
     const stats = el('<div class="switch"><div><strong>지금까지 푼 문제</strong><div class="desc">정답률은 모든 모드를 합친 값이에요.</div></div><span class="pill lav">' + S.answered + '문제 · 정답률 ' + (S.answered ? Math.round((S.correct / S.answered) * 100) : 0) + '%</span></div>');
     p.appendChild(stats);
     const tut = el('<div class="switch"><div><strong>게임 방법 다시 보기</strong><div class="desc">처음 화면의 안내를 다시 보여줘요.</div></div><button class="btn small" type="button">보기</button></div>');
-    $('button', tut).onclick = () => onboarding(true);
+    $('button', tut).onclick = () => onboarding(true, TRACK);
     p.appendChild(tut);
-    const reset = el('<div class="switch"><div><strong>기록 초기화</strong><div class="desc">경험치, 별, 오답노트, 모의고사 기록이 모두 지워져요.</div></div><button class="btn small danger" type="button">초기화</button></div>');
-    $('button', reset).onclick = () => confirmBox('정말 초기화할까요?', '모든 기록이 지워지고 되돌릴 수 없어요.', '모두 지우기', () => {
-      const name = S.name;
-      S = clone(DEFAULT);
-      S.name = name;
-      S.onboarded = true;
+    // 지금 보고 있는 과정의 기록만 지운다. 다른 과정(파이썬/개념 공부)의 진행 상황은 건드리지 않는다.
+    const label = TRACK === 'concept' ? '개념 공부' : '파이썬';
+    const reset = el('<div class="switch"><div><strong>' + label + ' 기록 초기화</strong><div class="desc">' + label + ' 과정의 별, 오답노트, 풀던 도전, 모의고사 기록이 지워져요. 다른 과정의 기록과 경험치는 그대로예요.</div></div><button class="btn small danger" type="button">초기화</button></div>');
+    $('button', reset).onclick = () => confirmBox('정말 초기화할까요?', label + ' 과정의 기록이 지워지고 되돌릴 수 없어요.', '지우기', () => {
+      const isConcept = (id) => (STAGE[id] ? STAGE[id].track === 'concept' : /^c/.test(id));
+      const mine = (id) => isConcept(id) === (TRACK === 'concept');
+      ['stages', 'lessonsDone', 'lessonPos', 'resumes'].forEach((k) => Object.keys(S[k]).forEach((id) => { if (mine(id)) delete S[k][id]; }));
+      Object.keys(S.wrong).forEach((qid) => { if (mine(qid.split(':')[0])) delete S.wrong[qid]; });
+      S.exams = S.exams.filter((x) => (x.t || 'py') !== TRACK);
+      if (TRACK === 'py') S.labCode = null;
       save();
       go('home');
-      toast('기록을 초기화했어요');
+      toast(label + ' 기록을 초기화했어요');
     }, true);
     p.appendChild(reset);
     scr.appendChild(p);
@@ -1780,7 +1784,7 @@
     const pages = kind === 'concept' ? [
       {
         t: 'AI 개념 퀘스트에 온 걸 환영해요',
-        b: '여기서는 <strong>데이터분석과 AI 기초</strong>의 이론 수업 자료(AI 개요와 역사, AI 트렌드, 클라우드, Agentic AI, 머신러닝, 이미지 처리와 NLP, 생성형 AI)를 처음부터 끝까지 공부해요. 기말고사는 <strong>50분 이론 필기시험</strong>이라, 시험에 나올 모양 그대로 연습할 수 있게 만들었어요.' + nameField,
+        b: '여기서는 <strong>데이터분석과 AI 기초</strong>의 이론 수업 자료(AI 개요와 역사, AI 트렌드, 클라우드, Agentic AI, 머신러닝, 이미지 처리와 NLP, 생성형 AI, 인공지능의 역기능)를 처음부터 끝까지 공부해요. 이론 시험에 나올 모양 그대로 연습할 수 있게 만들었어요.' + nameField,
       },
       {
         t: '스테이지는 이렇게 진행돼요',
