@@ -1,14 +1,13 @@
-/* 개념 공부 · 13~15주차 (이미지 처리와 NLP, 생성형 AI · 15주차는 공개 후 추가)
-   문제는 qid(스테이지id:번호)로 기록되므로 기존 문제 사이에 끼워 넣거나 순서를 바꾸지 말고 뒤에 덧붙인다.
-   15주차 스테이지를 추가할 때는 c37부터 새 id를 쓰고, 아래 upcoming 항목을 지운다. */
+/* 개념 공부 · 13~15주차 (이미지 처리와 NLP, 생성형 AI, 인공지능의 역기능)
+   문제는 qid(스테이지id:번호)로 기록되므로 기존 문제 사이에 끼워 넣거나 순서를 바꾸지 말고 뒤에 덧붙인다. */
 window.PQ = window.PQ || { worlds: [], traces: {} };
 PQ.concept = PQ.concept || [];
 PQ.concept.push({
   id: 'cw4',
   lecture: '13~15주차',
-  short: '이미지·NLP·생성형 AI',
-  title: '13~15주차 · 보고, 읽고, 만들어 내는 AI',
-  desc: '이미지 데이터와 분류 · 자연어처리(NLU/NLG)와 어려운 이유 · Transformer · LLM · ChatGPT · 다양한 LLM과 서비스 · 프롬프트 · 할루시네이션 · 생성형 AI',
+  short: '이미지·NLP·생성형 AI·역기능',
+  title: '13~15주차 · 보고, 읽고, 만들어 내는 AI와 그 그림자',
+  desc: '이미지 데이터와 분류 · 자연어처리(NLU/NLG)와 어려운 이유 · Transformer · LLM · ChatGPT · 다양한 LLM과 서비스 · 프롬프트 · 할루시네이션 · 생성형 AI · AI의 역기능(Mythos 쇼크, 스마트 글래스·Agentic AI 보안, 딥페이크)',
   bossTitle: '13~15주차 보스: 말하는 거울',
   stages: [
     /* ───────────────────────── 1. 이미지 처리 ───────────────────────── */
@@ -759,8 +758,349 @@ PQ.concept.push({
       ],
       traps: ['Text 축 = Transformer > GPT, Image 축 = GAN > Diffusion', '생성자와 판별자는 대립·경쟁'],
     },
-  ],
-  upcoming: [
-    { num: '15', title: '15주차 · 인공지능의 역기능', sub: '강의 자료가 공개되면 추가됩니다', note: '15주차 자료는 월요일에 공개될 예정이에요. 올라오면 이 자리에 레슨과 문제가 추가돼요.' },
+    /* ───────────────────────── 8. (15주차) AI 해킹 시대: Mythos 쇼크와 보안 ───────────────────────── */
+    {
+      id: 'c37', num: '8',
+      title: '인공지능의 역기능 ①: Mythos 쇼크와 AI 보안',
+      sub: '15주차 · Claude Mythos Preview · 미토스 관련 일지 · 기존 AI와의 차이 · 정부 대응 · CVE · Project Glasswing · DEFCON · AIxCC',
+      goal: 'Mythos 쇼크의 내용과 일지, 기존 AI와의 차이, CVE·Project Glasswing·DEFCON·AIxCC가 무엇인지 설명할 수 있다',
+      lessons: [
+        {
+          title: '인공지능의 역기능이란?',
+          body: [
+            'AI가 똑똑해질수록 **좋은 일**에도, **나쁜 일**에도 쓰일 수 있어요. 15주차는 그 **어두운 면(역기능)**을 다뤄요.',
+            '',
+            '- **AI 해킹**: AI가 스스로 소프트웨어의 약점을 찾아 공격 (Mythos 쇼크)',
+            '- **새 기기와 에이전트의 보안 문제**: 스마트 글래스, Agentic AI',
+            '- **딥페이크 범죄**: 가짜 얼굴·목소리로 송금 사기, 투자 사기',
+          ],
+          tip: '수업의 결론은 **“범죄가 AI로? 탐지도 AI로!!”** 이에요. 마지막 스테이지에서 다시 정리해요.',
+        },
+        {
+          title: 'Mythos shock: Claude Mythos Preview',
+          body: [
+            '- **앤스로픽(Anthropic)**이 공개한 문서 **“System Card: Claude Mythos Preview”** (**April 7, 2026**)',
+            '- **미토스(Mythos)**는 소프트웨어의 **보안 취약점을 찾아내고 공격하는 능력**이 매우 뛰어나 세계적인 충격을 준 AI 모델이에요. 그래서 **“Mythos shock(미토스 쇼크)”**라고 불려요.',
+          ],
+          table: [
+            ['날짜', '앤스로픽 미토스 관련 일지'],
+            ['**3월 26일**', '미토스 존재 **첫 공개**'],
+            ['3월 29일', '앤스로픽, **백악관 긴급 보고**'],
+            ['**4월 7일**', '**미 재무장관·연준 의장** 긴급 회의'],
+            ['4월 8일', '**월가 은행들**, 미토스 테스트'],
+            ['4월 12일', '**영국 중앙은행** 긴급 회의'],
+          ],
+        },
+        {
+          title: '기존 AI 모델과 미토스의 차이점',
+          table: [
+            ['구분', '기존 AI', '미토스'],
+            ['**작업 방식**', '단계별 지시', '**전체 작업 수행**'],
+            ['**자율성 수준**', '낮음', '**매우 높음**'],
+            ['**해결 방식**', '주어진 문제 답변', '**근본 원인 분석**'],
+            ['**역량**', '보조 도구', '**시니어 엔지니어 수준**'],
+            ['**통제 가능성**', '쉬움', '**행동 과정 불투명**'],
+            ['**사용자 관계**', '보조적', '**독립적 협업자**'],
+          ],
+          bars: { title: '웹브라우저 취약점 공격 성공률 (파이어폭스 기준, 자료 = 앤스로픽)', unit: '%', hi: 0, data: [['미토스', 84], ['클로드 오퍼스 4.6', 15.2], ['클로드 소넷 4.6', 4.4]] },
+          warn: '통제 가능성은 기존 AI가 **“쉬움”**, 미토스는 **“행동 과정 불투명”**. 능력이 커질수록 통제는 어려워져요.',
+        },
+        {
+          title: '정부의 ‘AI 보안 비상 대응’ 타임라인',
+          table: [
+            ['날짜', '대응'],
+            ['**4월 14일**', '**통신3사·플랫폼 CISO** 긴급 점검회의 · AI 보안 전문가 현안 점검'],
+            ['**4월 15일**', '**정보보호기업 CEO** 간담회 · **주요 기업 CISO 40개사** 소집'],
+          ],
+          after: '의미: **민관 합동 대응 체계 구축 착수**. (CISO = 기업의 정보보호 최고 책임자)',
+        },
+        {
+          title: 'CVE (Common Vulnerabilities and Exposures)',
+          body: [
+            '**CVE**는 공개된 보안 취약점마다 붙이는 **고유 번호(이름표)**예요. 형식은 **CVE-연도-번호**.',
+            '',
+            '수업 예시: **AMD**의 Design Advisory “AMD Vivado Vulnerabilities” (2026-02-10)',
+          ],
+          table: [
+            ['Program', 'CVE ID', 'Mitigation', 'Release Date'],
+            ['Vivado™ Installation (Windows)', '**CVE-2025-52541**', '2025.2', '2025-11-20'],
+            ['Vivado™ Documentation Navigator installation (Windows)', 'CVE-2025-54519', '**No Fix Planned** (도구가 단종 예정)', 'N/A'],
+          ],
+          after: 'CVE-2025-52541은 **성균관대·수원대 연구진**(이 강의의 교수님 포함)이 제보해 AMD가 감사 인사(Acknowledgement)를 남긴 사례예요. 이렇게 취약점을 찾아 제조사에 알리고 고치게 하는 것을 **조율된 취약점 공개(coordinated vulnerability disclosure)**라고 해요.',
+        },
+        {
+          title: 'Project Glasswing',
+          body: [
+            '**“Securing critical software for the AI era”** — AI 시대의 **핵심 소프트웨어를 지키기** 위한 앤스로픽 주도의 프로젝트예요.',
+            '',
+            '참여 기업: **AWS, Anthropic, Apple, Broadcom, Cisco, CrowdStrike, Google, JPMorganChase, The Linux Foundation, Microsoft, NVIDIA, Palo Alto Networks**',
+            '',
+            '이후 **참여 대상이 확대**되었고, 국내 뉴스(연합뉴스TV)에서도 크게 보도되었어요.',
+          ],
+          tip: '미토스처럼 강력한 AI의 공격 능력을 **방어하는 쪽에 먼저** 쓰려는 연합이라고 이해하면 쉬워요.',
+        },
+        {
+          title: 'DEFCON과 AIxCC',
+          body: [
+            '**DEFCON**: 세계적인 해킹·보안 컨퍼런스 (수업에서는 **DEFCON 33**)',
+            '',
+            '- **CTF(Capture The Flag) 본선**: 문제 속 숨겨진 ‘깃발’을 해킹으로 찾아내는 대회',
+            '  - **MMM** (**티오리**, **카네기멜론대**, **캐나다 브리티시 컬럼비아대** 연합)',
+            '- **보안 기술 발표**',
+            '- **워크숍**',
+            '- 분야별 **빌리지(Village)**',
+          ],
+          table: [
+            ['DEFCON - AIxCC', ''],
+            ['이름', '**AIxCC** = **AI Cyber Challenge**'],
+            ['주관', '**DARPA**'],
+            ['소개된 팀', '**Team Atlanta**'],
+          ],
+          after: 'AIxCC는 **AI가 스스로 소프트웨어의 취약점을 찾고 고치게** 하는 대회예요. 공격에 쓰이는 AI를 **방어에도** 쓸 수 있다는 것을 보여 줘요.',
+        },
+      ],
+      quiz: [
+        { type: 'mc', q: '15주차 “Mythos shock”의 중심이 된 AI 모델 문서는?', choices: ['System Card: Claude Mythos Preview', 'Attention is all you need', 'GPT-4 Technical Report', 'Gemini 1.0 Report'], answer: 0, explain: '앤스로픽의 **System Card: Claude Mythos Preview** (April 7, 2026).' },
+        { type: 'short', q: '미토스(Mythos)를 공개한 회사는? (영어 또는 한글)', answer: '앤스로픽', accept: ['Anthropic', 'anthropic', '엔스로픽', '앤트로픽'], explain: '**앤스로픽(Anthropic)**.' },
+        { type: 'match', q: '앤스로픽 미토스 관련 일지를 짝지어 주세요.', pairs: [['3월 26일', '미토스 존재 첫 공개'], ['3월 29일', '앤스로픽, 백악관 긴급 보고'], ['4월 7일', '미 재무장관·연준 의장 긴급 회의'], ['4월 12일', '영국 중앙은행 긴급 회의']], explain: '4월 8일은 월가 은행들의 미토스 테스트.' },
+        { type: 'mc', q: '4월 8일, 미토스와 관련해 일어난 일은?', choices: ['월가 은행들이 미토스를 테스트했다', '미토스 존재가 처음 공개되었다', '영국 중앙은행이 긴급 회의를 열었다', '백악관에 긴급 보고했다'], answer: 0, explain: '**월가 은행들, 미토스 테스트**.' },
+        { type: 'match', q: '미토스의 특징을 짝지어 주세요.', pairs: [['작업 방식', '전체 작업 수행'], ['해결 방식', '근본 원인 분석'], ['역량', '시니어 엔지니어 수준'], ['사용자 관계', '독립적 협업자']], explain: '기존 AI는 단계별 지시 · 주어진 문제 답변 · 보조 도구 · 보조적.' },
+        { type: 'mc', q: '“통제 가능성” 항목에서 미토스의 특징은?', choices: ['행동 과정 불투명', '쉬움', '매우 높음', '보조적'], answer: 0, explain: '기존 AI는 **쉬움**, 미토스는 **행동 과정 불투명**.' },
+        { type: 'ox', q: '기존 AI는 자율성 수준이 낮고, 미토스는 자율성 수준이 매우 높다.', answer: true, explain: '자율성 수준: 낮음 vs 매우 높음.' },
+        { type: 'short', q: '파이어폭스 기준 웹브라우저 취약점 공격 성공률에서 미토스의 수치는? (○○%)', answer: '84%', accept: ['84', '84 %', '84퍼센트'], explain: '미토스 **84%**, 클로드 오퍼스 4.6 **15.2%**, 클로드 소넷 4.6 **4.4%**.' },
+        { type: 'match', q: '웹브라우저 취약점 공격 성공률을 짝지어 주세요.', pairs: [['미토스', '84%'], ['클로드 오퍼스 4.6', '15.2%'], ['클로드 소넷 4.6', '4.4%']], explain: '파이어폭스 기준, 자료 = 앤스로픽.' },
+        { type: 'match', q: '정부의 ‘AI 보안 비상 대응’ 타임라인을 짝지어 주세요.', pairs: [['4월 14일', '통신3사·플랫폼 CISO 긴급 점검회의'], ['4월 15일', '정보보호기업 CEO 간담회, 주요 기업 CISO 40개사 소집']], explain: '의미: **민관 합동 대응 체계 구축 착수**.' },
+        { type: 'mc', q: '정부의 AI 보안 비상 대응이 갖는 의미로 제시된 것은?', choices: ['민관 합동 대응 체계 구축 착수', 'AI 사용 전면 금지', '해외 AI 수입 중단', '보안 기업 국유화'], answer: 0, explain: '**민관 합동 대응 체계 구축 착수**.' },
+        { type: 'short', q: '4월 15일 정부가 소집한 주요 기업 CISO는 몇 개사? (숫자)', answer: '40', accept: ['40개사', '40개', '40곳'], explain: '주요 기업 CISO **40개사** 소집.' },
+        { type: 'short', q: '공개된 보안 취약점마다 붙이는 고유 번호 체계의 약자는? (영어 3글자)', answer: 'CVE', accept: ['Common Vulnerabilities and Exposures'], explain: '**CVE (Common Vulnerabilities and Exposures)**.' },
+        { type: 'mc', q: '수업 예시의 AMD Vivado 취약점 중 “No Fix Planned(수정 계획 없음)”였던 이유는?', choices: ['해당 도구가 단종(retired)될 예정이라서', '취약점이 아니라서', '이미 고쳐져서', '다른 회사 제품이라서'], answer: 0, explain: 'CVE-2025-54519: “No fix planned as the tool will be retired.”' },
+        { type: 'mc', q: 'Project Glasswing의 슬로건은?', choices: ['Securing critical software for the AI era', 'AI for All', 'Innovators Show Up', 'The general AI agent'], answer: 0, explain: '**Securing critical software for the AI era**. AI for All은 CES 24, Innovators Show Up은 CES 26.' },
+        { type: 'mc', q: 'Project Glasswing 참여 기업으로 슬라이드에 **없는** 곳은?', choices: ['Samsung', 'Apple', 'CrowdStrike', 'JPMorganChase'], answer: 0, explain: 'AWS, Anthropic, Apple, Broadcom, Cisco, CrowdStrike, Google, JPMorganChase, Linux Foundation, Microsoft, NVIDIA, Palo Alto Networks.' },
+        { type: 'short', q: '문제 속 숨겨진 깃발을 해킹으로 찾아내는 보안 대회는? (영어 약자 3글자)', answer: 'CTF', accept: ['Capture The Flag', 'capture the flag'], explain: '**CTF(Capture The Flag)**.' },
+        { type: 'mc', q: 'DEFCON 33 CTF 본선의 MMM 연합에 포함되지 **않은** 곳은?', choices: ['MIT', '티오리', '카네기멜론대', '캐나다 브리티시 컬럼비아대'], answer: 0, explain: 'MMM = **티오리, 카네기멜론대, 캐나다 브리티시 컬럼비아대** 연합.' },
+        { type: 'mc', q: 'DEFCON의 구성으로 수업에서 소개되지 **않은** 것은?', choices: ['신제품 판매 박람회', 'CTF 본선', '보안 기술 발표와 워크숍', '분야별 빌리지(Village)'], answer: 0, explain: 'CTF 본선 · 보안 기술 발표 · 워크숍 · 분야별 빌리지.' },
+        { type: 'match', q: 'AIxCC 관련 내용을 짝지어 주세요.', pairs: [['AIxCC', 'AI Cyber Challenge'], ['주관', 'DARPA'], ['소개된 팀', 'Team Atlanta']], explain: 'DEFCON - AIxCC.' },
+      ],
+      summary: [
+        '15주차 = **인공지능의 역기능**: AI 해킹, 새 기기·에이전트의 보안, 딥페이크 → 결론: 탐지도 AI로!',
+        '**Mythos shock**: 앤스로픽 **System Card: Claude Mythos Preview (2026.4.7)** · 일지: **3.26** 첫 공개 → 3.29 백악관 긴급 보고 → **4.7** 미 재무장관·연준 의장 긴급 회의 → 4.8 월가 은행 테스트 → 4.12 영국 중앙은행 긴급 회의',
+        '기존 AI vs 미토스: 단계별 지시 vs **전체 작업 수행** · 자율성 낮음 vs **매우 높음** · 주어진 문제 답변 vs **근본 원인 분석** · 보조 도구 vs **시니어 엔지니어 수준** · 통제 쉬움 vs **행동 과정 불투명** · 보조적 vs **독립적 협업자**',
+        '웹브라우저 취약점 공격 성공률(파이어폭스): 미토스 **84%** · 오퍼스 4.6 15.2% · 소넷 4.6 4.4%',
+        '정부 AI 보안 비상 대응: **4.14** 통신3사·플랫폼 CISO 긴급 점검회의 · **4.15** 정보보호기업 CEO 간담회, 주요 기업 CISO **40개사** → **민관 합동 대응 체계 구축 착수**',
+        '**CVE** = Common Vulnerabilities and Exposures (CVE-연도-번호) · AMD Vivado CVE-2025-52541(수정 2025.2) / CVE-2025-54519(No Fix Planned, 단종)',
+        '**Project Glasswing**: “Securing critical software for the AI era” · AWS, Anthropic, Apple, Broadcom, Cisco, CrowdStrike, Google, JPMorganChase, Linux Foundation, Microsoft, NVIDIA, Palo Alto Networks · 참여 대상 확대',
+        '**DEFCON(33)**: **CTF** 본선(**MMM** = 티오리·카네기멜론대·브리티시 컬럼비아대) · 보안 기술 발표 · 워크숍 · 빌리지 · **AIxCC**(AI Cyber Challenge) = **DARPA**, **Team Atlanta**',
+      ],
+      traps: ['미토스 통제 가능성 = 행동 과정 불투명', '3.26 첫 공개 / 4.7 재무장관·연준 의장', 'AIxCC 주관 = DARPA'],
+    },
+
+    /* ───────────────────────── 9. (15주차) 스마트 글래스와 Agentic AI 보안 ───────────────────────── */
+    {
+      id: 'c38', num: '9',
+      title: '인공지능의 역기능 ②: 스마트 글래스와 Agentic AI 보안',
+      sub: '15주차 · CES 26 · Rokid·XREAL·Snapdragon · 메타 AI 글래스 · Smart Glass 보안 · Agentic AI 4요소 · manus · OpenClaw · Agentic AI 보안',
+      goal: '스마트 글래스와 Agentic AI가 무엇인지, 각각 어떤 보안 위험이 있는지 설명할 수 있다',
+      lessons: [
+        {
+          title: 'CES 26과 스마트 글래스',
+          body: [
+            '**CES 26**: **LAS VEGAS, NV**, **6-9 JANUARY 2026** · 슬로건 **“Innovators Show Up”**',
+            '',
+            '이번 CES에서 눈에 띈 것은 **스마트 글래스(Smart Glass)**, 즉 **AI가 들어간 안경**이에요.',
+            '',
+            '- **Rokid**: 거대한 안경 조형물을 세운 부스',
+            '- **XREAL**: 긴 줄이 늘어선 체험 부스',
+            '- **Snapdragon**(퀄컴): 스마트 글래스 전시, “Scaling AI from Edge to Cloud”',
+          ],
+          tip: 'CES 24 슬로건은 **AI for All**, CES 26은 **Innovators Show Up**. 헷갈리지 마세요.',
+        },
+        {
+          title: 'Meta AI 글래스',
+          body: [
+            '**Meta**의 소개 문구: **“나와 세상을 손쉽게 이어주는 AI 안경”** — 주변 세상을 바라보고 소통하는 방식을 바꿀 혁신적인 기술',
+            '',
+            '기사: **“3초면 답변 뚝딱”…韓 상륙 메타 ‘AI 글래스’ 써보니** (출처: **지디넷코리아**)',
+            '',
+            '- **Oakley Meta**, Ray-Ban 케이스와 함께 전시된 여러 디자인의 AI 글래스',
+            '- 체험 공간 **“Zone 2. 나만의 여행 가이드”**: 안경을 쓰고 보이는 것을 물어보면 AI가 바로 답해 줘요.',
+          ],
+        },
+        {
+          title: 'Smart Glass 보안',
+          body: [
+            '안경에 **카메라·마이크·AI**가 붙으면 새로운 위험이 생겨요. 수업 영상 장면:',
+            '',
+            '- **“the glasses will detect”**: 안경 화면(Glasses POV)이 지나가는 **낯선 사람의 얼굴을 인식** → 상대 모르게 촬영·신원 파악 같은 **사생활·개인정보 침해**',
+            '- 시험지 위에서 안경 렌즈에 **풀이(x = 5, y = 5)가 표시**되는 장면 → **시험 부정행위** 같은 악용',
+          ],
+          warn: '스마트 글래스는 **찍히는 사람이 모르게** 촬영과 인식이 이뤄질 수 있다는 점이 핵심 위험이에요.',
+        },
+        {
+          title: 'Agentic AI 다시 보기',
+          body: '**Agentic AI**: 스스로 **목표를 이해**하고, **계획**을 세우고, **도구를 활용**하여, **자율적으로 작업을 수행**하는 AI 시스템',
+          table: [
+            ['특징', '설명'],
+            ['① **자율성** (Autonomy)', '사람이 **매 단계마다 지시하지 않아도** AI가 스스로 판단하고 진행'],
+            ['② **추론** (Reasoning)', '복잡한 목표를 **단계별로 분해**, 어떤 순서로 처리할지 스스로 **계획**'],
+            ['③ **도구 활용** (Tool Use)', '웹 검색, 이메일 보내기, 코드 실행, 파일 읽고 쓰기 등 **외부 도구를 직접 사용**'],
+            ['④ **기억** (Memory)', '이전 대화나 작업 결과를 **기억**하고, 그것을 바탕으로 더 나은 판단'],
+          ],
+        },
+        {
+          title: 'manus AI와 OpenClaw (Moltbot)',
+          table: [
+            ['서비스', '소개'],
+            ['**manus**', '**“The general AI agent”** — 범용 AI 에이전트'],
+            ['**OpenClaw (Moltbot)**', '**“THE AI THAT ACTUALLY DOES THINGS.”** 받은편지함 정리, **이메일 발송**, 일정 관리, **항공편 체크인**까지 — 모두 **WhatsApp, Telegram** 등 이미 쓰는 채팅 앱에서'],
+          ],
+          after: '말만 하는 AI가 아니라 **실제로 행동하는 AI**예요. 그래서 편리한 만큼 위험도 커져요.',
+        },
+        {
+          title: 'Agentic AI 보안',
+          table: [
+            ['위험', '예'],
+            ['**통제 불능**', '사용자가 원하지 않는 **스팸 발송**'],
+            ['**보안 취약점**', '에이전트가 가진 권한을 노린 공격'],
+            ['**개인정보 유출 위험**', '메일·일정·메신저 등 민감한 정보에 접근'],
+          ],
+          after: '그래서 → **기업 사용 금지 등**의 조치가 나오고 있어요.',
+          warn: 'Agentic AI의 장점인 **자율성·도구 활용**이 그대로 **통제 불능·유출 위험**이 돼요.',
+        },
+      ],
+      quiz: [
+        { type: 'match', q: 'CES와 슬로건을 짝지어 주세요.', pairs: [['CES 24', 'AI for All'], ['CES 26', 'Innovators Show Up']], explain: 'CES 26: Las Vegas, 6-9 January 2026.' },
+        { type: 'mc', q: 'CES 26이 열린 시기는?', choices: ['2026년 1월 6~9일', '2026년 3월 2~5일', '2025년 1월 7~10일', '2026년 9월 1~5일'], answer: 0, explain: '**LAS VEGAS, NV · 6-9 JANUARY 2026**.' },
+        { type: 'short', q: 'CES 26에서 Rokid, XREAL 등이 선보인 AI가 들어간 안경을 영어로? (Smart ○○○○○)', answer: 'Smart Glass', accept: ['스마트 글래스', '스마트글래스', 'smart glasses', 'glass', 'AI 글래스', 'AI 안경'], explain: '**스마트 글래스(Smart Glass)**.' },
+        { type: 'mc', q: 'CES 26 스마트 글래스 관련 부스로 수업 사진에 나오지 **않은** 곳은?', choices: ['Tesla', 'Rokid', 'XREAL', 'Snapdragon'], answer: 0, explain: 'Rokid · XREAL · Snapdragon(퀄컴).' },
+        { type: 'mc', q: '메타가 AI 안경을 소개한 문구는?', choices: ['나와 세상을 손쉽게 이어주는 AI 안경', '세상에서 가장 가벼운 안경', '눈을 지켜 주는 안경', '게임 전용 안경'], answer: 0, explain: '**“나와 세상을 손쉽게 이어주는 AI 안경”**.' },
+        { type: 'short', q: '“3초면 답변 뚝딱”…韓 상륙 메타 ‘AI 글래스’ 써보니 기사의 출처는?', answer: '지디넷코리아', accept: ['ZDNet Korea', 'zdnet korea', '지디넷', 'ZDNet'], explain: '출처: **지디넷코리아**.' },
+        { type: 'mc', q: 'Smart Glass 보안 영상의 “the glasses will detect” 장면이 보여 주는 위험은?', choices: ['낯선 사람의 얼굴을 몰래 인식하는 사생활·개인정보 침해', '배터리 폭발', '안경의 무게', '시력 저하'], answer: 0, explain: '상대가 모르게 촬영·인식.' },
+        { type: 'ox', q: '스마트 글래스는 시험 중 풀이를 렌즈에 띄우는 식으로 부정행위에 악용될 수 있다.', answer: true, explain: '수업 이미지: 시험지 위 렌즈에 x = 5, y = 5 표시.' },
+        { type: 'blank', q: 'Agentic AI의 정의를 완성하세요.', text: '스스로 목표를 이해하고, ___을 세우고, ___를 활용하여, 자율적으로 작업을 수행하는 AI 시스템', options: ['계획', '도구', '규칙', '레이블'], answer: ['계획', '도구'], explain: '목표 이해 → 계획 → 도구 활용 → 자율 수행.' },
+        { type: 'match', q: 'Agentic AI의 네 가지 특징을 짝지어 주세요.', pairs: [['자율성 (Autonomy)', '매 단계 지시 없이 스스로 판단·진행'], ['추론 (Reasoning)', '복잡한 목표를 단계별로 분해·계획'], ['도구 활용 (Tool Use)', '웹 검색, 이메일, 코드 실행, 파일 읽기·쓰기'], ['기억 (Memory)', '이전 대화·작업 결과를 바탕으로 판단']], explain: 'Agentic AI의 4요소.' },
+        { type: 'mc', q: '“웹 검색을 하거나, 이메일을 보내거나, 코드를 실행하거나, 파일을 읽고 쓰는” 것은 어떤 특징인가?', choices: ['도구 활용 (Tool Use)', '기억 (Memory)', '자율성 (Autonomy)', '추론 (Reasoning)'], answer: 0, explain: '외부 도구를 직접 사용 = **Tool Use**.' },
+        { type: 'mc', q: '“The general AI agent”라는 문구로 소개된 서비스는?', choices: ['manus', 'OpenClaw', 'Grok', 'selecAI'], answer: 0, explain: '**manus**: 범용 AI 에이전트.' },
+        { type: 'mc', q: 'OpenClaw(Moltbot)에 대한 설명으로 옳은 것은?', choices: ['WhatsApp, Telegram 등 채팅 앱에서 메일 정리·발송, 일정 관리, 항공편 체크인까지 실제로 해 준다', '이미지만 생성하는 AI다', '보안 취약점 번호 체계다', '스마트 글래스 제조사다'], answer: 0, explain: '“THE AI THAT ACTUALLY DOES THINGS.”' },
+        { type: 'short', q: 'OpenClaw의 다른 이름은? (괄호 속 이름, 영어)', answer: 'Moltbot', accept: ['moltbot', '몰트봇'], explain: '**OpenClaw (Moltbot)**.' },
+        { type: 'mc', q: 'Agentic AI 보안 위험으로 수업에서 든 것이 **아닌** 것은?', choices: ['화면 해상도 저하', '통제 불능 (스팸 발송)', '보안 취약점', '개인정보 유출 위험'], answer: 0, explain: '통제 불능(스팸 발송) · 보안 취약점 · 개인정보 유출 위험 → 기업 사용 금지 등.' },
+        { type: 'ox', q: 'Agentic AI의 보안 위험 때문에 기업에서 사용을 금지하는 등의 조치가 나오고 있다.', answer: true, explain: '**기업 사용 금지 등**.' },
+      ],
+      summary: [
+        '**CES 26**: Las Vegas, **2026.1.6~9**, **“Innovators Show Up”** · 스마트 글래스: **Rokid, XREAL, Snapdragon(퀄컴)**',
+        '**Meta AI 글래스**: “나와 세상을 손쉽게 이어주는 AI 안경” · “3초면 답변 뚝딱”…韓 상륙(**지디넷코리아**) · Oakley Meta · 체험 “Zone 2. 나만의 여행 가이드”',
+        '**Smart Glass 보안**: 낯선 사람 얼굴 몰래 인식(사생활·개인정보 침해) · 시험 부정행위',
+        '**Agentic AI** = 목표 이해 → 계획 → 도구 활용 → 자율 수행 · ①**자율성** ②**추론** ③**도구 활용** ④**기억**',
+        '**manus**: “The general AI agent” · **OpenClaw(Moltbot)**: “THE AI THAT ACTUALLY DOES THINGS.” 메일·일정·항공편 체크인, WhatsApp·Telegram에서',
+        '**Agentic AI 보안**: **통제 불능(스팸 발송)** · **보안 취약점** · **개인정보 유출 위험** → **기업 사용 금지 등**',
+      ],
+      traps: ['CES 26 = Innovators Show Up', 'OpenClaw = Moltbot', 'manus = The general AI agent'],
+    },
+
+    /* ───────────────────────── 10. (15주차) 딥페이크와 AI로 AI에 대항 ───────────────────────── */
+    {
+      id: 'c39', num: '10',
+      title: '인공지능의 역기능 ③: 딥페이크와 AI로 AI에 대항',
+      sub: '15주차 · 가족 사칭 음성 · 홍콩 340억 원 · 연예인 딥페이크 투자 사기 · 로맨스 스캠 결합형 · AI 방어 · 결론',
+      goal: '딥페이크 범죄의 유형과 사례를 말하고, AI로 AI에 대항하는 방법과 수업의 결론을 설명할 수 있다',
+      lessons: [
+        {
+          title: '가족도 속는다… 진짜보다 정교해진 ‘딥페이크’',
+          body: [
+            '**딥페이크(Deepfake)**: AI로 특정인의 **얼굴·목소리를 진짜처럼 합성**한 가짜 영상·음성이에요.',
+            '',
+            '기사(**IT조선**, 2026.02.15): A씨는 **아들을 사칭한 전화**를 받고 **500만 원**을 송금했어요. 급한 일이 생겼다며 울먹이는 목소리가 생생했지만, 알고 보니 **인공지능(AI)이 만든 가짜 음성**이었어요. 이처럼 **가족조차 구별하기 어려울 만큼** 정교한 딥페이크 범죄가 늘고 있어요.',
+          ],
+        },
+        {
+          title: '딥페이크의 위험성: 홍콩 사례',
+          body: [
+            '- **2023 / 홍콩**',
+            '- **딥페이크에 속아 송금**',
+            '',
+            '기사(연합뉴스, 2024-02-05): **“영화 속 얘기 아냐…금융사 직원, 딥페이크에 속아 340억원 송금”**',
+            '',
+            '- 홍콩 글로벌 업체: **CFO 등을 사칭한 가짜 화상회의**에 의심을 접음',
+            '- AI로 **영상·목소리 재현**… 이미 정치인·연예인 허위정보 급증세',
+          ],
+          warn: '화상회의 속 **여러 명이 전부 가짜**일 수도 있어요. “얼굴을 봤으니 진짜”라는 생각이 더 이상 안전하지 않아요.',
+        },
+        {
+          title: '연예인 딥페이크 투자 사기',
+          body: [
+            'A씨가 투자자 온라인 커뮤니티에서 본 **배우 조인성의 딥페이크 영상**. 영상에서는 **“투자가 순조롭게 진행되기를 희망한다”**는 조인성 씨의 목소리가 흘러나와요.',
+            '',
+            '유명인의 얼굴과 목소리로 **믿음을 사서 투자금을 가로채는** 수법이에요.',
+          ],
+        },
+        {
+          title: '딥페이크 + 로맨스 스캠 결합형 투자 사기',
+          body: [
+            'SBS 뉴스(2025.05.01): **30대 여성인 척 “투자 공부하자”…딥페이크로 120억 뜯었다**',
+            '',
+            '- **캄보디아**에 거점을 두고 **로맨스 스캠** 투자 사기를 벌인 일당 검거',
+            '- 딥페이크로 만든 **가상의 인물**로 **100여 명**에게 투자 공부 등을 유도',
+            '- **120억 원**을 가로챔',
+          ],
+          tip: '**로맨스 스캠** = 온라인에서 연인·친구처럼 친해진 뒤 돈을 뜯어내는 사기. 여기에 딥페이크 얼굴까지 더해진 거예요.',
+        },
+        {
+          title: '딥페이크 사례 정리',
+          table: [
+            ['사례', '수법', '피해'],
+            ['가족 사칭 (IT조선)', '**아들**을 사칭한 AI 가짜 음성 전화', '**500만 원**'],
+            ['홍콩 금융사 (2023)', '**CFO 등**을 사칭한 가짜 화상회의', '**340억 원**'],
+            ['연예인 투자 사기', '배우 **조인성** 딥페이크 영상', '투자금'],
+            ['로맨스 스캠 결합형 (SBS)', '**30대 여성**인 척하는 가상 인물, 캄보디아 거점', '**100여 명**, **120억 원**'],
+          ],
+        },
+        {
+          title: 'AI로 AI에 대항',
+          table: [
+            ['방법', '내용'],
+            ['**AI 기반 행동 분석**', '평소와 다른 이상 행동을 AI가 찾아냄'],
+            ['**위협 탐지를 위한 AI 기술 활용**', '**딥페이크 탐지**, **보이스피싱 역이용**'],
+            ['**자동화된 인시던트 대응**', '보안 사고(인시던트)가 생기면 AI가 자동으로 대응'],
+          ],
+        },
+        {
+          title: '결론',
+          body: [
+            '- **첨단 기술 발전의 역기능은 언제나 존재해 왔음**',
+            '- AI로 변화되는 세상, **AI로 빠르게 대응**해야 (**AI 해커 vs AI 수비수**)',
+            '  - 범죄가 AI로?',
+            '  - **탐지도 AI로!!**',
+            '- 이를 위한 **연구와 관심**이 필요한 때',
+          ],
+          tip: '한 줄 요약: **“범죄가 AI로? 탐지도 AI로!!”**',
+        },
+      ],
+      quiz: [
+        { type: 'short', q: 'AI로 특정인의 얼굴·목소리를 진짜처럼 합성한 가짜 영상·음성을 무엇이라 하나요?', answer: '딥페이크', accept: ['Deepfake', 'deepfake', 'deep fake', '딥 페이크'], explain: '**딥페이크(Deepfake)**.' },
+        { type: 'mc', q: 'IT조선 기사에서 A씨가 받은 전화는 누구를 사칭했나?', choices: ['아들', '은행 직원', '경찰', '택배 기사'], answer: 0, explain: '아들을 사칭한 AI 가짜 음성 → **500만 원** 송금.' },
+        { type: 'short', q: 'IT조선 기사에서 A씨가 송금한 금액은? (○○○만 원)', answer: '500만 원', accept: ['500만원', '500만', '500'], explain: '**500만 원**.' },
+        { type: 'mc', q: '홍콩 금융사 직원이 딥페이크에 속아 송금한 금액은?', choices: ['340억 원', '120억 원', '500만 원', '128조 원'], answer: 0, explain: '**340억 원**. 120억 원은 로맨스 스캠, 128조 원은 바드 시연 실수 때 알파벳 시가 증발.' },
+        { type: 'mc', q: '홍콩 사례에서 범인들이 사칭한 방식은?', choices: ['CFO 등을 사칭한 가짜 화상회의', '가짜 택배 문자', '아들을 사칭한 전화', '가짜 쇼핑몰'], answer: 0, explain: 'AI로 영상·목소리를 재현한 **가짜 화상회의**.' },
+        { type: 'ox', q: '수업 슬라이드는 홍콩 딥페이크 송금 사건을 “2023 / 홍콩”으로 소개했다.', answer: true, explain: '딥페이크의 위험성: 2023 / 홍콩 / 딥페이크에 속아 송금.' },
+        { type: 'short', q: '연예인 딥페이크 투자 사기에 얼굴과 목소리가 도용된 배우는?', answer: '조인성', accept: ['배우 조인성'], explain: '“투자가 순조롭게 진행되기를 희망한다”는 **조인성** 딥페이크 영상.' },
+        { type: 'mc', q: '딥페이크 + 로맨스 스캠 결합형 투자 사기 일당의 거점은?', choices: ['캄보디아', '홍콩', '미국', '일본'], answer: 0, explain: '**캄보디아** 거점.' },
+        { type: 'match', q: '로맨스 스캠 결합형 투자 사기(SBS) 내용을 짝지어 주세요.', pairs: [['가상의 인물', '30대 여성인 척'], ['피해자 수', '100여 명'], ['피해 금액', '120억 원']], explain: '“투자 공부하자”…딥페이크로 120억.' },
+        { type: 'mc', q: '‘로맨스 스캠’의 뜻으로 알맞은 것은?', choices: ['온라인에서 연인·친구처럼 친해진 뒤 돈을 뜯어내는 사기', '로맨스 영화 불법 복제', '데이트 앱 해킹', '결혼 정보 회사 광고'], answer: 0, explain: '여기에 딥페이크 가상 인물이 더해진 결합형.' },
+        { type: 'match', q: '딥페이크 사례와 피해 금액을 짝지어 주세요.', pairs: [['가족(아들) 사칭 음성', '500만 원'], ['홍콩 가짜 화상회의', '340억 원'], ['로맨스 스캠 결합형', '120억 원']], explain: '딥페이크 사례 정리.' },
+        { type: 'mc', q: '“AI로 AI에 대항”하는 방법으로 수업에서 들지 **않은** 것은?', choices: ['AI 사용을 전면 금지', 'AI 기반 행동 분석', '딥페이크 탐지, 보이스피싱 역이용', '자동화된 인시던트 대응'], answer: 0, explain: 'AI 기반 행동 분석 · 위협 탐지를 위한 AI 기술 활용 · 자동화된 인시던트 대응.' },
+        { type: 'blank', q: '‘위협 탐지를 위한 AI 기술 활용’의 예를 완성하세요.', text: '___ 탐지, 보이스피싱 ___', options: ['딥페이크', '역이용', '스팸', '차단'], answer: ['딥페이크', '역이용'], explain: '**딥페이크 탐지**, **보이스피싱 역이용**.' },
+        { type: 'short', q: '수업 결론: “범죄가 AI로? ○○도 AI로!!” (2글자)', answer: '탐지', accept: ['탐지도', '탐지도 AI로'], explain: '**탐지도 AI로!!**' },
+        { type: 'mc', q: '결론에서 말한 대결 구도는?', choices: ['AI 해커 vs AI 수비수', '사람 vs 로봇', '구글 vs 오픈AI', '클라우드 vs 온프레미스'], answer: 0, explain: 'AI로 빠르게 대응해야 (**AI 해커 vs AI 수비수**).' },
+        { type: 'ox', q: '수업은 첨단 기술 발전의 역기능은 AI 시대에 처음 나타난 것이라고 결론지었다.', answer: false, explain: '역기능은 **언제나 존재해 왔음**. 이를 위한 연구와 관심이 필요한 때.' },
+      ],
+      summary: [
+        '**딥페이크** = AI로 얼굴·목소리를 진짜처럼 합성 · “가족도 속는다… 진짜보다 정교해진 딥페이크”(IT조선): **아들 사칭** 가짜 음성 → **500만 원**',
+        '**2023 / 홍콩**: 금융사 직원, **CFO 등 사칭 가짜 화상회의**에 속아 **340억 원** 송금(연합뉴스 2024.02.05)',
+        '**연예인 딥페이크 투자 사기**: 배우 **조인성** 딥페이크 영상 “투자가 순조롭게 진행되기를 희망한다”',
+        '**딥페이크 + 로맨스 스캠 결합형**(SBS): **30대 여성**인 척 “투자 공부하자”, **캄보디아** 거점, **100여 명**, **120억 원**',
+        '**AI로 AI에 대항**: AI 기반 행동 분석 · 위협 탐지 AI(**딥페이크 탐지, 보이스피싱 역이용**) · **자동화된 인시던트 대응**',
+        '**결론**: 역기능은 언제나 존재 · AI로 빠르게 대응(**AI 해커 vs AI 수비수**) · 범죄가 AI로? **탐지도 AI로!!** · 연구와 관심이 필요한 때',
+      ],
+      traps: ['홍콩 340억 / 로맨스 스캠 120억 / 가족 사칭 500만', '결론: 탐지도 AI로'],
+    },
   ],
 });
