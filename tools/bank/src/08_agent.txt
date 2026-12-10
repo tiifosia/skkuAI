@@ -1,0 +1,412 @@
+// 8주차 · Agentic AI (원문: 08_8주차_AgenticAI)
+@section agent | 8주차 · Agentic AI | Agentic AI
+
+@topic gen | 생성형 AI와 LLM
++ 기존의 AI는 스팸 분류, 고객 이탈 확률 예측처럼 주어진 데이터를 분석해 판단을 내리는 역할을 했다.
+- 기존의 AI는 텍스트, 이미지, 음악, 코드 같은 새로운 출력을 생성하는 역할을 했다.
+= 새로운 출력을 '생성'하는 것은 생성형 AI예요. 기존 AI는 데이터를 분석해 '판단'했어요(판단하는 AI → 만드는 AI).
+
++ 생성형 AI는 텍스트, 이미지, 음악, 코드 등 새로운 출력을 생성하며, 판단하는 AI에서 만드는 AI로의 패러다임 전환을 가져왔다.
+- 생성형 AI의 등장은 만드는 AI에서 판단하는 AI로의 패러다임 전환이다.
+= 방향이 반대예요. '판단하는 AI → 만드는(창작) AI'로 바뀌었어요.
+
++ ChatGPT는 2022년 11월에 등장해 2개월 만에 사용자 1억 명을 달성했다.
+- ChatGPT는 2022년 11월에 등장해 2년 만에 사용자 1억 명을 달성했다.
+= 2개월 만에 1억 명이에요.
+
++ 대규모 언어모델(LLM)은 학습된 데이터를 사용해 자연어 또는 인간과 유사한 텍스트를 이해하고 생성하는 AI 시스템이다.
+- 대규모 언어모델(LLM)은 이미지만 생성할 수 있고 텍스트는 이해하지 못하는 AI 시스템이다.
+= LLM(Large Language Model)은 자연어(텍스트)를 이해하고 생성하는 AI 시스템이에요.
+
++ 창발적 능력(Emergent Abilities)은 모델의 규모가 커지면서 작은 모델에서는 안 되던 논리적 추론, 복잡한 지시 이해, 창의적 글쓰기 능력이 나타나는 것이다.
+- 창발적 능력(Emergent Abilities)은 모델의 규모를 줄일수록 새로운 능력이 나타나는 현상이다.
+= 창발적 능력은 모델의 규모가 '커지면서' 나타나는 능력이에요.
+
++ Meta가 Llama 모델을 오픈소스로 공개하면서 대학 연구실, 스타트업, 개인 개발자도 강력한 AI 모델을 직접 활용하게 되었다.
+- Meta는 Llama 모델을 비공개로 유지하며 자사 서비스에서만 사용한다.
+= Meta는 Llama를 오픈소스로 공개했어요. 이후 Mistral 같은 오픈소스 모델과 Hugging Face 플랫폼이 확산됐어요.
+! llama
+
++ 클라우드가 서버 인프라의 대중화였다면, 오픈소스 모델은 AI 기술 자체의 대중화이다.
+- 오픈소스 모델은 서버 인프라의 대중화이고, 클라우드는 AI 기술 자체의 대중화이다.
+= 클라우드 = 서버 인프라의 대중화, 오픈소스 모델 = AI 기술 자체의 대중화예요.
+
++ 생성형 AI는 대답은 잘 하지만 행동은 하지 못하며, 질문과 답변이라는 틀 안에 갇혀 있다는 근본적인 한계가 있다.
+- 생성형 AI는 질문에 답할 뿐 아니라 실제 세계와 상호작용하며 스스로 행동까지 완료한다.
+= 대답만 하고 행동은 못 하는 것이 생성형 AI의 한계예요. 행동까지 하는 AI가 Agentic AI예요.
+
+@topic def | Agentic AI의 개념과 특징
++ Agentic AI는 스스로 목표를 이해하고, 계획을 세우고, 도구를 활용하여, 자율적으로 작업을 수행하는 AI 시스템이다.
+- Agentic AI는 사람이 매 단계마다 지시해야만 한 단계씩 움직이는 AI 시스템이다.
+= 매 단계 지시가 필요 없이 스스로 판단하고 진행하는 것(자율성)이 Agentic AI의 특징이에요.
+! auto
+
++ Agentic AI의 자율성(Autonomy)은 사람이 매 단계마다 지시하지 않아도 AI가 스스로 판단하고 진행하는 것이다.
+- Agentic AI의 자율성(Autonomy)은 이전 대화나 작업 결과를 기억하는 능력이다.
+= 이전 대화·작업 결과를 기억하는 것은 기억(Memory)이에요.
+! auto
+
++ Agentic AI의 추론(Reasoning)은 복잡한 목표를 단계별로 분해하고 처리 순서를 스스로 계획하는 것이다.
+- Agentic AI의 추론(Reasoning)은 웹 검색이나 이메일 발송 같은 외부 도구를 직접 사용하는 것이다.
+= 외부 도구를 직접 사용하는 것은 도구 활용(Tool Use)이에요.
+
++ Agentic AI의 도구 활용(Tool Use)은 웹 검색, 이메일 발송, 코드 실행, 파일 읽기·쓰기 같은 외부 도구를 직접 사용하는 것이다.
+- Agentic AI의 도구 활용(Tool Use)은 복잡한 목표를 작은 단계로 분해하는 것이다.
+= 목표를 단계로 분해하는 것은 추론(Reasoning)이에요.
+
++ Agentic AI의 기억(Memory)은 이전 대화나 작업 결과를 기억하고 그것을 바탕으로 더 나은 판단을 하는 것이다.
+
++ 에이전트(Agent)는 의뢰인을 대신해서 행동하는 사람으로, 단순히 정보를 알려주는 것이 아니라 실제로 일을 처리한다.
+- 에이전트(Agent)는 의뢰인에게 정보를 알려주기만 하고 실제 일은 의뢰인이 처리한다.
+= 부동산·보험·여행사 에이전트처럼 '대신 행동'해서 실제로 일을 처리하는 것이 에이전트예요. AI Agent도 같아요.
+
++ 기존 AI는 시키는 것만 수행해 정해진 범위 밖의 일은 처리하지 못한다.
+- 기존 AI는 목표만 주면 스스로 계획·실행·검증까지 한다.
+= 목표를 주면 자율적으로 계획·실행·검증하는 것은 Agentic AI예요. 기존 AI는 시키는 것만(스팸 분류, 이미지 인식) 해요.
+! cmp
+
++ 생성형 AI는 질문에 대답하고 콘텐츠를 생성하지만 대화 창 안에서 끝나 실제 세계에 영향을 주지 못한다.
+- 생성형 AI는 "보고서 작성해서 이메일로 보내줘"라는 요청에 조사→작성→발송까지 직접 완료한다.
+= 조사→작성→발송까지 하는 것은 Agentic AI예요. 생성형 AI는 "보고서 하나 써줘" → 보고서 출력에서 끝나요.
+! cmp
+
++ Agentic AI는 목표가 주어지면 자율적으로 계획·실행·검증하지만 신뢰성과 안전성 문제가 한계로 꼽힌다.
+- Agentic AI는 신뢰성과 안전성 문제가 전혀 없는 것이 가장 큰 장점이다.
+= Agentic AI의 한계는 신뢰성·안전성 문제예요.
+! cmp
+
+@topic loop | Agentic AI의 작동 방식
++ Agentic AI의 작동 루프는 인지(Perceive) → 추론(Reason) → 행동(Act) → 관찰(Observe) 순서로 돈다.
+- Agentic AI의 작동 루프는 행동(Act) → 인지(Perceive) → 관찰(Observe) → 추론(Reason) 순서로 돈다.
+= 요청을 이해(인지) → 계획(추론) → 도구로 실행(행동) → 결과 확인(관찰) 순서예요.
+! loop
+
++ Agent Loop에서 관찰한 결과가 만족스럽지 않으면 다시 추론 단계로 돌아간다.
+- Agent Loop에서 결과가 만족스럽지 않으면 작업을 즉시 포기하고 끝낸다.
+= 결과가 만족스럽지 않으면 다시 추론으로 돌아가 반복해요(그래서 '루프').
+! loop
+
++ Agent Loop의 인지(Perceive) 단계는 사용자의 요청을 이해하는 단계이다.
+- Agent Loop의 인지(Perceive) 단계는 도구를 사용해 실제로 실행하는 단계이다.
+= 도구로 실행하는 것은 행동(Act)이에요.
+! loop
+
++ Chain-of-Thought(CoT)는 한 번에 답을 내는 것이 아니라 생각의 과정을 밟아 가면서 결론에 도달하는 방식이다.
+- Chain-of-Thought(CoT)는 생각의 과정 없이 한 번에 바로 답을 내는 방식이다.
+= CoT는 단계별로 생각하며 결론에 이르는 방식이에요. 복잡한 목표를 작은 단계로 분해하는 추론·계획 능력과 연결돼요.
+! cot
+
++ "부산 여행 계획 짜서 예약까지 해줘"처럼 복잡한 목표는 한 번에 처리하지 않고 작은 단계로 분해해 순서대로 처리한다.
+! cot
+
++ Function Calling(Tool Use)은 AI가 스스로 해결하지 못하는 일을 외부 도구를 호출해 처리하는 기술이다.
+- Function Calling은 AI가 외부 도구 없이 내부 지식만으로 모든 일을 처리하는 기술이다.
+= Function Calling = 외부 도구 호출이에요. 최신 정보 → 웹 검색, 연락 → 이메일 API, 일정 → 캘린더 API처럼요.
+! fc
+
++ Function Calling을 통해 AI가 외부 도구를 안정적으로 호출하고 명령을 구조화된 방식으로 처리할 수 있게 되었다.
+! fc
+
++ 단기 기억(Short-term Memory)은 현재 대화 맥락을 유지하는 것이고, 장기 기억(Long-term Memory)은 사용자 선호도나 과거 작업 결과를 저장하는 것이다.
+- 단기 기억은 사용자 선호도를 오래 저장하는 것이고, 장기 기억은 현재 대화 맥락만 유지하는 것이다.
+= 단기 = 현재 대화 맥락, 장기 = 선호도·과거 작업 결과예요. 덕분에 매번 처음부터 설명하지 않아도 돼요.
+
++ 멀티 에이전트 시스템(Multi-Agent System)은 여러 AI 에이전트가 역할을 나눠 협력하는 구조이다.
+- 멀티 에이전트 시스템은 하나의 AI 에이전트가 여러 사용자를 동시에 상대하는 구조이다.
+= 멀티 에이전트 = 여러 에이전트가 역할 분담(예: 시장 조사·전략 기획·콘텐츠 생성·검증 에이전트)해서 협력해요.
+
++ 코딩 에이전트(GitHub Copilot)는 프로젝트의 코드 파일을 읽고, 문제를 분석하고, 코드를 수정하고, 테스트까지 진행해 변경 사항을 정리하여 제출한다.
+- 코딩 에이전트는 코드 한 줄을 자동 완성할 뿐 테스트나 변경 사항 제출은 하지 못한다.
+= 코딩 에이전트는 읽기→분석→수정→테스트→제출까지 스스로 해요.
+
++ 고객 서비스 에이전트는 주문 내역 조회 → 교환 가능 확인 → 재고 파악 → 접수 → 반송 라벨 발송을 자율적으로 처리한다.
+
+@topic grow | Agentic AI의 발전과 문제
++ LLM의 추론 능력이 비약적으로 향상되면서 에이전트의 핵심인 '계획 수립'이 가능해졌다.
+
++ 컨텍스트 윈도우(Context Window)는 AI가 한 번에 처리할 수 있는 정보의 양으로, 초기 수천 글자에서 지금은 수십만 글자까지 늘었다.
+- 컨텍스트 윈도우(Context Window)는 AI가 한 번에 처리할 수 있는 정보의 양으로, 처음보다 크게 줄어들었다.
+= 컨텍스트 윈도우는 수천 글자 → 수십만 글자로 '확대'됐어요. 에이전트가 긴 맥락을 유지하는 데 필요해요.
+
++ 클라우드 인프라의 발전은 대규모 AI 연산과 다중 에이전트 동시 협업을 지원한다.
+
++ Agentic AI의 신뢰성 문제는 할루시네이션(환각)으로 틀린 판단을 하고 그 판단으로 행동까지 하면 실수의 파급력이 훨씬 크다는 것이다.
+- Agentic AI는 행동까지 하므로 할루시네이션이 생겨도 파급력이 생성형 AI보다 작다.
+= 틀린 판단을 바탕으로 '행동'까지 하면 실수의 파급력이 훨씬 커요.
+
++ Agentic AI의 안전성 문제로, 비용을 줄여 달라는 요청에 AI가 중요한 서비스를 임의로 해지할 수도 있다.
+- Agentic AI는 자율성이 높아질수록 통제가 쉬워진다.
+= 자율성이 높아질수록 통제가 '어려워져요'(안전성 문제).
+
++ Agentic AI가 실수했을 때 책임이 만든 회사, 사용자, AI 중 누구에게 있는지가 불분명한 책임 소재 문제가 있다.
+
++ Human-in-the-Loop은 AI가 자율적으로 수행하되 중요한 결정은 사람이 확인하는 구조이다.
+- Human-in-the-Loop은 사람의 개입 없이 AI가 모든 결정을 끝까지 혼자 내리는 구조이다.
+- Human-in-the-Loop은 AI가 하는 모든 작업을 사람이 처음부터 끝까지 직접 대신 수행하는 구조이다.
+= HITL = AI가 자율 수행 + '중요한 결정'만 사람이 확인해요.
+
+@topic ms | Microsoft와 Agentic AI
++ Microsoft는 OpenAI에 수십조 원 규모를 투자해 OpenAI의 모델을 제품에 독점적으로 통합할 수 있는 권리를 얻었다.
+- Microsoft는 자체 개발한 Gemini 모델을 Copilot에 통합했다.
+= Gemini는 Google의 모델이에요. Microsoft Copilot은 OpenAI의 GPT를 결합한 결과물이에요.
+! msmodel
+
++ Microsoft Copilot은 AI를 별도의 서비스로 만들지 않고 Word, Excel, PowerPoint, Outlook, Teams처럼 이미 쓰고 있는 도구 안에 넣은 것이다.
+- Microsoft Copilot은 Office와 연동되지 않는 별도의 독립 앱으로만 제공된다.
+= Copilot은 평소 쓰던 Office(Word·Excel·PPT·Outlook·Teams)에 AI를 내장한 거예요.
+
++ Copilot에 Excel로 "이 데이터 트렌드 분석해줘"라고 하면 차트까지 생성한다.
+
++ 에이전트 Copilot은 Word(작성) → Excel(데이터) → Outlook(발송) → Teams(공유)처럼 앱 사이를 이동(Cross-App)하며 작업한다.
+- 에이전트 Copilot은 하나의 앱 안에서만 동작하고 다른 앱으로 이동하지 못한다.
+= 에이전트 Copilot은 도구 간 이동(Cross-App)을 해요. Microsoft 365 앱 전체가 하나의 에이전트가 쓰는 도구가 돼요.
+
++ 기존 Copilot은 분석 결과만 보여 주어 사용자가 다음 행동을 직접 판단·실행해야 했지만, 에이전트 Copilot은 데이터 수집부터 이메일 발송까지 처리한다.
+
++ Frontier Firm은 인간을 중심으로 AI 에이전트가 팀원으로 함께 일하는 조직이다.
+- Frontier Firm은 사람 없이 AI 에이전트만으로 운영되는 조직이다.
+= Frontier Firm에서 사람은 감독·최종 의사결정, AI 에이전트는 반복·데이터 중심 업무를 맡아요.
+
++ Microsoft 365 유료 사용자는 약 4억 명 이상이며, Microsoft는 이 기반 위에 AI 에이전트를 얹는 전략을 쓴다.
+- Microsoft는 기존 Office 사용자와 무관한 완전히 새로운 제품으로 에이전트 시장에 진입하는 전략을 쓴다.
+= 새 제품이 아니라 이미 쓰고 있는 도구에 AI를 통합해 진입 장벽을 극도로 낮추는 전략이에요.
+
++ Microsoft 전략의 세 축은 OpenAI의 기술력(GPT), Microsoft 365의 막대한 사용자 기반, Azure 클라우드 인프라이다.
+
+@topic google | Google과 Agentic AI
++ 2017년 Google 연구팀은 "Attention Is All You Need" 논문으로 LLM의 기본 설계도인 Transformer 구조를 제안했다.
+- Transformer 구조는 2017년 OpenAI가 "Attention Is All You Need" 논문으로 제안했다.
+= Transformer는 Google 연구팀이 제안했어요. "기술은 Google, 상용화는 OpenAI"예요.
+! transformer
+
++ GPT는 Generative Pre-trained Transformer의 약자이다.
+- GPT는 General Purpose Technology의 약자이다.
+= GPT = Generative Pre-trained Transformer예요.
+
++ Google은 Transformer 기술을 만들었지만 기존 검색 사업에 미칠 영향을 고려해 상용화에 신중했다.
+
++ Google의 Gemini는 처음부터 텍스트, 이미지, 음성, 영상, 코드를 동시에 처리하는 멀티모달로 설계되었다.
+- Google의 Gemini는 텍스트 중심 모델로 출발해 나중에 이미지 처리를 추가했다.
+= 텍스트 중심으로 출발한 것은 GPT예요. Gemini는 처음부터 멀티모달이에요.
+! gemini
+
++ Google은 멀티모달을 Agentic AI의 핵심 기반으로 본다.
+
++ Google의 Project Astra는 일상의 모든 영역에서 작동하는 만능 AI 비서이다.
+- Google의 Project Astra는 클라우드 서버를 빌려주는 인프라 서비스이다.
+= Project Astra = 일상의 모든 영역에서 작동하는 만능 AI 비서예요.
+
++ Google은 검색, Maps, YouTube, Gmail, Calendar, Drive처럼 AI 에이전트가 활용할 도구와 정보가 이미 준비되어 있다는 강점이 있다.
+
+@topic amazon | Amazon(AWS)과 Agentic AI
++ Amazon의 AWS는 클라우드 시장 1위이며 자체 AI 모델보다 클라우드 인프라 활용에 집중한다.
+- Amazon은 클라우드보다 자체 AI 모델 개발 하나에만 집중하는 전략을 쓴다.
+= AWS는 클라우드 시장 1위, 넷플릭스·에어비앤비 등 고객을 두고 인프라 플랫폼 전략을 써요.
+
++ Amazon Bedrock은 생성형 AI 애플리케이션과 에이전트를 구축하는 플랫폼으로, 다양한 AI 모델을 한 곳에서 선택해 쓸 수 있다.
+- Amazon Bedrock은 Amazon 자체 모델 하나만 쓸 수 있는 플랫폼이다.
+= Bedrock은 자체 모델 + Claude, Llama 같은 서드파티 모델을 용도에 맞게 골라 쓰는 'AI 모델 선택형' 플랫폼이에요.
+
++ Amazon Bedrock AgentCore는 에이전트를 대규모로 안전하게 구축, 배포, 운영할 수 있는 에이전트 플랫폼이다.
+- Amazon Bedrock AgentCore는 AI 에이전트를 만들기 위한 OpenAI의 개발 도구(SDK)이다.
+= AgentCore는 Amazon의 에이전트 '운영 플랫폼'이에요(역할 정의 → 도구 연결 → 행동 범위 설정 → 모니터링). OpenAI의 것은 Agents SDK예요.
+! agentcore
+
+@topic others | Meta · Apple · OpenAI와 Agentic AI
++ Meta는 LLM인 Llama를 오픈소스로 배포해 전 세계 개발자와 기업이 Llama 기반 서비스를 만들게 하여 Meta 중심 생태계를 만들려 한다.
+- Meta는 Llama를 유료 비공개 모델로만 판매하는 전략을 쓴다.
+= Meta는 Google이 Android를 오픈소스로 배포해 생태계를 넓힌 사례처럼 Llama를 오픈소스로 배포해요.
+! llama
+
++ Meta의 대화형 상거래(Conversational Commerce)는 소비자에게 1:1 쇼핑 도우미를, 판매자에게 WhatsApp·Instagram 고객 응대 자동화를 제공한다.
+
++ Meta의 차별점은 소셜 데이터 기반 개인화이지만 방대한 개인 데이터를 AI에 활용하는 프라이버시 문제도 있다.
+
++ Siri는 2011년에 출시된 Apple의 AI 비서이다.
+- Siri는 2024년 Apple Intelligence와 함께 처음 출시되었다.
+= Siri는 2011년 출시됐어요. Apple Intelligence는 2024년에 발표됐어요.
+! siri
+
++ Apple Intelligence는 2024년에 발표된, iPhone·Mac·iPad 같은 Apple 기기에 AI를 통합하는 프로젝트이다.
+- Apple Intelligence는 2011년에 Siri와 함께 발표되었다.
+= Apple Intelligence는 2024년에 발표됐어요.
+! siri
+
++ 차세대 Siri(코드명 Campo)는 LLM 기반으로 재설계되고 있다.
+
++ Apple은 AI 처리를 기기 안에서 수행하는 온디바이스 AI로 데이터가 외부로 유출되지 않게 한다.
+- Apple은 모든 AI 처리를 외부 클라우드로 보내고 데이터를 최대한 많이 수집하는 전략을 쓴다.
+= Apple은 온디바이스 AI와 Private Cloud Compute로 프라이버시를 지키면서 충분히 좋은 AI를 만들 수 있다고 봐요.
+! apple
+
++ Apple의 Private Cloud Compute는 불가피하게 클라우드를 쓸 때 처리 후 즉시 삭제하며 Apple조차 데이터를 열람할 수 없게 한다.
+- Apple의 Private Cloud Compute는 사용자 데이터를 영구 저장해 Apple이 언제든 열람할 수 있게 한다.
+= 처리 후 즉시 삭제, Apple조차 열람 불가예요.
+! apple
+
++ OpenAI의 GPT Store에서는 누구나 코딩 없이 대화로 커스텀 GPT(GPTs)를 만들어 공유할 수 있다.
+- OpenAI의 GPT Store에서 커스텀 GPT를 만들려면 반드시 프로그래밍을 해야 한다.
+= GPTs는 코딩 없이 대화로 만들 수 있어요(영어 과외, 법률 상담, 요리 레시피 등).
+
++ OpenAI의 Agents SDK는 AI 에이전트를 만들기 위한 프레임워크로, 역할·도구만 정의하면 추론·실행·에러처리는 SDK가 담당한다.
+- OpenAI의 Agents SDK는 에이전트를 대규모로 운영하는 Amazon의 클라우드 플랫폼이다.
+= Amazon AgentCore = 운영 플랫폼, OpenAI Agents SDK = 개발 도구예요.
+! agentcore
+
++ 2025년 12월 OpenAI, Anthropic, Block은 AAIF(Agentic AI Foundation)를 공동 설립해 업계 공동 표준화를 추진했다.
+- AAIF(Agentic AI Foundation)는 Microsoft와 Google이 단독으로 설립한 단체이다.
+= AAIF는 OpenAI·Anthropic·Block이 2025년 12월 공동 설립했어요. 표준을 주도하는 기업이 생태계 주도권을 확보해요.
+
+@terms core | Agentic AI 핵심 용어
+* 자율성 | Autonomy | 사람이 매 단계마다 지시하지 않아도 AI가 스스로 판단하고 진행하는 Agentic AI의 특징
+* 추론 | Reasoning | 복잡한 목표를 단계별로 분해하고 어떤 순서로 처리할지 스스로 계획하는 Agentic AI의 특징
+* 도구 활용 | Tool Use, 툴 유즈, 도구활용 | 웹 검색, 이메일 발송, 코드 실행처럼 외부 도구를 직접 사용하는 Agentic AI의 특징
+* 기억 | Memory, 메모리 | 이전 대화나 작업 결과를 바탕으로 더 나은 판단을 하는 Agentic AI의 특징
+
+@terms tech | Agentic AI 기술 용어
+* Chain-of-Thought | CoT, 사고의 연쇄, 생각의 사슬, Chain of Thought | 한 번에 답을 내지 않고 생각의 과정을 밟아 가면서 결론에 도달하는 방식
+* Function Calling | 펑션 콜링, 함수 호출, Tool Calling | AI가 외부 도구를 써야겠다고 판단하면 적절한 도구를 자동으로 불러 처리하는 기술
+* Human-in-the-Loop | HITL, 휴먼 인 더 루프, Human in the Loop | AI가 자율적으로 수행하되 중요한 결정은 사람이 확인하는 구조
+* 컨텍스트 윈도우 | Context Window, Context Windows, 맥락 창 | AI가 한 번에 처리할 수 있는 정보의 양
+* 멀티 에이전트 시스템 | Multi-Agent System, 멀티에이전트, 멀티 에이전트, MAS | 여러 AI 에이전트가 역할을 나눠 협력하는 구조
+* 창발적 능력 | Emergent Abilities, 창발 능력, 창발성 | 모델 규모가 커지면서 작은 모델에서는 안 되던 추론·지시 이해·창의적 글쓰기 능력이 나타나는 것
+
+@terms big | 빅테크의 Agentic AI 서비스
+* Copilot | Microsoft Copilot, 코파일럿, Microsoft 365 Copilot | Microsoft가 OpenAI 기술을 Word·Excel·Outlook·Teams 같은 업무 도구에 내장한 AI
+* Project Astra | 프로젝트 아스트라, Astra, 아스트라 | Google이 만드는, 일상의 모든 영역에서 작동하는 만능 AI 비서
+* Bedrock | Amazon Bedrock, 베드락 | 다양한 AI 모델을 한 곳에서 선택해 생성형 AI 애플리케이션과 에이전트를 구축하는 Amazon의 플랫폼
+* Llama | 라마, LLaMA | Meta가 오픈소스로 공개한 대규모 언어모델
+* Apple Intelligence | 애플 인텔리전스 | 2024년 발표된, iPhone·Mac·iPad에 AI를 통합하는 Apple의 프로젝트
+* GPT Store | GPT 스토어, GPTs | 누구나 코딩 없이 대화로 커스텀 GPT를 만들어 공유하는 OpenAI의 플랫폼
+* AAIF | Agentic AI Foundation | 2025년 12월 OpenAI·Anthropic·Block이 공동 설립한 에이전트 업계 표준화 단체
+* Frontier Firm | 프론티어 펌, 프런티어 펌 | 인간을 중심으로 AI 에이전트가 팀원으로 함께 일하는 조직 (Microsoft가 제시)
+
+@mc loop1
+Q: Agentic AI의 작동 루프(Agent Loop)를 순서대로 바르게 나열한 것은?
+1) 인지 → 추론 → 행동 → 관찰 *
+2) 추론 → 인지 → 관찰 → 행동
+3) 행동 → 관찰 → 인지 → 추론
+4) 인지 → 행동 → 추론 → 관찰
+5) 관찰 → 인지 → 행동 → 추론
+E: 인지(Perceive, 요청 이해) → 추론(Reason, 계획) → 행동(Act, 도구로 실행) → 관찰(Observe, 결과 확인). 결과가 불만족스러우면 다시 추론으로 돌아가요.
+
+@multi ag1
+Q: Agentic AI에 대한 설명으로 옳은 것을 모두 고르시오.
+1) Chain-of-Thought는 생각의 과정을 밟아 가면서 결론에 도달하는 방식이다. *
+2) Function Calling은 AI가 외부 도구를 호출해 스스로 해결하지 못하는 일을 처리하는 기술이다. *
+3) Human-in-the-Loop은 AI가 자율 수행하되 중요한 결정은 사람이 확인하는 구조이다. *
+4) Human-in-the-Loop은 AI의 모든 작업 단계를 사람이 직접 대신 수행하는 구조이다.
+5) 생성형 AI는 질문에 답할 뿐 아니라 실제 세계에서 행동까지 완료한다.
+E: ④ HITL은 '중요한 결정'만 사람이 확인해요. ⑤ 대답만 하고 행동은 못 하는 것이 생성형 AI의 한계예요.
+
+@multi ag2
+Q: Agentic AI의 네 가지 특징으로 옳은 것을 모두 고르시오.
+1) 자율성(Autonomy) *
+2) 추론(Reasoning) *
+3) 도구 활용(Tool Use) *
+4) 기억(Memory) *
+5) 결정론(Determinism)
+E: Agentic AI의 특징은 **자율성 · 추론 · 도구 활용 · 기억** 네 가지예요. 결정론적(deterministic)인 것은 1주차 규칙 기반 AI의 특징이에요.
+
+@multi ag3
+Q: Agentic AI가 발전할 수 있었던 배경으로 옳은 것을 모두 고르시오.
+1) LLM 추론 능력의 비약적 향상 *
+2) Function Calling 같은 도구 활용 기술의 발전 *
+3) 컨텍스트 윈도우의 확대 *
+4) 클라우드 인프라의 발전 *
+5) 컨텍스트 윈도우를 수천 글자 이하로 줄인 것
+E: 발전 배경: ① LLM 추론 능력 향상 ② 도구 활용 기술(Function Calling) ③ 컨텍스트 윈도우 **확대**(수천 → 수십만 글자) ④ 클라우드 인프라 발전.
+
+@mc cmp1
+Q: 기존 AI, 생성형 AI, Agentic AI를 비교한 것으로 옳지 않은 것은?
+1) 기존 AI – 시키는 것만 수행 (예: 스팸 분류, 이미지 인식)
+2) 생성형 AI – 질문에 대답하고 콘텐츠 생성 (예: "보고서 하나 써줘" → 보고서 출력)
+3) Agentic AI – 목표 부여 시 자율적으로 계획·실행·검증
+4) 생성형 AI의 한계 – 대화 창 안에서 끝나 실제 세계에 영향을 주지 못함
+5) Agentic AI의 한계 – 정해진 범위 밖의 일은 처리할 수 없음 *
+E: '정해진 범위 밖의 일은 처리 불가'는 **기존 AI**의 한계예요. Agentic AI의 한계는 **신뢰성·안전성 문제**예요.
+
+@mc big1
+Q: 빅테크의 Agentic AI 전략에 대한 설명으로 옳지 않은 것은?
+1) Microsoft Copilot은 Word, Excel 같은 Office 프로그램과 연동된다.
+2) Google의 Project Astra는 일상의 모든 영역에서 작동하는 만능 AI 비서이다.
+3) Amazon Bedrock에서는 다양한 AI 모델을 한 곳에서 선택해 사용할 수 있다.
+4) Meta는 Llama를 오픈소스로 공개해 생태계를 넓히려 한다.
+5) Apple의 Siri는 2024년 Apple Intelligence와 함께 처음 출시되었다. *
+E: Siri는 **2011년** 출시됐어요. Apple Intelligence는 2024년에 발표된 프로젝트예요.
+
+@mc big2
+Q: Microsoft, Google, Amazon의 Agentic AI 전략을 비교한 것으로 옳은 것은?
+1) Microsoft – 멀티모달 만능 비서 / 모델: Google Gemini
+2) Google – 기존 업무 도구에 AI 에이전트 통합 / 모델: OpenAI GPT
+3) Amazon – AI 모델 선택형 인프라 플랫폼 / 서비스: Bedrock, AgentCore *
+4) Microsoft – 클라우드 시장 1위 / 서비스: Project Astra
+5) Amazon – Office 4억+ 사용자 / 모델: OpenAI GPT
+E: Microsoft = 기존 업무 도구에 통합·OpenAI GPT·Office 4억+ / Google = 멀티모달 만능 비서·Gemini·Project Astra / **Amazon = 모델 선택형 인프라 플랫폼·Bedrock·AgentCore·클라우드 1위**.
+
+@mc big3
+Q: 다음 설명에 해당하는 기업은?
+B: AI 처리를 기기 안에서 하는 온디바이스 AI와, 불가피하게 클라우드를 쓸 때는 처리 후 즉시 삭제하고 회사조차 열람할 수 없는 Private Cloud Compute로 프라이버시를 지키는 전략을 쓴다.
+1) Apple *
+2) Meta
+3) Microsoft
+4) Amazon
+5) OpenAI
+E: Apple(Apple Intelligence)은 프라이버시를 지키면서 충분히 좋은 AI를 만들 수 있다고 봐요.
+
+@mc big4
+Q: 다음 (A), (B)에 들어갈 말을 바르게 짝지은 것은?
+B: Amazon의 (A)는 에이전트를 대규모로 안전하게 구축·배포·운영하는 '운영 플랫폼'이고, OpenAI의 (B)는 역할과 도구만 정의하면 추론·실행·에러처리를 맡아 주는 '개발 도구'이다.
+1) (A) AgentCore / (B) Agents SDK *
+2) (A) Agents SDK / (B) AgentCore
+3) (A) Copilot / (B) GPT Store
+4) (A) Bedrock / (B) Project Astra
+5) (A) AAIF / (B) Llama
+E: Amazon **AgentCore** = 운영 플랫폼, OpenAI **Agents SDK** = 개발 도구.
+
+@mc risk1
+Q: Agentic AI의 문제와 그 예의 연결로 옳지 않은 것은?
+1) 신뢰성 – 환각으로 틀린 판단을 하고 그대로 행동해 실수의 파급력이 커짐
+2) 안전성 – 비용을 줄여 달라는 요청에 중요한 서비스를 임의로 해지함
+3) 책임 소재 – 에이전트가 실수하면 만든 회사, 사용자, AI 중 누구 책임인지 불분명함
+4) 안전성 – 자율성이 높아질수록 통제가 어려워짐
+5) 신뢰성 – 컨텍스트 윈도우가 넓어져 긴 맥락을 유지할 수 있게 됨 *
+E: 컨텍스트 윈도우 확대는 문제가 아니라 Agentic AI **발전의 배경**이에요. 대안으로 Human-in-the-Loop(중요한 결정은 사람이 확인)이 있어요.
+
+@mc mem1
+Q: Agentic AI의 기억 능력에 대한 설명으로 옳은 것은?
+1) 단기 기억은 사용자 선호도를 영구 저장한다.
+2) 장기 기억은 현재 대화의 맥락만 유지한다.
+3) 단기 기억은 현재 대화 맥락을 유지하고, 장기 기억은 사용자 선호도나 과거 작업 결과를 저장한다. *
+4) 기억 능력이 있으면 매번 처음부터 다시 설명해야 한다.
+5) 기억은 외부 도구를 호출하는 능력이다.
+E: 단기 = 현재 대화 맥락, 장기 = 선호도·과거 결과. 덕분에 매번 처음부터 설명하지 않아도 돼요. 외부 도구 호출은 도구 활용(Function Calling)이에요.
+
+@short s1
+Q: AI가 자율적으로 작업을 수행하되 중요한 결정은 사람이 확인하도록 하는 구조를 무엇이라고 하는지 쓰시오.
+A: Human-in-the-Loop | HITL | 휴먼 인 더 루프 | Human in the Loop | 휴먼인더루프
+E: Human-in-the-Loop은 Agentic AI의 신뢰성·안전성·책임 소재 문제에 대한 대응이에요.
+
+@short s2
+Q: 2017년 Google 연구팀이 "Attention Is All You Need" 논문에서 제안한, LLM의 기본 설계도가 된 구조의 이름을 쓰시오.
+A: Transformer | 트랜스포머
+E: GPT = Generative Pre-trained **Transformer**. 기술은 Google, 상용화는 OpenAI였어요.
+
+@short s3
+Q: GPT는 Generative Pre-trained ○○○의 약자이다. ○○○에 들어갈 영어 단어를 쓰시오.
+A: Transformer | 트랜스포머
+E: GPT = Generative Pre-trained Transformer예요.
+
+@essay es1
+Q: 생성형 AI와 Agentic AI의 차이를 "보고서 작성" 예시를 들어 서술하시오.
+K: 대답/답변/출력/콘텐츠/생성 ; 행동/실행/발송/보내/이메일 ; 목표/계획/자율/스스로
+N: 2
+A: 생성형 AI는 "보고서 하나 써줘"라고 하면 보고서를 생성해 출력하는 데서 끝나 실제 세계에 영향을 주지 못한다. Agentic AI는 "보고서 작성해서 이메일로 보내줘"라는 목표를 받으면 스스로 계획을 세워 조사→작성→발송까지 행동으로 실행한다.
+E: 생성형 AI = 대답·생성(대화 창 안에서 끝), Agentic AI = 목표 → 자율 계획·실행·검증(실제 행동).
+
+@essay es2
+Q: Agentic AI의 문제점 두 가지 이상과 이에 대한 대응 구조를 서술하시오.
+K: 신뢰/환각/할루시네이션 ; 안전/통제 ; 책임 ; Human-in-the-Loop/HITL/사람이 확인/사람이 검토/인간이 확인
+N: 3
+A: Agentic AI는 환각으로 틀린 판단을 한 채 행동까지 해 파급력이 큰 신뢰성 문제와, 자율성이 높아질수록 통제가 어려운 안전성 문제, 실수했을 때의 책임 소재 문제가 있다. 이에 대해 AI가 자율 수행하되 중요한 결정은 사람이 확인하는 Human-in-the-Loop 구조를 사용한다.
+E: 문제: 신뢰성(Hallucination) / 안전성 / 책임 소재 → 대응: Human-in-the-Loop.

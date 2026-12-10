@@ -1,0 +1,373 @@
+// 2주차 · AI 트렌드 (원문: 02_2주차_AI트랜드1, 03_2주차_AI트랜드2, 개념 공부 c05·c06)
+@section trend | 2주차 · AI 트렌드 | 글로벌 테크 전시회와 AI 트렌드
+
+@topic expo | CES · MWC · IFA
++ CES는 매년 1월 미국 라스베이거스에서 열린다.
+- CES는 매년 9월 독일 베를린에서 열린다.
+- CES는 매년 2~3월 스페인 바르셀로나에서 열린다.
+= CES = 1월 · 라스베이거스, MWC = 2~3월 · 바르셀로나, IFA = 9월 · 베를린이에요.
+! ces-when
+
++ CES의 주관 단체는 미국소비자기술협회(CTA)이다.
+- CES의 주관 단체는 글로벌 이동통신 사업자 협회(GSMA)이다.
+= CES = CTA, MWC = GSMA, IFA = GFU예요.
+! ces-who
+
++ CES(Consumer Electronics Show)는 세계 최대 소비자 가전·IT 전시회이다.
+- CES는 세계 최대 모바일·통신 기술 전시회이다.
+= 세계 최대 모바일·통신 기술 전시회는 MWC예요. CES는 세계 최대 소비자 가전·IT 전시회예요.
+! ces-what
+
++ MWC는 매년 2~3월 스페인 바르셀로나에서 열린다.
+- MWC는 매년 1월 미국 라스베이거스에서 열린다.
+- MWC는 매년 9월 독일 베를린에서 열린다.
+= MWC(Mobile World Congress)는 매년 2~3월 스페인 바르셀로나에서 열려요.
+! mwc-when
+
++ MWC의 주관 단체는 글로벌 이동통신 사업자 협회(GSMA)이다.
+- MWC의 주관 단체는 미국소비자기술협회(CTA)이다.
+- MWC의 주관 단체는 독일가전통신전자협회(GFU)이다.
+= MWC = GSMA(글로벌 이동통신 사업자 협회)예요.
+! mwc-who
+
++ MWC(Mobile World Congress)는 세계 최대 모바일·통신 기술 전시회이다.
+- MWC는 세계 최대 소비자 가전·IT 전시회이다.
+= 세계 최대 소비자 가전·IT 전시회는 CES예요. MWC는 모바일·통신 기술 전시회예요.
+! ces-what
+
++ IFA는 매년 9월 독일 베를린에서 열린다.
+- IFA는 매년 1월 미국 라스베이거스에서 열린다.
+= IFA(Internationale Funkausstellung)는 매년 9월 베를린에서 열리는 국제 가전 전시회예요.
+! ifa-when
+
++ IFA의 주관 단체는 독일가전통신전자협회(GFU)이다.
+- IFA의 주관 단체는 미국소비자기술협회(CTA)이다.
+= IFA = GFU(독일가전통신전자협회)예요.
+! ifa-who
+
++ 세 전시회 중 참가 인원이 가장 많은 것은 IFA(220,000명 이상)이다.
+- 세 전시회 중 참가 인원이 가장 많은 것은 MWC(109,000명 이상)이다.
+= 참가 인원: IFA 220,000명+ > CES 140,000명+ > MWC 109,000명+. MWC는 오히려 인원이 가장 적어요.
+! most
+
++ 세 전시회 중 참가 국가 수가 가장 많은 것은 MWC(205개국 이상)이다.
+- 세 전시회 중 참가 국가 수가 가장 많은 것은 IFA(140개국 이상)이다.
+= 참가 국가: MWC 205개국+ > CES 160개국+ > IFA 140개국+. IFA는 국가 수가 가장 적어요.
+! most
+
++ 세 전시회 중 참가 기업 수가 가장 많은 것은 CES(약 4,500개 이상)이다.
+- 세 전시회 중 참가 기업 수가 가장 많은 것은 IFA(약 1,900개 이상)이다.
+= 참가 기업: CES 4,500개+ > MWC 2,800개+ > IFA 1,900개+.
+! most
+
++ CES, MWC, IFA는 글로벌 테크 트렌드의 방향을 제시하는 전시회이다.
+
+@topic ces24 | CES 24
++ CES 24의 키워드에는 전 산업을 덮친 AI(All On)가 있다.
+
++ CES 24의 키워드에는 온디바이스 AI 및 서비스 중심이 있다.
+- CES 24는 AI를 기기가 아닌 클라우드 서버에서만 돌리는 것을 핵심 키워드로 내세웠다.
+= CES 24의 키워드 중 하나는 '온디바이스 AI'예요. 기기 안에서 직접 AI를 돌리는 것이에요.
+
++ CES 24 키워드 '모빌리티의 재정의'는 소프트웨어가 차를 정의하는 SDV(SW Defined Vehicle)를 뜻한다.
+- CES 24 키워드 '모빌리티의 재정의'는 하드웨어 엔진 성능이 차를 정의한다는 뜻이다.
+= SDV = SW(Software) Defined Vehicle, 소프트웨어가 차를 정의한다는 뜻이에요.
+
++ CES 24의 키워드에는 지속가능성(Sustainability)과 한국 기업의 높은 비중과 혁신이 있다.
+- CES 24에서는 한국 기업의 비중이 크게 줄어든 것이 특징이었다.
+= CES 24의 키워드 중 하나가 '한국 기업의 높은 비중과 혁신'이에요.
+
++ 삼성전자는 CES 24에서 'AI for All(모두를 위한 AI)' 슬로건을 제시했다.
+- 삼성전자는 CES 24에서 'Zero Labor Home' 개념을 발표했다.
+= Zero Labor Home은 LG전자예요. 삼성전자는 AI for All, Galaxy AI, SmartThings예요.
+! samsung24
+
++ 삼성전자는 CES 24 기조연설에서 "AI가 모든 제품 속으로 들어가는 원년"을 강조했다.
+! samsung24
+
++ 삼성전자는 CES 24에서 온디바이스 AI인 Galaxy AI를 예고하고 SmartThings 생태계 통합을 발표했다.
+- 삼성전자는 CES 24에서 업계 최초로 차량 내 ChatGPT 통합을 선보였다.
+= 차량 내 ChatGPT 통합(업계 최초)은 폭스바겐이에요.
+! samsung24
+
++ LG전자는 CES 24에서 AI가 가사노동을 대신하는 'Zero Labor Home' 개념을 발표했다.
+- LG전자는 CES 24에서 'AI for All' 슬로건을 제시했다.
+= AI for All은 삼성전자예요. LG전자는 Zero Labor Home과 ThinQ AI 플랫폼 고도화예요.
+! lg24
+
++ LG전자는 CES 24에서 ThinQ AI 플랫폼 고도화를 발표했다.
+! lg24
+
++ 폭스바겐은 CES 24에서 업계 최초로 차량 내 ChatGPT 통합을 선보였다.
+- BMW는 CES 24에서 업계 최초로 차량 내 ChatGPT 통합을 선보였다.
+= 차량 내 ChatGPT 통합(업계 최초)은 폭스바겐이에요. BMW는 앞유리 전체 HUD, i Vision Dee예요.
+! vw
+
++ 폭스바겐은 CES 24에서 AI 기반 내비게이션과 음성 제어로 '차량이 대화 상대가 되는' 모습을 보였다.
+! vw
+
++ Rabbit R1은 LAM(Large Action Model) 기반의 AI 전용 하드웨어 디바이스이다.
+- Rabbit R1은 LLM(Large Language Model) 기반의 스마트폰 앱이다.
+= Rabbit R1 = LAM(Large Action Model) 기반 AI 전용 하드웨어로, 스마트폰 없는 AI 기기의 가능성을 보여 줬어요.
+! rabbit
+
++ Rabbit R1은 스마트폰 없는 AI 기기의 가능성을 보여 주었다.
+! rabbit
+
++ BMW는 CES 24에서 앞유리 전체를 HUD 디스플레이로 만들고 i Vision Dee 콘셉트카를 공개했다.
+- BMW는 CES 24에서 Chat with RTX라는 로컬 AI 챗봇을 공개했다.
+= Chat with RTX는 NVIDIA예요. BMW는 앞유리 전체 HUD, 차량 외부 색상을 AI로 변경, i Vision Dee예요.
+! bmw
+
++ BMW는 CES 24에서 차량 외부 색상을 AI로 바꾸는 기술을 선보였다.
+! bmw
+
++ NVIDIA는 CES 24에서 로컬 AI 챗봇 'Chat with RTX'를 선보였다.
+- NVIDIA는 CES 24에서 AI가 가사노동을 대신하는 Zero Labor Home을 발표했다.
+= Zero Labor Home은 LG전자예요. NVIDIA는 Chat with RTX, 생성형 AI 가속 GPU 생태계 확장, 온디바이스 AI 시대 예고예요.
+! nvidia24
+
++ NVIDIA는 CES 24에서 생성형 AI 가속 GPU 생태계 확장과 온디바이스 AI 시대를 예고했다.
+! nvidia24
+
+@topic gpt23 | 2023년, ChatGPT의 해
++ 삼성전자가 CES 24에서 AI for All을 내건 배경에는 2023년이 ChatGPT의 해였다는 점이 있다.
+- 삼성전자가 CES 24에서 AI for All을 내건 배경은 2023년 알파고의 은퇴였다.
+= 2023년은 'ChatGPT의 해'였어요. 네이처가 ChatGPT를 올해의 과학계 화제 인물에 포함시켰어요.
+
++ 학술지 네이처는 ChatGPT를 '올해의 과학계 화제 인물'에 포함시켰다.
+- 학술지 네이처는 ChatGPT를 '올해의 과학계 화제 인물'에서 제외한다고 발표했다.
+= 네이처는 ChatGPT를 '올해의 과학계 화제 인물'에 포함시켰어요.
+
++ 네이처의 '올해의 과학계 화제 인물'에 사람이 아닌 대상이 이름을 올린 것은 ChatGPT가 사상 처음이다.
+- 네이처의 '올해의 과학계 화제 인물'에는 이전에도 여러 번 사람이 아닌 대상이 선정되었다.
+= 10년 전부터 진행된 이 선정에서 사람이 아닌 대상은 ChatGPT가 처음이에요.
+
++ OpenAI에서 ChatGPT 개발을 주도한 일리아 수츠케버 수석과학자도 네이처 '올해의 과학계 화제 인물'에 포함되었다.
+- ChatGPT 개발을 주도한 사람으로 네이처에 함께 선정된 인물은 젠슨 황이다.
+= 함께 선정된 사람은 OpenAI의 수석과학자 일리아 수츠케버예요. 젠슨 황은 NVIDIA CEO예요.
+
++ 네이처의 '올해의 과학계 화제 인물' 선정은 10년 전부터 진행되어 왔다.
+
+@topic afeela | AFEELA와 CES 2024 현장
++ AFEELA(아필라)는 소니혼다모빌리티(Sony Honda Mobility)의 전기차이다.
+- AFEELA(아필라)는 현대모비스의 전기차이다.
+= AFEELA는 소니와 혼다가 함께 만든 소니혼다모빌리티(SHM)의 전기차예요.
+
++ AFEELA 1은 2026년 중반 미국을 시작으로 공식 출시되었다.
+- AFEELA 1은 2024년 1월 한국을 시작으로 공식 출시되었다.
+= 처음엔 2025년 출시 예정이었고, AFEELA 1은 2026년 중반 미국을 시작으로 출시됐어요.
+
++ AFEELA 1의 가격은 9만 달러(약 1억 3천만 원) 내외부터 시작한다.
+- AFEELA 1의 가격은 3만 달러(약 4천만 원) 내외부터 시작한다.
+= AFEELA 1은 9만 달러(약 1억 3천만 원) 내외부터예요.
+
++ CES 2024에서 LG는 투명 OLED TV인 'LG 시그니처 올레드 T'를 선보였다.
+- 'LG 시그니처 올레드 T'는 삼성전자의 투명 마이크로 LED TV이다.
+= LG 시그니처 올레드 T는 LG의 투명 OLED TV예요. 삼성은 투명 마이크로 LED를 선보였어요.
+
++ 성균관대는 CES 2024에서 10개 부스를 운영하며 산학협력 혁신 성과를 선보였다.
+
+@topic ces25 | CES 25와 MWC 25 · MWC 26
++ CES 25의 슬로건은 'Connect. Solve. Discover. DIVE IN'이다.
+- CES 25의 슬로건은 'Converge. Connect. Create'이다.
+= CES 25 = Connect. Solve. Discover. DIVE IN, MWC 25 = Converge. Connect. Create예요.
+! slogan
+
++ MWC 25의 슬로건은 'Converge. Connect. Create'이다.
+- MWC 25의 슬로건은 'Connect. Solve. Discover. DIVE IN'이다.
+= MWC 25 = Converge. Connect. Create예요.
+! slogan
+
++ NVIDIA의 젠슨 황은 CES 25 기조연설에서 "AI의 다음 파도는 피지컬 AI가 될 것"이라고 말했다.
+- NVIDIA의 젠슨 황은 CES 25 기조연설에서 "AI의 다음 파도는 온디바이스 챗봇이 될 것"이라고 말했다.
+- 삼성전자 대표는 CES 25 기조연설에서 "AI의 다음 파도는 피지컬 AI가 될 것"이라고 말했다.
+= 젠슨 황(NVIDIA)의 CES 25 기조연설: "AI의 다음 파도는 피지컬 AI가 될 것".
+! jensen
+
++ 젠슨 황은 처리와 추론, 계획과 행동이 가능한 물리 AI(physical AI)의 시대로 들어서고 있다고 말했다.
+- 젠슨 황은 AI가 행동은 하지 않고 글과 그림만 만드는 시대로 돌아가고 있다고 말했다.
+= 피지컬 AI는 처리·추론·계획·'행동'까지 가능한 AI, 즉 현실 세계에서 몸을 갖고 행동하는 AI예요.
+! jensen
+
++ 피지컬 AI는 로봇이나 자율주행차처럼 현실 세계에서 몸을 갖고 행동하는 AI를 말한다.
+- 피지컬 AI는 화면 속에서 글과 그림을 만드는 AI만을 말한다.
+= 글·그림을 만드는 것은 생성형 AI예요. 피지컬 AI는 현실 세계에서 행동하는 AI예요.
+
++ MWC 26의 4YFN(4 Years From Now)은 4년 뒤 MWC 메인 무대에 설 수 있는 유망 기업을 발굴하는 프로그램이다.
+- MWC의 4YFN은 4년마다 한 번 열리는 가전 전시회이다.
+= 4YFN = 4 Years From Now, 4년 뒤 MWC 메인 무대에 설 수 있는 유망 기업(스타트업)을 발굴해요.
+
++ MWC 25에서 Qualcomm은 온디바이스 AI 스마트 안경을 선보였다.
+- MWC 25에서 Qualcomm은 IP69 방수방진 시연으로 주목받았다.
+= IP69·IP68 방수방진 시연은 HONOR예요. Qualcomm은 온디바이스 AI 스마트 안경이에요.
+! mwc25
+
++ MWC 25에서 HONOR는 IP69·IP68 방수방진 시연을 선보였다.
+! mwc25
+
++ MWC 25에서 Lenovo는 'Smarter AI for all'을 내세우고 태양광 PC 콘셉트를 선보였다.
+- MWC 25에서 Lenovo의 부스 문구는 'GO FOR MORE'였다.
+= GO FOR MORE는 e&(이티살랏 앤드)예요. Lenovo는 Smarter AI for all이에요.
+! mwc25
+
++ MWC 25에서 삼성은 Android XR 헤드셋 'Project Moohan'을 선보였다.
+! mwc25
+
+@terms expo | 전시회 이름
+* CES | Consumer Electronics Show, 소비자 가전 전시회 | 매년 1월 미국 라스베이거스에서 열리며 CTA가 주관하는 세계 최대 소비자 가전·IT 전시회
+* MWC | Mobile World Congress, 모바일 월드 콩그레스 | 매년 2~3월 스페인 바르셀로나에서 열리며 GSMA가 주관하는 세계 최대 모바일·통신 기술 전시회
+* IFA | Internationale Funkausstellung, 베를린 국제 가전 전시회 | 매년 9월 독일 베를린에서 열리며 GFU가 주관하는 국제 가전 전시회
+* 4YFN | 4 Years From Now, Four Years From Now | 4년 뒤 MWC 메인 무대에 설 수 있는 유망 기업을 발굴하는 MWC의 프로그램
+
+@terms ces24 | CES 24 발표
+* Zero Labor Home | 제로 레이버 홈, 제로레이버홈 | CES 24에서 LG전자가 발표한, AI가 가사노동을 대신하는 미래 집 개념
+* AI for All | 모두를 위한 AI, AIforAll | CES 24에서 삼성전자가 "AI가 모든 제품 속으로 들어가는 원년"이라며 내건 슬로건
+* Chat with RTX | 챗 위드 RTX | CES 24에서 NVIDIA가 선보인 로컬 AI 챗봇
+* LAM | Large Action Model, 라지 액션 모델 | Rabbit R1이 기반으로 한, 말을 이해하는 데서 나아가 행동을 수행하는 모델
+* SDV | SW Defined Vehicle, Software Defined Vehicle, 소프트웨어 정의 차량 | CES 24 키워드 '모빌리티의 재정의'를 뜻하는, 소프트웨어가 차를 정의한다는 개념
+* 피지컬 AI | physical AI, 물리 AI, 피지컬AI | 젠슨 황이 CES 25에서 'AI의 다음 파도'라고 말한, 처리·추론·계획·행동이 가능한 AI
+
+@mc ab1
+Q: 다음 (A), (B)에 해당하는 전시회와 주관 단체를 바르게 짝지은 것은?
+B: (A) 매년 2~3월 스페인 바르셀로나에서 열리는 세계 최대 모바일·통신 기술 전시회
+B: (B) 매년 1월 미국 라스베이거스에서 열리는 세계 최대 소비자 가전·IT 전시회
+1) (A) MWC – GSMA / (B) CES – CTA *
+2) (A) MWC – CTA / (B) CES – GSMA
+3) (A) CES – GSMA / (B) MWC – CTA
+4) (A) IFA – GFU / (B) CES – CTA
+5) (A) MWC – GFU / (B) IFA – CTA
+E: (A) = **MWC**(Mobile World Congress), 주관 **GSMA**(글로벌 이동통신 사업자 협회). (B) = **CES**(Consumer Electronics Show), 주관 **CTA**(미국소비자기술협회).
+
+@mc ab2
+Q: 다음 (A), (B)에 들어갈 말을 바르게 짝지은 것은?
+B: CES는 매년 (A) 미국 라스베이거스에서, MWC는 매년 (B) 스페인 바르셀로나에서 열린다.
+1) (A) 1월 / (B) 2~3월 *
+2) (A) 2~3월 / (B) 1월
+3) (A) 9월 / (B) 1월
+4) (A) 1월 / (B) 9월
+5) (A) 9월 / (B) 2~3월
+E: CES = **1월** 라스베이거스, MWC = **2~3월** 바르셀로나, IFA = 9월 베를린이에요.
+
+@mc ab3
+Q: 다음 설명에 해당하는 전시회와 개최 도시를 바르게 짝지은 것은?
+B: 독일가전통신전자협회(GFU)가 주관하며 매년 9월에 열리는 국제 가전 전시회로, 세 전시회 중 참가 인원(220,000명 이상)이 가장 많다.
+1) IFA – 베를린 *
+2) CES – 라스베이거스
+3) MWC – 바르셀로나
+4) IFA – 바르셀로나
+5) CES – 베를린
+E: IFA(Internationale Funkausstellung) = 매년 9월 **베를린**, 주관 GFU예요.
+
+@mc ab4
+Q: 전시회와 주관 단체의 연결로 옳은 것은?
+1) CES – GSMA
+2) MWC – CTA
+3) IFA – GFU *
+4) CES – GFU
+5) MWC – GFU
+E: CES – **CTA**(미국소비자기술협회), MWC – **GSMA**(글로벌 이동통신 사업자 협회), IFA – **GFU**(독일가전통신전자협회).
+
+@mc num1
+Q: CES, MWC, IFA의 규모를 비교한 것으로 옳은 것은?
+1) 참가 기업 수: IFA > MWC > CES
+2) 참가 인원: IFA > CES > MWC *
+3) 참가 국가 수: CES > MWC > IFA
+4) 참가 인원: MWC > CES > IFA
+5) 참가 기업 수: MWC > CES > IFA
+E: 기업 수 CES(4,500+) > MWC(2,800+) > IFA(1,900+) / 인원 **IFA(220,000+) > CES(140,000+) > MWC(109,000+)** / 국가 MWC(205+) > CES(160+) > IFA(140+)
+
+@mc num2
+Q: 다음 (A), (B), (C)에 들어갈 전시회를 바르게 짝지은 것은?
+B: 참가 기업 수가 가장 많은 전시회는 (A), 참가 인원이 가장 많은 전시회는 (B), 참가 국가 수가 가장 많은 전시회는 (C)이다.
+1) (A) CES / (B) IFA / (C) MWC *
+2) (A) CES / (B) CES / (C) CES
+3) (A) MWC / (B) IFA / (C) CES
+4) (A) IFA / (B) CES / (C) MWC
+5) (A) CES / (B) MWC / (C) IFA
+E: 기업 수 최다 **CES**(약 4,500개+), 인원 최다 **IFA**(220,000명+), 국가 최다 **MWC**(205개국+). 하나씩 다르니 꼭 구분해 두세요.
+
+@mc kw24
+Q: CES 24의 키워드가 아닌 것은?
+1) 전 산업을 덮친 AI (All On)
+2) 온디바이스 AI 및 서비스 중심
+3) 모빌리티의 재정의 (SW Defined Vehicle)
+4) 지속가능성 (Sustainability)
+5) 메타버스 플랫폼의 독점 *
+E: CES 24 키워드: 전 산업을 덮친 AI(All On), 온디바이스 AI, 모빌리티의 재정의(SDV), 지속가능성, 한국 기업의 높은 비중과 혁신.
+
+@mc co24
+Q: CES 24에서 기업과 발표 내용의 연결이 옳지 않은 것은?
+1) 삼성전자 – Galaxy AI 예고, SmartThings 생태계 통합
+2) LG전자 – Zero Labor Home, ThinQ AI 플랫폼 고도화
+3) 폭스바겐 – 차량 내 ChatGPT 통합 (업계 최초)
+4) Rabbit R1 – LAM 기반 AI 전용 하드웨어
+5) BMW – Chat with RTX 로컬 AI 챗봇 *
+E: Chat with RTX는 **NVIDIA**예요. BMW는 앞유리 전체 HUD, AI로 차량 외부 색상 변경, i Vision Dee 콘셉트카예요.
+
+@mc co24b
+Q: CES 24에서 기업과 발표 내용의 연결이 옳은 것은?
+1) 삼성전자 – Zero Labor Home
+2) NVIDIA – 앞유리 전체 HUD 디스플레이
+3) LG전자 – AI for All 슬로건
+4) 폭스바겐 – 차량 내 ChatGPT 통합 (업계 최초) *
+5) BMW – Galaxy AI 예고
+E: 삼성전자 = AI for All·Galaxy AI·SmartThings, LG전자 = Zero Labor Home·ThinQ AI, 폭스바겐 = **차량 내 ChatGPT(업계 최초)**, BMW = HUD·i Vision Dee, NVIDIA = Chat with RTX.
+
+@mc sl1
+Q: 행사와 슬로건의 연결로 옳은 것은?
+1) CES 25 – Converge. Connect. Create
+2) MWC 25 – Connect. Solve. Discover. DIVE IN
+3) CES 24 삼성전자 – AI for All *
+4) MWC 25 Lenovo – GO FOR MORE
+5) CES 25 – Zero Labor Home
+E: CES 25 = Connect. Solve. Discover. DIVE IN, MWC 25 = Converge. Connect. Create, 삼성 CES 24 = **AI for All**, Lenovo = Smarter AI for all, e& = GO FOR MORE.
+
+@short sh1
+Q: CES 25 기조연설에서 "AI의 다음 파도는 ○○○ AI가 될 것"이라고 말했다. ○○○에 들어갈 말을 쓰시오.
+A: 피지컬 | 피지컬 AI | physical | physical AI | 물리 | 물리 AI
+E: NVIDIA 젠슨 황: "이제 우리는 처리와 추론, 계획과 행동이 가능한 물리 AI(physical AI)의 시대로 들어서고 있다."
+
+@short sh2
+Q: CES 25에서 "AI의 다음 파도는 피지컬 AI가 될 것"이라고 기조연설한 NVIDIA의 CEO는 누구인지 쓰시오.
+A: 젠슨 황 | 젠슨황 | Jensen Huang | 젠슨 황(Jensen Huang)
+E: NVIDIA의 젠슨 황이에요.
+
+@short sh3
+Q: MWC를 주관하는 '글로벌 이동통신 사업자 협회'의 영문 약자를 쓰시오.
+A: GSMA
+E: MWC = GSMA, CES = CTA, IFA = GFU예요.
+
+@short sh4
+Q: CES를 주관하는 '미국소비자기술협회'의 영문 약자를 쓰시오.
+A: CTA
+E: CES = CTA(Consumer Technology Association, 미국소비자기술협회)예요.
+
+@short sh5
+Q: 2023년 네이처의 '올해의 과학계 화제 인물'에 ChatGPT와 함께 포함된, OpenAI에서 ChatGPT 개발을 주도한 수석과학자는 누구인지 쓰시오.
+A: 일리아 수츠케버 | 수츠케버 | Ilya Sutskever | 일리야 수츠케버 | 일리아 서츠케버
+E: 일리아 수츠케버 수석과학자예요.
+
+@short sh6
+Q: MWC를 개최하는 도시의 이름을 쓰시오.
+A: 바르셀로나 | Barcelona | 스페인 바르셀로나
+E: MWC = 매년 2~3월 스페인 바르셀로나예요. CES는 라스베이거스, IFA는 베를린이에요.
+
+@short sh7
+Q: CES를 개최하는 도시의 이름을 쓰시오.
+A: 라스베이거스 | 라스베가스 | Las Vegas | 미국 라스베이거스 | 라스 베이거스
+E: CES = 매년 1월 미국 라스베이거스예요.
+
+@essay es1
+Q: CES 24의 핵심 키워드 중 두 가지 이상을 쓰고 간단히 설명하시오.
+K: AI/All On/올온 ; 온디바이스 ; 모빌리티/SDV/Defined Vehicle ; 지속가능/Sustainability ; 한국 기업
+N: 2
+A: CES 24에서는 전 산업을 덮친 AI(All On)와, 클라우드가 아닌 기기 안에서 직접 AI를 돌리는 온디바이스 AI가 핵심이었다. 또한 소프트웨어가 차를 정의하는 모빌리티의 재정의(SDV)와 지속가능성, 한국 기업의 높은 비중도 키워드였다.
+E: 다섯 키워드: 전 산업을 덮친 AI(All On) / 온디바이스 AI 및 서비스 중심 / 모빌리티의 재정의(SDV) / 지속가능성 / 한국 기업의 높은 비중과 혁신.
+
+@essay es2
+Q: 젠슨 황이 CES 25에서 말한 '피지컬 AI'가 무엇인지 서술하시오.
+K: 행동 ; 추론/계획/처리 ; 현실/물리/로봇/자율주행/몸
+N: 2
+A: 피지컬 AI는 처리와 추론, 계획을 넘어 행동까지 할 수 있는 AI로, 로봇이나 자율주행차처럼 현실 세계에서 몸을 갖고 행동하는 AI이다. 젠슨 황은 AI의 다음 파도가 피지컬 AI가 될 것이라고 했다.
+E: 핵심은 '처리·추론·계획·행동'과 '현실 세계'예요.
