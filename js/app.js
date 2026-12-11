@@ -330,7 +330,8 @@
     keyHandler = null;
     view = Object.assign({ name }, params);
     if (!opts.noPush) {
-      try { history.pushState({ pq: { name, id: params.id, li: params.li, track: TRACK } }, ''); } catch (e) { /* 일부 환경은 history를 막음 */ }
+      // replace: 모의고사에서 '다음 문제'로 넘어갈 때는 기록을 쌓지 않아, 뒤로 가기 한 번에 문제은행 화면으로 돌아간다
+      try { history[opts.replace ? 'replaceState' : 'pushState']({ pq: { name, id: params.id, li: params.li, track: TRACK } }, ''); } catch (e) { /* 일부 환경은 history를 막음 */ }
     }
     render();
     window.scrollTo(0, 0);
@@ -1638,7 +1639,9 @@
   const BANK_TYOF = { n: 'one', y: 'one', k: 'one', d: 'one', r: 'one', mc: 'one', m: 'multi', mm: 'multi', w: 'write', sa: 'write', es: 'essay' };
   const bankTy = (it) => BANK_TYOF[it.t] || 'one';
   const KOR = 'ㄱㄴㄷㄹㅁㅂ', CIRC = '①②③④⑤⑥⑦⑧';
-  let BRUN = { n: 0, ok: 0 }; // 이번에 들어와서 푼 문제 (저장하지 않음)
+  // 이번에 들어와서 푼 문제 (저장하지 않음). allWrong: '틀린 문제' 화면에서 시작해 범위와 상관없이 모든 틀린 문제를 도는 중,
+  // wrapped: 고른 범위를 다 풀었다고 이미 알려 줌
+  let BRUN = { n: 0, ok: 0 };
 
   function bankStats(list) {
     let done = 0, ok = 0, bad = 0;
@@ -1652,7 +1655,7 @@
   }
   const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
   function bankNext(curId) {
-    let pool = bankPool();
+    let pool = BRUN.allWrong ? BANK.items : bankPool();
     if (!pool.length) pool = BANK.items;
     if (S.bank.mode === 'seq') {
       const i = pool.findIndex((x) => x.id === curId);
@@ -1668,13 +1671,30 @@
     return fresh.length ? pickOne(fresh) : rest.length ? pickOne(rest) : pool[0];
   }
   function bankGoNext(curId) {
+    const fromQ = view.name === 'bq';
     const nx = bankNext(curId);
     if (!nx) {
-      toast(S.bank.mode === 'wrong' ? '고른 범위에 다시 볼 틀린 문제가 없어요' : '고른 범위에 문제가 없어요');
+      const cur = curId && S.bank.r[curId];
+      const inScope = curId && (BRUN.allWrong || bankPool().some((x) => x.id === curId));
+      if (S.bank.mode === 'wrong' && cur && cur.s !== 'o' && inScope) {
+        // 남은 틀린 문제가 방금 또 틀린 이 문제 하나뿐이면, 없다고 하지 말고 다시 풀게 한다
+        toast('남은 틀린 문제는 이 문제 하나예요. 다시 풀어 볼게요');
+        if (fromQ) render(); else go('bq', { id: curId });
+        return;
+      }
+      toast(S.bank.mode === 'wrong' ? (BRUN.allWrong ? '다시 볼 틀린 문제를 모두 맞혔어요!' : '고른 범위에 다시 볼 틀린 문제가 없어요') : '고른 범위에 문제가 없어요');
       go('bank');
       return;
     }
-    go('bq', { id: nx.id });
+    if (S.bank.mode !== 'wrong' && !BRUN.wrapped && S.bank.r[nx.id]) {
+      // 고른 범위를 다 풀었으면 한 번만 알려 주고, 그다음부터는 푼 문제를 다시 낸다
+      const pool = bankPool();
+      if (pool.length && pool.every((x) => S.bank.r[x.id])) {
+        BRUN.wrapped = true;
+        toast('고른 범위 ' + pool.length.toLocaleString() + '문제를 모두 풀었어요! 이제 푼 문제를 다시 내요');
+      }
+    }
+    go('bq', { id: nx.id }, { replace: fromQ });
   }
 
   // 문제 데이터 → 화면에 그릴 모양 (진술 문제는 진술 표에서 문장을 꺼내 조립한다)
@@ -1717,6 +1737,9 @@
       v.stem = '다음 설명에 해당하는 용어를 쓰시오.';
       v.box = [TM[it.a][2]]; v.boxPlain = true;
       v.answer = TM[it.a][0]; v.accept = TM[it.a][1];
+    } else if (it.t === 'mc' && it.cn) {
+      // 코드 결과 고르기: 오답 보기마다 '어떤 착각을 하면 이 결과가 나오는지'
+      v.notes = it.cn.map((w, j) => ({ ok: j === it.a, why: w || '', plain: true }));
     } else if (it.t === 'mm') {
       v.kind = 'multi';
     } else if (it.t === 'sa') {
@@ -1866,6 +1889,7 @@
     const pool = bankPool();
     const ps = bankStats(pool);
     const f = S.bank.f;
+    BRUN.allWrong = false; // 문제은행 화면에서 시작하면 고른 범위를 따른다
     scr.appendChild(el('<div class="stage-head"><span class="caption">기출 스타일 문제은행</span><h1>모의고사</h1><p class="muted">실제 기말 시험 모양(객관식 · 보기 고르기 · 모두 고르시오 · 파이썬 코드 주관식 · 서술형) 그대로 만든 <strong>' + BANK.items.length.toLocaleString() + '문제</strong>예요. 회차 없이 번호만 있어요. 한 문제를 풀 때마다 바로 채점하고 해설을 보여 줘요.</p></div>'));
     const hero = el('<section class="panel stack bank-stat">' +
       '<div class="stat-grid">' +
@@ -2100,7 +2124,8 @@
       return;
     }
     const top = el('<div class="row" style="margin-bottom:14px"><button class="btn primary" type="button">틀린 문제만 이어서 풀기 ▶</button><span class="muted" style="font-size:14px">' + ids.length + '문제</span></div>');
-    $('button', top).onclick = () => { S.bank.mode = 'wrong'; S.bank.f = { sec: [], ty: [] }; save(); BRUN = { n: 0, ok: 0 }; go('bq', { id: ids[0] }); };
+    // 고른 범위(f)는 지우지 않고, 이번 풀이에서만 범위와 상관없이 모든 틀린 문제를 돈다
+    $('button', top).onclick = () => { S.bank.mode = 'wrong'; save(); BRUN = { n: 0, ok: 0, allWrong: true }; go('bq', { id: ids[0] }); };
     scr.appendChild(top);
     const list = el('<div class="stack" style="gap:8px"></div>');
     ids.slice(0, 300).forEach((id) => {

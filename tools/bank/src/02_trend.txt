@@ -324,7 +324,7 @@ Q: 행사와 슬로건의 연결로 옳은 것은?
 E: CES 25 = Connect. Solve. Discover. DIVE IN, MWC 25 = Converge. Connect. Create, 삼성 CES 24 = **AI for All**, Lenovo = Smarter AI for all, e& = GO FOR MORE.
 
 @short sh1
-Q: CES 25 기조연설에서 "AI의 다음 파도는 ○○○ AI가 될 것"이라고 말했다. ○○○에 들어갈 말을 쓰시오.
+Q: NVIDIA의 젠슨 황은 CES 25 기조연설에서 "AI의 다음 파도는 ○○○ AI가 될 것"이라고 말했다. ○○○에 들어갈 말을 쓰시오.
 A: 피지컬 | 피지컬 AI | physical | physical AI | 물리 | 물리 AI
 E: NVIDIA 젠슨 황: "이제 우리는 처리와 추론, 계획과 행동이 가능한 물리 AI(physical AI)의 시대로 들어서고 있다."
 
