@@ -897,7 +897,8 @@
   function validResume(id) {
     const r = S.resumes[id];
     if (!r || r.stageId !== id || !Array.isArray(r.qids) || !r.qids.every((k) => QINDEX[k])) return null;
-    if (r.qids.length !== STAGE[id].quiz.length || r.idx >= r.qids.length) return null;
+    // 문제는 스테이지 끝에만 덧붙이므로(qid = 스테이지:번호), 문제가 늘기 전에 시작한 도전도 그대로 이어서 풀 수 있다
+    if (r.qids.length > STAGE[id].quiz.length || r.idx >= r.qids.length) return null;
     return r;
   }
   function resumeStage(st) {

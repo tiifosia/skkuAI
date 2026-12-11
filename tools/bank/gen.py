@@ -29,8 +29,10 @@
 객관식 보기는 정답이 앞쪽에 몰리지 않게 id 로 고정된 순서로 섞는다 (해설이 '1번은'처럼 보기 번호를 가리키거나,
 보기가 수·ㄱㄴㄷ 조합·'모두' 같은 순서 있는 보기면 그대로 둔다 → keep_order).
 
-문제 번호는 범위 순서대로 매기고, 저장 기록은 번호가 아니라 id 로 남긴다.
-(나중에 문제가 늘어 번호가 밀려도 푼 기록은 같은 문제에 그대로 붙어 있다)
+문제 번호는 tools/bank/order.txt 순서를 그대로 따른다(이미 있는 문제의 번호는 바뀌지 않는다).
+새 문제는 그 뒤에 범위 순서대로 덧붙고, 생성할 때 order.txt 도 함께 갱신된다.
+이미 번호가 붙은 @topic·@terms 묶음에 진술·용어를 더하면 기존 문제의 보기가 바뀌므로 오류로 막는다 → 새 묶음으로 쓴다.
+저장 기록은 번호가 아니라 id 로 남긴다 (번호가 바뀌어도 푼 기록은 같은 문제에 그대로 붙어 있다).
 """
 import hashlib
 import json
@@ -42,6 +44,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, 'tools', 'bank', 'src')
 OUT = os.path.join(ROOT, 'js', 'content', 'bank.js')
+# 번호 순서를 고정하는 파일: 이미 있는 문제는 이 순서(=번호)를 그대로 지키고, 새 문제만 뒤에 덧붙인다
+ORDER = os.path.join(ROOT, 'tools', 'bank', 'order.txt')
 
 # 코드로 만드는 문제 (정답을 계산·실행해서 구한다): 모듈마다 build() -> (범위 dict, 문제 list)
 PLUGINS = ['calc_items', 'py_items']
@@ -220,6 +224,22 @@ def build_fact_questions(db, items):
     by_sec = {}
     for f in facts:
         by_sec.setdefault(f['sec'], []).append(f)
+    # 세대(gen): order.txt 에서 그 진술의 문제가 처음 붙은 묶음 번호 (아직 번호가 없으면 새 세대).
+    # 이미 번호가 붙은 문제의 보기가 바뀌지 않도록, 진술은 자기 세대 이하의 진술하고만 섞는다.
+    gen_of = db['gen_of']
+    new_gen = db['new_gen']
+    for f in facts:
+        f['gen'] = min(gen_of.get('n' + f['id'], new_gen), gen_of.get('y' + f['id'], new_gen))
+    for tk, tf in by_topic.items():
+        if len({x['gen'] for x in tf}) > 1:
+            raise Err('%s 이미 번호가 붙은 주제(%s)에 진술을 더하면 기존 문제가 바뀌어요. 새 @topic 으로 써 주세요' % (max(tf, key=lambda x: x['gen'])['where'], tk))
+    sec_gen = {}
+
+    def sec_pool(f):
+        k = (f['sec'], f['gen'])
+        if k not in sec_gen:
+            sec_gen[k] = [x for x in by_sec[f['sec']] if x['gen'] <= f['gen']]
+        return sec_gen[k]
 
     def ok_with(group, g):
         return all(g is not x and not (g['tags'] & x['tags']) for x in group)
@@ -240,7 +260,7 @@ def build_fact_questions(db, items):
         t = by_topic[f['topic']]
         if len([x for x in t if x is not f and cond(x)]) >= need:
             return t, db['topics'][f['topic']]['name']
-        return by_sec[f['sec']], db['sections'][f['sec']]['stem']
+        return sec_pool(f), db['sections'][f['sec']]['stem']
 
     def stmt(f, v):
         return f['T'] if v < 0 else f['F'][v]
@@ -253,8 +273,8 @@ def build_fact_questions(db, items):
                 rng = random.Random(qid)
                 pool, stem = pool_for(f, 4, lambda x: x['T'])
                 fill = pick(rng, pool, 4, [f], lambda x: x['T'] is not None)
-                if not fill and pool is not by_sec[f['sec']]:
-                    pool, stem = by_sec[f['sec']], db['sections'][f['sec']]['stem']
+                if not fill and pool is not sec_pool(f):
+                    pool, stem = sec_pool(f), db['sections'][f['sec']]['stem']
                     fill = pick(rng, pool, 4, [f], lambda x: x['T'] is not None)
                 if not fill:
                     fill = pick(rng, pool, 3, [f], lambda x: x['T'] is not None)
@@ -270,8 +290,8 @@ def build_fact_questions(db, items):
                 rng = random.Random(qid)
                 pool, stem = pool_for(f, 4, lambda x: x['F'])
                 fill = pick(rng, pool, 4, [f], lambda x: bool(x['F']))
-                if not fill and pool is not by_sec[f['sec']]:
-                    pool, stem = by_sec[f['sec']], db['sections'][f['sec']]['stem']
+                if not fill and pool is not sec_pool(f):
+                    pool, stem = sec_pool(f), db['sections'][f['sec']]['stem']
                     fill = pick(rng, pool, 4, [f], lambda x: bool(x['F']))
                 if not fill:
                     fill = pick(rng, pool, 3, [f], lambda x: bool(x['F']))
@@ -289,7 +309,7 @@ def build_fact_questions(db, items):
             qid = 'k' + anchor['id'] + str(k)
             rng = random.Random(qid)
             size = 3 if (len(tf) < 6 or rng.random() < 0.55) else 4
-            pool, stem = (tf, db['topics'][tkey]['name']) if len(tf) >= size + 1 else (by_sec[anchor['sec']], db['sections'][anchor['sec']]['stem'])
+            pool, stem = (tf, db['topics'][tkey]['name']) if len(tf) >= size + 1 else (sec_pool(anchor), db['sections'][anchor['sec']]['stem'])
             fill = pick(rng, pool, size - 1, [anchor], lambda x: True)
             if not fill:
                 db['warn'].append(anchor['where'] + ' 보기 조합 문제 재료 부족')
@@ -345,7 +365,7 @@ def build_fact_questions(db, items):
             anchor = tf[(k * 4 + 1) % len(tf)]
             qid = 'm' + anchor['id'] + str(k)
             rng = random.Random(qid)
-            pool, stem = (tf, db['topics'][tkey]['name']) if len(tf) >= 5 else (by_sec[anchor['sec']], db['sections'][anchor['sec']]['stem'])
+            pool, stem = (tf, db['topics'][tkey]['name']) if len(tf) >= 5 else (sec_pool(anchor), db['sections'][anchor['sec']]['stem'])
             fill = pick(rng, pool, 4, [anchor], lambda x: True)
             if not fill:
                 fill = pick(rng, pool, 3, [anchor], lambda x: True)
@@ -401,9 +421,12 @@ def build_term_questions(db, items):
     by_group = {}
     for t in terms:
         by_group.setdefault(t['group'], []).append(t)
+        t['gen'] = db['gen_of'].get('s' + t['id'], db['new_gen'])
     for gkey, ts in by_group.items():
         if len(ts) < 4:
             pass  # 4개 미만이면 단답형만 만든다
+        if len({x['gen'] for x in ts}) > 1:
+            raise Err('%s 이미 번호가 붙은 용어 묶음(%s)에 용어를 더하면 기존 문제가 바뀌어요. 새 @terms 로 써 주세요' % (max(ts, key=lambda x: x['gen'])['where'], gkey))
         for t in ts:
             others = [x for x in ts if x is not t]
             if len(others) >= 3:
@@ -493,6 +516,20 @@ def build_hand(db, items):
 def main():
     check_only = '--check' in sys.argv
     db = {'sections': {}, 'topics': {}, 'groups': {}, 'facts': [], 'terms': [], 'hand': [], 'warn': []}
+    # order.txt: 한 줄에 문제 id 하나. '#gen N' 줄부터는 N번째로 덧붙인 묶음(세대)
+    frozen, gen_of, g = [], {}, 1
+    if os.path.exists(ORDER):
+        with open(ORDER, encoding='utf-8') as fp:
+            for ln in fp:
+                ln = ln.strip()
+                if ln.startswith('#gen'):
+                    g = int(ln[4:])
+                elif ln and not ln.startswith('#'):
+                    frozen.append(ln)
+                    gen_of[ln] = g
+    db['frozen'] = set(frozen)
+    db['gen_of'] = gen_of
+    db['new_gen'] = max(gen_of.values(), default=0) + 1
     for fn in sorted(os.listdir(SRC)):
         if fn.endswith('.txt'):
             parse_file(os.path.join(SRC, fn), db)
@@ -522,10 +559,15 @@ def main():
         seen.add(it['id'])
         if it['s'] not in db['sections']:
             raise Err('범위 없음: ' + it['id'] + ' ' + str(it['s']))
-    # 범위 순서대로, 범위 안에서는 유형이 섞이도록 고정된 순서로 섞는다
-    out = []
+    # 번호: order.txt 에 있는 문제는 그 순서 그대로(번호 유지),
+    # 새 문제는 그 뒤에 범위 순서대로, 범위 안에서는 유형이 섞이도록 고정된 순서로 섞어서 덧붙인다
+    by_id = {x['id']: x for x in items}
+    out = [by_id[i] for i in frozen if i in by_id]
+    gone = [i for i in frozen if i not in by_id]
+    if gone:
+        db['warn'].append('order.txt 에 있던 문제 %d개가 사라져 그 뒤 번호가 당겨져요: %s' % (len(gone), ', '.join(gone[:10])))
     for sk in SECTION_ORDER:
-        part = sorted([x for x in items if x['s'] == sk], key=lambda x: x['id'])
+        part = sorted([x for x in items if x['s'] == sk and x['id'] not in db['frozen']], key=lambda x: x['id'])
         random.Random('order-' + sk).shuffle(part)
         out.extend(part)
     facts = {f['id']: [f['T'], f['F'], f['why']] if f['F'] else [f['T'], [], f['why']] for f in db['facts']}
@@ -536,7 +578,7 @@ def main():
     from collections import Counter
     c_sec = Counter(x['s'] for x in out)
     c_t = Counter(x['t'] for x in out)
-    print('문제 %d개' % len(out))
+    print('문제 %d개 (새로 덧붙인 문제 %d개)' % (len(out), len(out) - (len(frozen) - len(gone))))
     print('  범위별:', ', '.join('%s %d' % (k, c_sec[k]) for k in SECTION_ORDER if c_sec[k]))
     print('  유형별:', ', '.join('%s %d' % kv for kv in sorted(c_t.items())))
     print('  진술 %d개 · 용어 %d개 · 직접 쓴 문제 %d개' % (len(db['facts']), len(db['terms']), len(db['hand'])))
@@ -548,6 +590,17 @@ def main():
           'window.PQ = window.PQ || {};\nwindow.PQ.bank = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     with open(OUT, 'w', encoding='utf-8') as fp:
         fp.write(js)
+    with open(ORDER, 'w', encoding='utf-8') as fp:
+        fp.write('# 모의고사 문제 번호 순서 (한 줄 = 한 번호). tools/bank/gen.py 가 새 문제를 뒤에 덧붙여요.\n'
+                 '# 줄을 지우거나 순서를 바꾸면 그 뒤 번호가 모두 바뀌니 직접 고치지 마세요.\n'
+                 '# #gen N 줄은 N번째 묶음의 시작이에요. 진술은 자기 묶음 이하의 진술하고만 섞여 보기가 바뀌지 않아요.\n')
+        last = None
+        for x in out:
+            gx = gen_of.get(x['id'], db['new_gen'])
+            if gx != last:
+                fp.write('#gen %d\n' % gx)
+                last = gx
+            fp.write(x['id'] + '\n')
     print('→', os.path.relpath(OUT, ROOT), '%.0f KB' % (len(js.encode('utf-8')) / 1024))
 
 

@@ -371,3 +371,24 @@ K: 행동 ; 추론/계획/처리 ; 현실/물리/로봇/자율주행/몸
 N: 2
 A: 피지컬 AI는 처리와 추론, 계획을 넘어 행동까지 할 수 있는 AI로, 로봇이나 자율주행차처럼 현실 세계에서 몸을 갖고 행동하는 AI이다. 젠슨 황은 AI의 다음 파도가 피지컬 AI가 될 것이라고 했다.
 E: 핵심은 '처리·추론·계획·행동'과 '현실 세계'예요.
+
+// ── 배우기 카드에 있지만 문제가 없던 내용 보강 (기존 문제가 바뀌지 않게 새 묶음) ──
+@topic cvmwc | MWC 25의 기업 부스
++ MWC 25에서 e&(이티살랏 앤드)는 'GO FOR MORE'를 내세우고 AI가 옷차림을 생성하는 AI Outfit Generator를 선보였다.
+- MWC 25에서 e&(이티살랏 앤드)는 사이버트럭을 세워 둔 부스와 드론을 선보였다.
+= 사이버트럭과 드론은 Oracle 부스예요. e&는 GO FOR MORE, AI Outfit Generator, AI 초상화 체험을 선보였어요.
+! mwcb
+
++ MWC 25에서 Oracle은 사이버트럭을 세워 둔 부스와 드론을 선보였다.
+- MWC 25에서 Oracle은 Android XR 헤드셋 'Project Moohan'을 선보였다.
+= Project Moohan은 삼성의 Android XR 헤드셋이에요. Oracle은 사이버트럭을 세워 둔 부스와 드론을 선보였어요.
+! mwcb
+
+@mc cvmwc1
+Q: MWC 25에서 'GO FOR MORE'를 내세우고 AI가 옷차림을 생성하는 'AI Outfit Generator'를 선보인 기업은?
+1) e&(이티살랏 앤드) *
+2) Lenovo
+3) Qualcomm
+4) HONOR
+5) Oracle
+E: e&(이티살랏 앤드)는 GO FOR MORE, AI Outfit Generator, AI 초상화 체험을 선보였어요. Lenovo는 Smarter AI for all(태양광 PC 콘셉트), Qualcomm은 온디바이스 AI 스마트 안경, HONOR는 IP69·IP68 방수방진 시연, Oracle은 사이버트럭과 드론이에요.

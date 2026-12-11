@@ -237,6 +237,8 @@ PQ.concept.push({
         { type: 'short', q: '자산의 가치가 시간이 지남에 따라 감소하는 것을 무엇이라 하나요?', answer: '감가상각', accept: ['Depreciation'], explain: '**감가상각(Depreciation)**: 새 폰이 나오면 기존 폰 가치가 떨어지듯.' },
         { type: 'mc', q: 'AI 프로젝트에서 클라우드를 쓰면 극적으로 낮출 수 있다고 한 것은?', choices: ['실패 비용(Cost of Failure)', '데이터 무결성', '모델의 파라미터 수', '네트워크 지연'], answer: 0, explain: '훈련할 때만 GPU를 빌리고 반납 → 초기 CapEx 불필요 → **실패 비용** 감소.' },
         { type: 'ox', q: '클라우드는 수많은 IT 스타트업이 등장할 수 있었던 기술적 기반 중 하나다.', answer: true, explain: '적은 비용으로 시작해 성장에 따라 확장할 수 있기 때문이에요.' },
+        { type: 'ox', q: '데이터 센터의 냉각 방식 중에는 바닷속에 두는 해저 데이터 센터도 있다.', answer: true, explain: '데이터 센터의 냉각 시설에는 산업용 냉각 장치, 냉각수 시스템 같은 대규모 쿨링 인프라가 있고, 바닷속에 두는 **해저 데이터 센터**도 있어요.' },
+        { type: 'ox', q: '클라우드의 ‘사용한 만큼만 지불(Pay-as-you-go)’ 방식에는 초·분 단위로 과금하는 경우도 있다.', answer: true, explain: '많이 쓰면 많이, 적게 쓰면 적게 내요. **초·분 단위** 과금도 있고, 서버를 구매가 아니라 **구독·임대** 개념으로 바꿔요.' },
       ],
       summary: [
         '**데이터 센터**: IT 서비스 장비를 관리하는 시설 · 필요: 전력, 냉각(해저 데이터 센터), 고속 네트워크, 물리적 보안, 전문 인력',
@@ -490,6 +492,8 @@ PQ.concept.push({
         { type: 'mc', q: '“에이전트”의 의미로 옳은 것은?', choices: ['의뢰인을 대신해서 실제로 일을 처리하는 사람', '정보만 알려 주는 안내원', '규칙을 정하는 심판', '서버를 관리하는 사람'], answer: 0, explain: '부동산·보험·여행사 에이전트처럼 **대신 행동**하는 사람.' },
         { type: 'match', q: 'AI 종류와 예시를 짝지어 주세요.', pairs: [['기존 AI', '스팸 분류, 이미지 인식'], ['생성형 AI', '“보고서 하나 써 줘” → 보고서 출력'], ['Agentic AI', '“보고서 써서 이메일로 보내 줘” → 조사→작성→발송']], explain: '시키는 것만 → 콘텐츠 생성 → 자율 계획·실행·검증.' },
         { type: 'mc', q: 'Agentic AI의 한계로 비교표에 제시된 것은?', choices: ['신뢰성·안전성 문제', '대화 창 안에서 끝남', '정해진 범위 밖의 일은 처리 불가', '텍스트를 생성하지 못함'], answer: 0, explain: '기존 AI = 범위 밖 처리 불가, 생성형 AI = 대화 창 안에서 끝, Agentic AI = **신뢰성·안전성** 문제.' },
+        { type: 'mc', q: 'Meta의 Llama 오픈소스 공개 이후 AI 기술의 대중화 흐름으로 함께 소개된 것은?', choices: ['Mistral 등 오픈소스 모델의 등장과 Hugging Face 플랫폼의 확산', 'IBM 딥블루와 왓슨의 등장', 'XCON 같은 전문가 시스템의 보급', 'LISP와 Prolog의 개발'], answer: 0, explain: 'Llama 공개로 대학 연구실·스타트업·개인 개발자도 강력한 모델을 직접 활용했고, **Mistral** 같은 오픈소스 모델과 **Hugging Face** 플랫폼이 확산됐어요. 클라우드가 인프라의 대중화라면 오픈소스 모델은 AI 기술 자체의 대중화예요.' },
+        { type: 'match', q: '에이전트의 종류와 의뢰인 대신 하는 일을 짝지어 주세요.', pairs: [['부동산 에이전트', '매물을 찾고 계약 진행'], ['보험 에이전트', '보험 상품 비교, 가입 처리'], ['여행사 에이전트', '항공권, 호텔, 일정 짜기']], explain: '에이전트 = 의뢰인을 대신해서 행동하는 사람. 정보만 알려 주는 게 아니라 **실제로 일을 처리**해요. AI Agent도 같은 맥락이에요.' },
       ],
       summary: [
         '2022년 11월 ChatGPT, **2개월 만에 1억 명** · 생성형 AI: 기존 AI(스팸 분류·이탈 예측, **판단**) → 텍스트·이미지·음악·코드 **생성** = **판단하는 AI → 만드는 AI**',
@@ -626,6 +630,8 @@ PQ.concept.push({
         { type: 'match', q: 'Agentic AI의 문제와 예를 짝지어 주세요.', pairs: [['신뢰성', '환각을 바탕으로 행동까지 해 버림'], ['안전성', '비용 절감 요청에 중요한 서비스를 임의 해지'], ['책임 소재', '실수 시 회사? 사용자? AI?']], explain: '신뢰성 · 안전성 · 책임 소재.' },
         { type: 'short', q: 'AI가 자율 수행하되 중요한 결정은 사람이 확인하는 구조는? (Human-in-the-○○○○)', answer: 'Human-in-the-Loop', accept: ['loop', 'HITL', 'human in the loop', '휴먼 인 더 루프'], explain: '**Human-in-the-Loop**.' },
         { type: 'ox', q: 'Agentic AI는 자율성이 높아질수록 통제가 쉬워진다.', answer: false, explain: '자율성이 높아질수록 **통제가 어려워져요** (안전성 문제).' },
+        { type: 'order', text: true, q: 'Agentic AI 활용 사례 중 여행 에이전트가 일하는 순서대로 쌓으세요.', lines: ['항공권 검색', '숙소 탐색', '맛집 분석', '일정 구성', '예약'], explain: '여행 에이전트: 항공권 검색 → 숙소 탐색 → 맛집 분석 → 일정 구성 → **예약**까지 사람 대신 처리해요. 정보만 알려 주는 게 아니라 실제로 일을 끝내는 것이 에이전트예요.' },
+        { type: 'order', text: true, q: '상품 교환을 처리하는 고객 서비스 에이전트가 일하는 순서대로 쌓으세요.', lines: ['주문 내역 조회', '교환 가능 확인', '재고 파악', '접수', '반송 라벨 발송'], explain: '주문 내역 조회 → 교환 가능 확인 → 재고 파악 → 접수 → 반송 라벨 발송. 사람 상담원과 비슷한 수준의 업무를 AI가 **자율적으로** 처리해요.' },
       ],
       summary: [
         '**Agent Loop**: **인지**(Perceive, 요청 이해) → **추론**(Reason, 계획) → **행동**(Act, 도구 실행) → **관찰**(Observe, 결과 확인) → 불만족이면 **추론**으로',
@@ -812,6 +818,7 @@ PQ.concept.push({
         { type: 'match', q: '도구와 성격을 짝지어 주세요.', pairs: [['OpenAI Agents SDK', '에이전트 개발 도구(프레임워크)'], ['Amazon AgentCore', '에이전트 운영 플랫폼']], explain: 'AgentCore는 운영 플랫폼, OpenAI SDK는 개발 도구.' },
         { type: 'short', q: '2025년 12월 OpenAI·Anthropic·Block이 공동 설립한 Agentic AI Foundation의 약자는?', answer: 'AAIF', accept: ['Agentic AI Foundation'], explain: '**AAIF (Agentic AI Foundation)**: 업계 공동 표준화.' },
         { type: 'mc', q: 'AAIF를 공동 설립한 기업이 **아닌** 곳은?', choices: ['OpenAI', 'Anthropic', 'Block', 'Apple'], answer: 3, explain: '2025년 12월 **OpenAI·Anthropic·Block**.' },
+        { type: 'match', q: 'Microsoft 365 Copilot에서 앱과 요청 예시를 짝지어 주세요.', pairs: [['Word', '매출 데이터로 보고서 초안 작성'], ['Excel', '데이터 트렌드 분석, 차트 생성'], ['PowerPoint', '문서로 발표 슬라이드 구성'], ['Outlook', '오늘 중요한 메일 요약']], explain: 'Word → 보고서 초안, Excel → 트렌드 분석과 차트, PowerPoint → 슬라이드 구성, Outlook → 메일 요약, Teams → 실시간 회의록과 회의 후 아이템 정리. Microsoft는 Office에 Copilot을 넣어 에이전트 기능을 통합했어요.' },
       ],
       summary: [
         '클라우드: MS **Azure** · Google **GCP** · Amazon **AWS**',

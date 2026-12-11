@@ -258,3 +258,48 @@ Q: 클래스에서 연산자와 그 연산자 메서드를 짝지은 것으로 �
 4) `==` – `__eq__`
 5) `<` – `__gt__` *
 E: `<`는 `__lt__`(less than), `>`가 `__gt__`(greater than)예요.
+
+// ── 배우기 카드에 있지만 문제가 없던 내용 보강 (기존 문제가 바뀌지 않게 새 묶음) ──
+@topic cvos | 파일·디렉토리 관리 함수
++ `shutil.copytree(a, b)`는 디렉토리를 서브 디렉토리까지 전부 복사한다.
+- `shutil.copytree(a, b)`는 디렉토리를 삭제한다.
+= 디렉토리 삭제는 `shutil.rmtree(path)`예요. `copytree`는 하위 디렉토리까지 통째로 복사해요.
+
++ `os.chmod(f, m)`는 파일의 퍼미션(권한)을, `shutil.chown(f, u, g)`는 파일의 소유권을 변경한다.
+- `os.chmod(f, m)`는 파일의 소유권을, `shutil.chown(f, u, g)`는 파일의 이름을 변경한다.
+= chmod = change mode(권한), chown = change owner(소유권)예요. 파일 이름 변경은 `os.rename(a, b)`예요.
+
++ `os.link(a, b)`는 하드 링크를, `os.symlink(a, b)`는 심볼릭 링크를 생성한다.
+- `os.link(a, b)`는 심볼릭 링크를, `os.symlink(a, b)`는 파일을 복사한다.
+= link = 하드 링크, symlink = 심볼릭(symbolic) 링크예요. 파일 복사는 `shutil.copy(a, b)`예요.
+
++ `os.mkdir(d)`는 디렉토리를 생성하고, `os.rmdir(d)`는 디렉토리를 제거한다.
+- `os.mkdir(d)`는 현재 디렉토리를 조사하고, `os.rmdir(d)`는 파일을 삭제한다.
+= 현재 디렉토리 조사는 `os.getcwd()`, 파일 삭제는 `os.remove(f)`예요. mkdir = make directory, rmdir = remove directory.
+
++ `os.path.isfile(f)`는 파일인지, `os.path.isdir(f)`는 디렉토리인지 조사한다.
+- `os.path.isfile(f)`는 파일을 만들고, `os.path.isdir(f)`는 디렉토리를 만든다.
+= `is`로 시작하는 함수는 '~인지 조사'해서 True나 False를 돌려줘요. 디렉토리를 만드는 것은 `os.mkdir(d)`예요.
+
++ `os.path.realpath(f)`는 원본 파일의 경로를, `os.path.abspath(f)`는 파일의 절대 경로를 구한다.
+- `os.path.realpath(f)`는 절대 경로인지 조사해서 True나 False를 돌려준다.
+= 절대 경로인지 조사하는 것은 `os.path.isabs(f)`예요. realpath는 (링크라면 따라가서) 원본 파일의 경로를 구해요.
+
+@topic cvsql | SQL의 WHERE 절
++ UPDATE나 DELETE 문에서 WHERE 절을 빼먹으면 테이블의 모든 레코드가 수정되거나 삭제된다.
+- UPDATE나 DELETE 문에서 WHERE 절을 빼먹으면 아무 레코드도 바뀌지 않는다.
+= WHERE는 대상 레코드를 정하는 조건이에요. 조건이 없으면 전부가 대상이라 모든 레코드가 수정·삭제돼요.
+
+@topic cvpip | pip 명령
++ `pip show`는 패키지 정보를 보여 주고, 수업 표에서 `pip search`는 PyPI에서 패키지를 검색하는 명령으로 소개되었다.
+- `pip show`는 패키지를 설치하고, `pip search`는 설치된 패키지를 삭제하는 명령이다.
+= 설치는 `pip install`, 삭제는 `pip uninstall`, 설치된 목록은 `pip freeze`, 정보 보기는 `pip show`, 검색은 `pip search`(수업 표 기준)예요.
+
+@topic cvspm | 연산자와 특수 메서드
++ 클래스에 `__pow__` 메서드를 정의하면 `**` 연산자를, `__lshift__` 메서드를 정의하면 `<<` 연산자를 쓸 수 있다.
+- 클래스에 `__pow__` 메서드를 정의하면 `<<` 연산자를, `__lshift__` 메서드를 정의하면 `**` 연산자를 쓸 수 있다.
+= pow = 거듭제곱(`**`), lshift = 왼쪽 비트 이동(`<<`), rshift = 오른쪽 비트 이동(`>>`)이에요.
+
++ `__repr__` 메서드는 `repr(객체)` 형식으로 객체의 표현식을 만들 때 쓰인다.
+- `__repr__` 메서드는 `len(객체)`로 객체의 길이를 구할 때 쓰인다.
+= `len()`은 `__len__`, `str()`과 print는 `__str__`, `repr()`은 `__repr__`이에요.

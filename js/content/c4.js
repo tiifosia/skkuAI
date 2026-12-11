@@ -196,6 +196,8 @@ PQ.concept.push({
         { type: 'mc', q: '포탈사이트 기사의 카테고리를 나누는 자연어처리 종류는?', choices: ['문장/문서 분류', '감정 분석', '음성 인식', '구문 분석'], answer: 0, explain: '기사·문서를 정치·경제·스포츠 같은 카테고리로 나누는 것은 **문장/문서 분류**예요. 긍정·부정을 나누는 감정 분석과 구별해요.' },
         { type: 'match', q: '자연어처리의 활용을 짝지어 주세요.', pairs: [['언어학적인 활용', '전산언어학에서 언어 분석'], ['전산학적인 활용', '개인비서, 날씨정보 요약, AI 스피커']], explain: '언어학적 vs 전산학적 활용.' },
         { type: 'short', q: '컴퓨터를 이용해 자연어를 분석하며, 자연언어의 통계적 모형과 논리적 모형을 다루는 학문은?', answer: '전산언어학', accept: ['전산 언어학', 'computational linguistics'], explain: '**전산언어학**은 컴퓨터를 이용해 자연어를 분석하는 학문으로, 전산적인 관점에서 자연언어의 통계적 모형과 논리적 모형을 다뤄요.' },
+        { type: 'match', q: '언어의 종류와 설명을 짝지어 주세요.', pairs: [['자연어', '한국어, 영어처럼 사회생활에서 자연스럽게 발생한 언어'], ['인공 언어', 'C언어, Java처럼 컴퓨터에게 명령하려고 제약을 더해 만든 언어']], explain: '컴퓨터공학에서 “언어”라 하면 우선 프로그래밍 언어(인공 언어)가 기본이라, 사람의 말을 따로 **자연어**라고 불러요.' },
+        { type: 'ox', q: '수업에서 본 영상에서 구글 어시스턴트는 실제 사람(Hair Salon 직원)과 전화로 예약 대화를 나눴다.', answer: true, explain: '구글 어시스턴트가 **Hair Salon 직원**과 전화로 예약하는 영상이에요. 사람의 말을 알아듣고(NLU) 말하는(NLG) 컴퓨터의 모습이죠.' },
       ],
       summary: [
         '**NLP(Natural Language Processing)**: AI의 하위 분야, 컴퓨터가 인간의 언어를 알아듣게 하는 학문, 분석 + 해석 + 처리, ‘말하는 컴퓨터’ · abc와 ㄱㄴㄷ을 0과 1로 매핑하는 연결고리',
@@ -526,6 +528,8 @@ PQ.concept.push({
         { type: 'match', q: '2024년 노벨상과 수상자를 짝지어 주세요.', pairs: [['노벨 문학상', '한강'], ['노벨 물리학상', '존 홉필드, 제프리 힌턴'], ['노벨 화학상', '데이비드 베이커, 데미스 허사비스, 존 점퍼']], explain: '2024년 노벨 문학상은 한강, 물리학상은 인공신경망 연구의 기초를 놓은 존 홉필드와 제프리 힌턴, 화학상은 단백질 설계·구조 예측 연구의 데이비드 베이커, 데미스 허사비스, 존 점퍼가 받았어요. 과학 분야 두 상이 모두 AI와 관련된 연구에 돌아갔어요.' },
         { type: 'mc', q: '노벨 물리학상(홉필드·힌턴)의 수상 이유는?', choices: ['인공신경망을 이용하는 기계학습의 기반 구축', '단백질 구조 예측 소프트웨어 개발', 'Transformer 발명', '최초의 컴퓨터 개발'], answer: 0, explain: '2024년 노벨 물리학상(홉필드·힌턴)은 **인공신경망을 이용하는 기계학습의 기반**을 구축한 공로예요. 단백질 구조 예측 소프트웨어 개발은 같은 해 노벨 **화학상**의 수상 이유예요.' },
         { type: 'mc', q: '노벨 화학상을 받은 구글 딥마인드의 CEO는?', choices: ['데미스 허사비스', '제프리 힌턴', '샘 올트먼', '앤드류 응'], answer: 0, explain: '**데미스 허사비스** CEO와 **존 점퍼** 수석연구원, 워싱턴대 **데이비드 베이커**.' },
+        { type: 'mc', q: '학술지 네이처(nature)가 ChatGPT를 다룬 글의 제목은?', choices: ['ChatGPT: Boon and burden?', 'Google is done', 'Attention is all you need', 'Innovators Show Up'], answer: 0, explain: '네이처는 **“ChatGPT: Boon and burden?”**(축복인가 짐인가)에서 ChatGPT가 생성형 AI 소프트웨어의 대표 주자로 과학의 새 시대를 열 수도 있다고 봤어요. Google is done은 2022.12.02 기사, Attention is all you need는 트랜스포머 논문, Innovators Show Up은 CES 26 슬로건이에요.' },
+        { type: 'ox', q: '2023년 3월 15일 Google은 Workspace 제품군에 AI를 전면 적용하겠다는 계획을 발표했다.', answer: true, explain: '’23.03.15 Google **Workspace** AI 전면 적용 계획 → 바로 다음 날 ’23.03.16 Microsoft **365 Copilot** 출시 계획 발표. 하루 차이로 업무 도구 경쟁이 벌어졌어요.' },
       ],
       summary: [
         '**ChatGPT**: 샘 올트먼·일론 머스크·그렉 브록만이 창업한 **OpenAI** · GPT 기반 대화형 AI 챗봇 · **2022.11 GPT-3.5** 오픈 베타 · 2024.10 기준 GPT-4·GPT-4o 유료 구독',
@@ -649,6 +653,9 @@ PQ.concept.push({
         { type: 'short', q: '딥시크 등장 후 1월 27일 NVIDIA 주가의 하루 하락률은? (○○.○○%)', answer: '16.84%', accept: ['16.84', '-16.84%', '16.84 %'], explain: '118.60 USD, **-24.01 (16.84%)**.' },
         { type: 'mc', q: '여러 회사의 AI 모델을 골라 한 화면에서 쓰는 서비스로 소개된 것은?', choices: ['selecAI', 'Grok', 'Perplexity', 'CLOVA X'], answer: 0, explain: '**selecAI**는 여러 회사의 AI 모델을 골라 한 화면에서 쓰는 서비스로 소개됐어요.' },
         { type: 'short', q: '사람들의 투표로 LLM 성능 순위를 매기는 사이트는? (○○○○.ai)', answer: 'arena', accept: ['arena.ai', 'Arena', '아레나'], explain: '**Arena(arena.ai)** Leaderboard.' },
+        { type: 'mc', q: 'GPT-3 언어 분포에서 영어가 차지하는 비중은?', choices: ['92.7%', '60.3%', '97.0%', '0.1%'], answer: 0, explain: '영어 비중: 인터넷 60.3%, **GPT-3 92.7%**. 한국어 비중: 인터넷 0.6%, GPT-3 0.1%, HyperCLOVA 97.0%. 해외 모델이 영어 특화라서 네이버가 HyperCLOVA를 만들었어요.' },
+        { type: 'mc', q: 'HyperCLOVA X의 강점 ‘한국 문화와 사회에 대한 높은 감수성’을 보여 주는 평가로 소개되지 **않은** 것은?', choices: ['ILSVRC', 'K-MMLU', 'HAE-RAE Bench', 'KorNAT'], answer: 0, explain: 'K-MMLU 55.21/54.89, HAE-RAE Bench 84.14/68.2, KorNAT 70.7/38.6으로 모두 HyperCLOVA X가 타사 4모델보다 높아요. ILSVRC는 이미지 인식 대회예요.' },
+        { type: 'mc', q: '딥시크(Deepseek) 이슈에서 1월 31일에 있었던 일은?', choices: ['중국 딥시크 본사에 개인정보 수집·처리 방식 등 공식 질의서를 보내고 자체 분석 착수', '국내 앱마켓에서 신규 다운로드 제한', 'NVIDIA 주가가 하루 만에 16.84% 급락', '메타가 LLaMA를 오픈소스로 공개'], answer: 0, explain: '1월 27일 NVIDIA 16.84% 급락 → **1월 31일 공식 질의서·자체 분석 착수** → 바이트댄스에 데이터를 넘긴 것으로 파악 → 2월 15일 오후 6시 신규 다운로드 제한. LLaMA 공개는 2023년 2월 24일이에요.' },
       ],
       summary: [
         '**LaMDA**: 구글, Transformer + **대화문 학습 → 대화 특화** · **Google I/O 2021** 공개 · 2023 바드 → 현재 Gemini',
@@ -747,6 +754,7 @@ PQ.concept.push({
         { type: 'match', q: 'GAI 두 개의 축과 발전 흐름을 짝지어 주세요.', pairs: [['Text', 'Transformer > GPT'], ['Image', 'GAN > Diffusion']], explain: '생성형 AI(GAI)는 텍스트와 이미지 두 축으로 발전했어요. 텍스트는 **Transformer** 구조를 바탕으로 **GPT**가 나왔고, 이미지는 생성자와 판별자가 경쟁하는 **GAN**에서 노이즈를 걷어 내며 그림을 만드는 **Diffusion**으로 발전했어요.' },
         { type: 'mc', q: 'Image 축의 발전 흐름으로 옳은 것은?', choices: ['GAN > Diffusion', 'Transformer > GPT', 'SVM > K-NN', 'LaMDA > Gemini'], answer: 0, explain: 'Image: **GAN > Diffusion**.' },
         { type: 'mc', q: '생성형 AI 적용 분야로 수업에서 나열되지 **않은** 것은?', choices: ['데이터센터 냉각', '텍스트', '코딩', '로봇'], answer: 0, explain: '텍스트, 이미지, 음성, 코딩, 로봇 — “우리가 상상할 수 있는 모든 곳”.' },
+        { type: 'mc', q: '생성형 AI 기술의 발전 흐름에서 2021~2022년에 등장한 모델로 소개된 것은?', choices: ['Codex', 'T5', 'GPT-3', 'GPT-4'], answer: 0, explain: '2019~2020년 T5·GPT-3·mT5 → 2021~2022년 **Codex**·HyperCLOVA(NAVER)·LaMDA·PaLM·Chinchilla·OPT·BLOOM·InstructGPT 등 → 2023년 ChatGPT·GPT-4·LLaMA·Bard 등.' },
       ],
       summary: [
         '**프롬프트** = 생성형 AI에게 하는 질문·지시 · ‘아’ 다르고 ‘어’ 다르다(역할·상황·목적을 자세히)',
@@ -880,6 +888,7 @@ PQ.concept.push({
         { type: 'mc', q: 'DEFCON 33 CTF 본선의 MMM 연합에 포함되지 **않은** 곳은?', choices: ['MIT', '티오리', '카네기멜론대', '캐나다 브리티시 컬럼비아대'], answer: 0, explain: 'MMM = **티오리, 카네기멜론대, 캐나다 브리티시 컬럼비아대** 연합.' },
         { type: 'mc', q: 'DEFCON의 구성으로 수업에서 소개되지 **않은** 것은?', choices: ['신제품 판매 박람회', 'CTF 본선', '보안 기술 발표와 워크숍', '분야별 빌리지(Village)'], answer: 0, explain: 'CTF 본선 · 보안 기술 발표 · 워크숍 · 분야별 빌리지.' },
         { type: 'match', q: 'AIxCC 관련 내용을 짝지어 주세요.', pairs: [['AIxCC', 'AI Cyber Challenge'], ['주관', 'DARPA'], ['소개된 팀', 'Team Atlanta']], explain: 'DEFCON - AIxCC.' },
+        { type: 'ox', q: 'AMD Vivado 취약점 CVE-2025-52541은 성균관대·수원대 연구진이 제보해 AMD가 감사 인사(Acknowledgement)를 남긴 사례이다.', answer: true, explain: 'CVE-2025-52541은 2025.2 버전에서 고쳐졌고, **성균관대·수원대 연구진**의 제보로 AMD가 감사 인사를 남겼어요. 수정 계획이 없던(No Fix Planned, 단종 예정) 것은 CVE-2025-54519예요.' },
       ],
       summary: [
         '15주차 = **인공지능의 역기능**: AI 해킹, 새 기기·에이전트의 보안, 딥페이크 → 결론: 탐지도 AI로!',
@@ -984,6 +993,7 @@ PQ.concept.push({
         { type: 'short', q: 'OpenClaw의 다른 이름은? (괄호 속 이름, 영어)', answer: 'Moltbot', accept: ['moltbot', '몰트봇'], explain: '**OpenClaw (Moltbot)**.' },
         { type: 'mc', q: 'Agentic AI 보안 위험으로 수업에서 든 것이 **아닌** 것은?', choices: ['화면 해상도 저하', '통제 불능 (스팸 발송)', '보안 취약점', '개인정보 유출 위험'], answer: 0, explain: '통제 불능(스팸 발송) · 보안 취약점 · 개인정보 유출 위험 → 기업 사용 금지 등.' },
         { type: 'ox', q: 'Agentic AI의 보안 위험 때문에 기업에서 사용을 금지하는 등의 조치가 나오고 있다.', answer: true, explain: '맞아요. Agentic AI는 메일·일정·메신저 같은 민감한 정보에 접근해 스스로 일을 처리하기 때문에 보안 위험이 커요. 그래서 **기업에서 사용을 금지**하는 등의 조치가 나오고 있어요.' },
+        { type: 'ox', q: '메타 AI 글래스 체험 공간 “Zone 2. 나만의 여행 가이드”에서는 안경을 쓰고 보이는 것을 물어보면 AI가 바로 답해 준다.', answer: true, explain: '체험 공간 **Zone 2. 나만의 여행 가이드**의 내용이에요. 전시에는 **Oakley Meta** 등 여러 디자인의 AI 글래스가 Ray-Ban 케이스와 함께 놓여 있었어요.' },
       ],
       summary: [
         '**CES 26**: Las Vegas, **2026.1.6~9**, **“Innovators Show Up”** · 스마트 글래스: **Rokid, XREAL, Snapdragon(퀄컴)**',

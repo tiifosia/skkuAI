@@ -1047,12 +1047,53 @@ def lec4(M):
                          'import numpy as np; print(np.arange(6).reshape(4, 2))', 'import numpy as np; print(np.arange(6).reshape(1, 6))'], 'reshape는 원소 수(6)가 같아야 해요. 4×2 = 8이라 안 돼요.')
 
 
+def cover(M):
+    """배우기 카드에 있지만 코드 문제가 없던 내용 보강. 기존 lecN() 안에 넣으면 같은 난수열(R)을 쓰는
+    뒤 문제들의 보기가 바뀌므로, 따로 모아 맨 뒤에서 만든다 (각 문제는 자기 id로 난수를 쓴다)."""
+    # 1강: 계속문자 \ 와 괄호로 문자열 잇기, 들여쓰기
+    M.out('py1', 'p1cv1', lines('total = 60 * 60 \\', '        * 24', 'print(total)'),
+          '줄 끝의 계속문자 `\\`는 다음 줄과 **한 줄로** 이어 줘요. 이어지는 줄의 들여쓰기는 상관없어서 실제로는 `total = 60 * 60 * 24`와 같아요. 60 × 60 = 3600, 3600 × 24 = `86400`이에요.')
+    M.pick('py1', 'p1cv2', lines('s = ("seoul"', '     "busan"', '     "2024")', 'print(s)'),
+           '괄호로 묶어 나란히 쓴 문자열은 **사이에 공백이나 줄바꿈 없이** 하나로 붙어요. 그래서 `seoulbusan2024`가 출력돼요. 줄을 바꾸고 싶으면 문자열 안에 `\\n`을 넣어야 해요.',
+           wrong=[('seoul busan 2024', '나란히 쓴 문자열 사이에 공백이 저절로 들어가지 않아요.'),
+                  ('seoul\nbusan\n2024', '소스에서 줄을 바꿔 써도 문자열 안에 줄바꿈이 생기지 않아요.'),
+                  ('("seoul" "busan" "2024")', '괄호는 문자열을 묶을 뿐 출력되지 않아요.'),
+                  ('seoul', '첫 줄만 쓰이는 게 아니라 괄호 안의 문자열이 모두 이어 붙어요.')])
+    M.out('py1', 'p1cv3', lines('x = "hi"', ' print(x)'),
+          '둘째 줄 `print(x)` 앞에 공백이 하나 있어요. 블록(콜론 `:` 다음 줄)이 아닌데 앞에 공백을 넣으면 들여쓰기 오류(unexpected indent)가 나요. 명령은 첫 칸부터 입력하고, 들여쓰기는 블록 안에서만 [Tab] 또는 공백 4개로 해요.')
+    # 3강: math 함수
+    M.out('py3', 'p3cv1', lines('import math', 'print(math.gcd(24, 36))'),
+          '`math.gcd(a, b)`는 최대공약수를 구해요. 24 = 2³ × 3, 36 = 2² × 3²라 공통으로 가장 많이 나누는 수는 2² × 3 = `12`예요.')
+    M.out('py3', 'p3cv2', lines('import math', 'print(math.log10(10000))'),
+          '`math.log10(x)`는 상용 로그로 `log(x, 10)`과 같아요. 10을 4번 곱하면 10000이라 `4.0`이에요. math의 로그 함수는 결과가 실수라 `4`가 아니라 `4.0`으로 나와요.')
+    M.out('py3', 'p3cv3', lines('import math', 'print(round(math.tau, 2))'),
+          '`math.tau`는 원주율의 2배(2 × pi ≈ 6.2831…)인 상수예요. `round(x, 2)`로 소수점 둘째 자리까지 반올림하면 `6.28`이에요.')
+    # 3강: os·shutil·os.path
+    M.out('py3', 'p3cv4', lines('import os', 'os.mkdir("data")', 'print(os.path.isdir("data"), os.path.isfile("data"))'),
+          '`os.mkdir("data")`로 디렉토리를 만들었어요. `os.path.isdir`은 디렉토리인지, `os.path.isfile`은 (일반) 파일인지 조사해요. data는 디렉토리라 `True False`가 출력돼요.')
+    M.out('py3', 'p3cv5', lines('import os', 'os.mkdir("box")', 'os.rmdir("box")', 'print(os.path.exists("box"))'),
+          '`os.mkdir`로 만든 디렉토리를 `os.rmdir`로 바로 제거했어요. `os.path.exists`는 존재 여부를 조사하므로 `False`예요.')
+    M.out('py3', 'p3cv6', lines('import os, shutil', 'os.mkdir("a")', 'os.mkdir("a/sub")', 'shutil.copytree("a", "b")', 'print(os.path.isdir("b/sub"))'),
+          '`shutil.copytree(a, b)`는 디렉토리를 **서브 디렉토리까지 전부** 복사해요. 그래서 b 안에도 sub 디렉토리가 생겨 `True`예요. 파일 하나만 복사할 때는 `shutil.copy`예요.')
+    # 3강: 연산자 특수 메서드
+    M.out('py3', 'p3cv7', lines('class Num:', '    def __init__(self, v):', '        self.v = v', '    def __pow__(self, n):', '        return Num(self.v ** n)',
+                                '    def __repr__(self):', '        return "Num(" + str(self.v) + ")"', '', 'print(repr(Num(3) ** 2))'),
+          '`Num(3) ** 2`는 `__pow__`를 불러 값이 3² = 9인 새 Num을 만들어요. `repr()`은 `__repr__`을 불러 `"Num(" + "9" + ")"`, 곧 `Num(9)`를 돌려줘요.')
+    M.out('py3', 'p3cv8', lines('class Bag:', '    def __init__(self):', '        self.items = []', '    def __lshift__(self, x):', '        self.items.append(x)', '        return self',
+                                '', 'b = Bag()', 'b << "pen"', 'b << "book"', 'print(b.items)'),
+          '`b << "pen"`은 `b.__lshift__("pen")`을 불러 items에 "pen"을 넣어요. 이어서 "book"도 넣으므로 `[\'pen\', \'book\']`이 출력돼요. `<<`는 원래 왼쪽 비트 이동 연산자지만, 클래스에서 `__lshift__`로 뜻을 새로 정할 수 있어요.')
+    # 4강: quantile
+    M.out('py4', 'p4cv1', lines('import pandas as pd', 's = pd.Series([10, 20, 30, 40, 50])', 'print(s.quantile(0.25))'),
+          '`quantile(q)`는 특정 사분위수에 해당하는 값을 구해요. 0.25는 25% 위치예요. 값 5개를 크기순으로 놓으면 위치는 (5 − 1) × 0.25 = 1번째(0부터)라 `20.0`이에요. 결과는 실수로 나와요. `quantile(0.5)`라면 중간값 30.0이에요.')
+
+
 def build():
     M = Maker()
     lec1(M)
     lec2(M)
     lec3(M)
     lec4(M)
+    cover(M)
     return {}, M.items
 
 

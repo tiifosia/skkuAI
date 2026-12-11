@@ -192,3 +192,9 @@ Q: 다음 중 **0 이상 10 이하**의 정수를 무작위로 하나 만드는 
 4) `np.random.rand(10)`
 5) `random.randint(0, 9)`
 E: 파이썬 `random.randint(0, 10)`은 끝을 **포함**해 0~10이에요. `np.random.randint(0, 10)`은 끝 미포함이라 0~9, `random.random() * 10`은 실수, `np.random.rand(10)`은 0~1 사이 실수 10개예요.
+
+// ── 배우기 카드에 있지만 문제가 없던 내용 보강 (기존 문제가 바뀌지 않게 새 묶음) ──
+@topic cvpd | pandas의 quantile
++ pandas의 `quantile`은 특정 사분위수에 해당하는 값을 구하며, 0~1 사이의 값을 인수로 받는다.
+- pandas의 `quantile`은 최댓값의 정수 위치를 구한다.
+= 최댓값의 정수 위치는 `argmax`예요. `quantile(0.5)`는 50% 사분위수, 곧 중간값이에요.
