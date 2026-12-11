@@ -72,6 +72,7 @@
 
 @topic news | ChatGPT 출시의 의미
 + OpenAI는 2022년 11월 30일 ChatGPT(GPT-3.5)를 론칭했다.
+! gpt35
 
 + ChatGPT는 2022년 12월 5일 일간 활성화 사용자 수(DAU) 100만 명을 돌파했다.
 - ChatGPT는 2022년 12월 5일 DAU 1000만 명을 돌파했다.

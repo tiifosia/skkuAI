@@ -625,6 +625,10 @@ select, input[type="text"], input[type="number"] {
   .qactions.sticky-bar { background: linear-gradient(to bottom, transparent, var(--surface) 22px); margin-inline: -20px; padding-inline: 20px; border-radius: 0 0 var(--r-l) var(--r-l); }
   .qactions .btn { min-height: 44px; }
   .choice { min-height: 52px; }
+  /* 모의고사: 버튼 막대를 한 줄로 (채점 결과 글은 해설 상자에 이미 있다) */
+  .bank-actions .hint-text { display: none; }
+  .bank-actions { flex-wrap: nowrap; }
+  .bank-actions .btn.small { white-space: nowrap; }
   .todo-item { flex-direction: column; align-items: stretch; }
 }
 @media (max-width: 720px) {
@@ -760,3 +764,6 @@ body.landing .screen { padding-bottom: 64px; }
 
 /* 문제은행: 코드 실행 결과 보기 (공백·줄바꿈을 그대로) */
 .bank-choices pre.cout { margin: 0; font-family: var(--f-code); font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; background: none; padding: 0; border: 0; color: inherit; }
+
+/* 키보드 안내는 터치 화면(휴대폰)에서는 쓸 일이 없으니 숨긴다 */
+@media (hover: none) and (pointer: coarse) { .kbd-tip { display: none; } }

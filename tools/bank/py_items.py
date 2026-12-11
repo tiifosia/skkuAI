@@ -222,7 +222,7 @@ def lec1(M):
                mutants=['print(%d // %d, %d / %d, %d %% %d)' % (a, b, a, b, a, b), 'print(%d // %d, %d // %d, %d %% %d)' % (a, b, a, b, a, b),
                         'print(%d / %d, %d %% %d, %d // %d)' % (a, b, a, b, a, b), 'print(round(%d / %d), %d // %d, %d %% %d)' % (a, b, a, b, a, b)])
     for i, (a, b) in enumerate([(2, 10), (3, 4), (5, 3), (10, 3)]):
-        M.out(S, 'p1pow%d' % i, 'print(%d ** %d)' % (a, b), '`**`는 거듭제곱이에요. %d ** %d = %d.' % (a, b, a ** b))
+        M.out(S, 'p1pow%d' % i, 'print(%d ** %d)' % (a, b), '`**`는 거듭제곱이에요. `%d ** %d`는 %d을(를) %d번 곱한 값 = %s = **%d**.' % (a, b, a, b, ' × '.join([str(a)] * b), a ** b))
     exprs = ['2 + 3 * 4', '(2 + 3) * 4', '10 - 4 / 2', '2 ** 3 * 2', '7 // 2 * 2 + 7 % 2', '-7 // 2', '10 % 3 ** 2', '3 + 9 // 2 ** 2']
     for i, e in enumerate(exprs):
         M.pick(S, 'p1pre%d' % i, 'print(%s)' % e,
@@ -361,14 +361,24 @@ def lec1(M):
         M.out(S, 'p1in%d' % i, code, ex, q=q, inp=[v] if i != 4 else ['10', '20'])
 
     # while
+    used = set()
     for i in range(6):
         n, st = R.randint(4, 10), R.choice([1, 1, 2, 3])
+        R2 = random.Random('p1wh-re%d' % i)
+        while (n, st) in used:  # 같은 문제가 두 번 나오지 않게 (다시 뽑을 때는 따로 된 난수를 써서 뒤 문제는 그대로)
+            n, st = R2.randint(4, 12), R2.choice([1, 2, 3])
+        used.add((n, st))
         code = lines('i = 1', 's = 0', 'while i <= %d:' % n, '    s += i', '    i += %d' % st, 'print(s)')
-        used = list(range(1, n + 1, st))
-        M.pick(S, 'p1wh%d' % i, code, '`while`은 조건이 참인 동안 반복해요. i가 %s일 때 더해서 합은 %d이에요.' % (', '.join(map(str, used)), sum(used)),
+        seq = list(range(1, n + 1, st))
+        M.pick(S, 'p1wh%d' % i, code, '`while`은 조건이 참인 동안 반복해요. i가 %s일 때 더해서 합은 %d이에요.' % (', '.join(map(str, seq)), sum(seq)),
                mutants=[code.replace('<=', '<'), code.replace('i = 1', 'i = 0'), code.replace('    s += i\n    i += %d' % st, '    i += %d\n    s += i' % st), code.replace('print(s)', 'print(i)')])
+    used = set()
     for i in range(3):
         n = R.randint(3, 6)
+        R2 = random.Random('p1wh2-re%d' % i)
+        while n in used:
+            n = R2.randint(3, 9)
+        used.add(n)
         code = lines('i = 0', 'while i < %d:' % n, '    i += 1', 'print(i)')
         M.out(S, 'p1wh2_%d' % i, code, '반복이 끝나는 순간은 조건 `i < %d`이 처음으로 거짓이 될 때, 즉 i가 %d일 때예요.' % (n, n))
     # for / range

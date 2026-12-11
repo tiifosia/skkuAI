@@ -1988,7 +1988,7 @@
     }
     if (v.code) card.appendChild(codeBlock(v.code, { lab: false }));
     const fbSlot = el('<div></div>');
-    const actions = el('<div class="qactions sticky-bar"><span class="hint-text"></span><button class="btn ghost small" data-giveup type="button">모르겠어요 (정답 보기)</button><button class="btn primary" data-check type="button" disabled>채점하기</button></div>');
+    const actions = el('<div class="qactions sticky-bar bank-actions"><span class="hint-text"></span><button class="btn ghost small" data-giveup type="button">모르겠어요 (정답 보기)</button><button class="btn primary" data-check type="button" disabled>채점하기</button></div>');
     let W;
     const onChange = () => { $('[data-check]', actions).disabled = !W.ready(); };
     W = bankWidget(v, onChange);
@@ -1996,10 +1996,24 @@
     card.appendChild(fbSlot);
     card.appendChild(actions);
     scr.appendChild(card);
-    scr.appendChild(el('<p class="muted" style="font-size:13px;margin-top:12px">' + (v.kind === 'one' ? '숫자키 <kbd>1</kbd>~<kbd>' + v.choices.length + '</kbd>로 고르고 <kbd>Enter</kbd>로 채점, 한 번 더 <kbd>Enter</kbd>면 다음 문제' : v.kind === 'multi' ? '숫자키로 여러 개를 켜고 끈 다음 <kbd>Enter</kbd>로 채점' : v.kind === 'essay' ? '서술형은 핵심어 확인 후 스스로 채점해요' : '<kbd>Enter</kbd>로 채점, 한 번 더 <kbd>Enter</kbd>면 다음 문제') + '</p>'));
+    scr.appendChild(el('<p class="muted kbd-tip" style="font-size:13px;margin-top:12px">' + (v.kind === 'one' ? '숫자키 <kbd>1</kbd>~<kbd>' + v.choices.length + '</kbd>로 고르고 <kbd>Enter</kbd>로 채점, 한 번 더 <kbd>Enter</kbd>면 다음 문제' : v.kind === 'multi' ? '숫자키로 여러 개를 켜고 끈 다음 <kbd>Enter</kbd>로 채점' : v.kind === 'essay' ? '서술형은 핵심어 확인 후 스스로 채점해요' : '<kbd>Enter</kbd>로 채점, 한 번 더 <kbd>Enter</kbd>면 다음 문제') + '</p>'));
     if (W.focus && !('ontouchstart' in window)) setTimeout(W.focus, 30);
 
     let answered = false;
+    /* 채점 뒤 해설 보이기: 휴대폰에서는 아래 고정 버튼 막대·탭바가 해설 머리를 가리므로,
+       결과 제목과 해설 첫머리가 보이지 않으면 해설을 화면 위쪽(상단 막대 바로 아래)으로 올린다 */
+    function showFeedback(fb) {
+      const tb = $('#topbar');
+      const top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+      let bottom = window.innerHeight;
+      const tab = $('#tabbar');
+      if (tab && tab.offsetHeight) bottom = Math.min(bottom, tab.getBoundingClientRect().top);
+      if (getComputedStyle(actions).position === 'sticky') bottom = Math.min(bottom, actions.getBoundingClientRect().top + 20);
+      const r = fb.getBoundingClientRect();
+      if (r.top >= top + 4 && Math.min(r.bottom, r.top + 160) <= bottom) return;
+      const smooth = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      window.scrollBy({ top: r.top - top - 12, behavior: smooth ? 'smooth' : 'auto' });
+    }
     function nextBar(extra) {
       actions.innerHTML = '<span class="hint-text"></span>' + (extra || '') + '<button class="btn ghost small" data-again type="button">다시 풀기</button><button class="btn primary" data-next type="button">다음 문제 ▶</button>';
       $('[data-again]', actions).onclick = () => render();
@@ -2034,10 +2048,10 @@
       fbSlot.appendChild(fb);
       nextBar();
       $('.hint-text', actions).textContent = res.ok ? '경험치 +5' : '틀린 문제에 저장했어요';
-      $('[data-next]', actions).focus();
+      $('[data-next]', actions).focus({ preventScroll: true });
       renderTop();
       $('.bank-run', head).textContent = '이번에 ' + BRUN.n + '문제 · 정답 ' + BRUN.ok;
-      fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      showFeedback(fb);
     }
     function finishEssay(res) {
       const k = res.hits.filter(Boolean).length;
@@ -2056,7 +2070,7 @@
       $('.hint-text', actions).textContent = '핵심어로 먼저 채점해 두었어요';
       renderTop();
       $('.bank-run', head).textContent = '이번에 ' + BRUN.n + '문제 · 정답 ' + BRUN.ok;
-      fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      showFeedback(fb);
     }
     $('[data-check]', actions).onclick = () => { if (W.ready()) finish(W.check()); };
     $('[data-giveup]', actions).onclick = () => {
