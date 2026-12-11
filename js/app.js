@@ -937,6 +937,8 @@
     return x;
   }
   const looseOut = (s, allSpace) => s.split('\n').map((l) => looseLine(l, allSpace)).join('\n');
+  // 정수/실수 표기만 다른지 보려고 숫자의 '.0'을 지운 모양 (5.0 → 5, 12.50 → 12.5)
+  const numShape = (s) => s.replace(/(\d+)\.(\d*?)0+\b/g, (m, i, f) => (f ? i + '.' + f : i));
   // q: 출력 예측 문제, raw: 사용자가 입력한 그대로 → { ok, note, loose }
   function judgeOutput(q, raw) {
     const g = normalizeOut(raw);
@@ -951,6 +953,8 @@
     const unq = g.split('\n').map((l) => l.replace(/^(['"])(.*)\1$/, '$2')).join('\n');
     if (unq !== g && acc.includes(unq)) note = '내용은 맞았어요! 하지만 print는 문자열의 **따옴표를 출력하지 않아요**.';
     else if (acc.some((a) => a.toLowerCase() === g.toLowerCase())) note = '대소문자가 달라요. 파이썬은 `True`, `False`, `None`처럼 대소문자를 정확히 구분해요.';
+    else if (acc.some((a) => numShape(a) === numShape(g))) note = '숫자 값은 맞았지만 **정수와 실수** 표기가 달라요. `/` 나눗셈, `float()`, 실수가 섞인 계산의 결과는 `5.0`처럼 소수점이 붙고, 정수끼리의 `+ - * //`와 `int()`는 `5`처럼 나와요.';
+    else if (g.includes('"') && acc.includes(g.replace(/"/g, "'"))) note = /[\[{(]/.test(acc[0]) ? '내용은 맞았어요! 하지만 파이썬은 리스트·튜플·딕셔너리 안의 문자열을 **작은따옴표(\')**로 보여 줘요.' : '따옴표 모양이 달라요. 문자열 안에 든 따옴표는 코드에 적힌 모양 그대로 출력돼요.';
     else if (g.split('\n').length !== acc[0].split('\n').length) note = '줄 수가 달라요. 정답은 **' + acc[0].split('\n').length + '줄**이에요. print 한 번에 한 줄, `end=""`이면 줄이 바뀌지 않아요.';
     return { ok: false, note };
   }
@@ -964,8 +968,32 @@
     if (!g) return { ok: false, note: '' };
     const acc = [q.answer].concat(q.accept || []);
     if (acc.some((a) => String(a).trim() === String(raw).trim())) return { ok: true };
+    // 답이 숫자면 값으로 비교한다: 글자 비교는 부호(-)와 소수점(.)을 지워서 -2와 2, 1.6과 16을 같게 본다
+    if (/^[-−]?\d[\d,]*(\.\d+)?\s*%?$/.test(String(q.answer).trim())) {
+      const x = parseNum(raw);
+      if (isFinite(x)) return { ok: acc.some((a) => { const y = parseNum(a); return isFinite(y) && Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(y)); }), note: '' };
+    }
     if (acc.some((a) => shortKey(a) === g)) return { ok: true, loose: true, note: '띄어쓰기나 대소문자만 달라서 정답으로 인정했어요. 교재 표기는 아래와 같아요.' };
     return { ok: false, note: '' };
+  }
+
+  /* ───────────── 코드 빈칸 채점 ─────────────
+     빈칸에 들어갈 코드(슬라이스, 인수, 이름)는 기호 하나가 결과를 바꾸므로 띄어쓰기만 봐주고
+     : - , _ * 같은 기호와 대소문자는 그대로 비교한다. 이름 문제에서 붙여 쓴 . 이나 () 는 너그럽게 본다. */
+  const codeKey = (x) => unifyChars(x).replace(/\s+/g, '').replace(/^(['"`])(.+)\1$/, '$2');
+  function judgeCode(q, raw) {
+    const g = codeKey(raw);
+    if (!g) return { ok: false, note: '' };
+    const acc = [q.answer].concat(q.accept || []);
+    if (acc.some((a) => String(a).trim() === String(raw).trim())) return { ok: true };
+    const keys = acc.map(codeKey);
+    if (keys.includes(g)) return { ok: true, loose: true, note: '띄어쓰기나 따옴표만 달라서 정답으로 인정했어요.' };
+    const name = g.replace(/^\./, '').replace(/\(\)$/, '');
+    if (/^[A-Za-z_]\w*$/.test(q.answer) && keys.includes(name)) return { ok: true, loose: true, note: '이름만 쓰면 돼요. 빈칸 앞뒤의 `.`과 `()`는 코드에 이미 있어요.' };
+    let note = '';
+    if (keys.some((k) => k.toLowerCase() === name.toLowerCase())) note = '대소문자가 달라요. 파이썬은 대소문자를 구분해서 `Sep`과 `sep`을 다른 이름으로 봐요.';
+    else if (keys.some((k) => k.replace(/_/g, '') === name.replace(/_/g, ''))) note = '밑줄(`_`) 개수가 달라요. 이름은 밑줄 개수까지 정확히 같아야 해요.';
+    return { ok: false, note };
   }
 
   /* 문제 유형별 위젯: { el, ready(), check() -> {ok, given}, reveal(ok), key(e) } */
@@ -1079,6 +1107,7 @@
           s.classList.toggle('empty', fill[i] === null);
           s.classList.toggle('active', !locked && i === active);
           s.textContent = fill[i] === null ? '' : q.options[fill[i]];
+          s.setAttribute('aria-label', '빈칸 ' + (i + 1) + (fill[i] === null ? (i === active && !locked ? ' (선택됨, 아래 보기에서 고르세요)' : ' (비어 있음)') : ': ' + q.options[fill[i]] + (locked ? '' : ' (누르면 비워요)')));
         });
         $$('.token', bankEl).forEach((t) => t.classList.toggle('used', fill.includes(+t.dataset.i)));
       }
@@ -1103,6 +1132,8 @@
           active = i;
           paint(); onChange();
         };
+        // role="button"인 span이라 키보드의 Enter·Space도 직접 받아 준다
+        s.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); s.click(); } };
       });
       paint();
       W.ready = () => fill.every((x) => x !== null);
@@ -1776,7 +1807,13 @@
   }
   function essayHits(v, raw) {
     const g = kwKey(raw);
-    return v.it.kw.map((alts) => alts.some((a) => g.includes(kwKey(a))));
+    const kws = v.it.kw.map((alts) => alts.map(kwKey).filter(Boolean));
+    return kws.map((alts, j) => alts.some((a) => {
+      // 다른 핵심어 속에 들어 있는 글자는 빼고 센다: '비지도'만 쓴 답이 '지도' 핵심어까지 맞히지 않게
+      let h = g;
+      kws.forEach((o, k) => { if (k !== j) o.forEach((x) => { if (x.length > a.length && x.includes(a)) h = h.split(x).join('|'); }); });
+      return h.includes(a);
+    }));
   }
 
   function bankWidget(v, onChange) {
@@ -1828,21 +1865,24 @@
     }
     if (v.kind === 'text') {
       const isOut = v.judge === 'out';
+      const isCode = v.judge === 'code';
       const multi = isOut && String(v.answer).includes('\n');
       W.el = el('<div class="stack"><label for="ans-input" class="muted" style="font-size:14px">' +
-        (isOut ? '실행 결과를 그대로 쓰세요.' + (multi ? ' 여러 줄이면 줄을 바꿔서 쓰세요. (채점: <kbd>Ctrl</kbd>+<kbd>Enter</kbd>)' : ' (채점: <kbd>Enter</kbd>)') : v.judge === 'num' ? '숫자로 답을 쓰세요. 1.5 대신 3/2처럼 분수로 써도 돼요. (채점: <kbd>Enter</kbd>)' : '답을 쓰세요. 띄어쓰기와 영문 대소문자는 상관없어요. (채점: <kbd>Enter</kbd>)') + '</label>' +
+        (isOut ? '실행 결과를 그대로 쓰세요.' + (multi ? ' 여러 줄이면 줄을 바꿔서 쓰세요. (채점: <kbd>Ctrl</kbd>+<kbd>Enter</kbd>)' : ' (채점: <kbd>Enter</kbd>)')
+          : isCode ? '빈칸에 들어갈 코드만 쓰세요. 띄어쓰기는 상관없지만 기호와 대소문자는 코드 그대로 써야 해요. (채점: <kbd>Enter</kbd>)'
+          : v.judge === 'num' ? '숫자로 답을 쓰세요. 1.5 대신 3/2처럼 분수로 써도 돼요. (채점: <kbd>Enter</kbd>)' : '답을 쓰세요. 띄어쓰기와 영문 대소문자는 상관없어요. (채점: <kbd>Enter</kbd>)') + '</label>' +
         (multi ? '<textarea id="ans-input" class="answer-input" rows="' + Math.min(9, String(v.answer).split('\n').length + 1) + '" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>'
-          : '<input id="ans-input" class="answer-input' + (isOut ? '' : ' txt') + '" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="done">') + '</div>');
+          : '<input id="ans-input" class="answer-input' + (isOut || isCode ? '' : ' txt') + '" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="done">') + '</div>');
       const inp = $('#ans-input', W.el);
       inp.addEventListener('input', onChange);
       W.ready = () => inp.value.trim().length > 0;
       const q = { answer: String(v.answer), accept: v.accept || [], strictSpace: !!(v.it && v.it.ss) };
-      W.check = () => Object.assign({ given: inp.value }, isOut ? judgeOutput(q, inp.value) : v.judge === 'num' ? judgeNum(q, inp.value) : judgeShort(q, inp.value));
+      W.check = () => Object.assign({ given: inp.value }, isOut ? judgeOutput(q, inp.value) : isCode ? judgeCode(q, inp.value) : v.judge === 'num' ? judgeNum(q, inp.value) : judgeShort(q, inp.value));
       W.reveal = (ok) => { inp.readOnly = true; inp.classList.add(ok ? 'right' : 'wrong'); };
       W.focus = () => inp.focus();
       W.multi = multi;
       W.answerText = () => String(v.answer) + (v.accept && v.accept.length && !isOut ? '  (' + v.accept.join(', ') + '도 정답)' : '');
-      W.answerIsCode = isOut;
+      W.answerIsCode = isOut || isCode;
       return W;
     }
     // 서술형
@@ -2235,7 +2275,7 @@
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
     });
     p.appendChild(ed);
-    p.appendChild(el('<details class="note"><summary>input()에 넣을 값 (한 줄에 하나씩)</summary><div class="note-body"><textarea class="editor" id="lab-stdin" style="min-height:70px" spellcheck="false" placeholder="예: 2021"></textarea></div></details>'));
+    p.appendChild(el('<details class="note"><summary>input()에 넣을 값 (한 줄에 하나씩)</summary><div class="note-body"><textarea class="editor" id="lab-stdin" style="min-height:70px" spellcheck="false" placeholder="예: 2021" aria-label="input()에 넣을 값 (한 줄에 하나씩)"></textarea></div></details>'));
     const acts = el('<div class="row"><button class="btn primary" data-run type="button">▶ 실행 <kbd style="margin-left:4px">Ctrl+Enter</kbd></button><button class="btn ghost" data-reset type="button">처음 코드로</button></div>');
     p.appendChild(acts);
     const out = el('<div class="code"><div class="code-head"><span>출력</span><span></span></div><div class="out" style="border-top:0;min-height:80px"><span class="muted">실행 결과가 여기에 나와요.</span></div></div>');
@@ -2399,5 +2439,5 @@
   render();
 
   // 디버그·검증용
-  window.__PQ = { get ORDER() { return ORDER; }, get TRACK() { return TRACK; }, TRACK_INFO, setTrack, QINDEX, STAGE, state: () => S, session: () => SESSION, judgeOutput, judgeShort, judgeNum, BANK, bankView, essayHits, go };
+  window.__PQ = { get ORDER() { return ORDER; }, get TRACK() { return TRACK; }, TRACK_INFO, setTrack, QINDEX, STAGE, state: () => S, session: () => SESSION, judgeOutput, judgeShort, judgeNum, judgeCode, BANK, bankView, essayHits, go };
 })();

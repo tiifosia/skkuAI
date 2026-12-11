@@ -156,19 +156,22 @@ class Maker:
             it['cn'] = cn
         self._add(it)
 
-    def blank(self, sec, iid, code, answer, acc, ex, q, expect=None, inp=None):
-        """code 안의 ____ 에 answer 를 넣어 실행해 본다. expect 가 있으면 그 출력이 나와야 한다."""
+    def blank(self, sec, iid, code, answer, acc, ex, q, expect=None, inp=None, alt=()):
+        """code 안의 ____ 에 answer 를 넣어 실행해 본다. expect 가 있으면 그 출력이 나와야 한다.
+        alt: 함께 정답으로 인정할 다른 코드. 하나하나 넣어 실행해서 같은 결과가 나오는지 확인한다.
+        acc: 실행은 안 되지만 뜻이 같아 인정하는 표기 (예: arange 대신 np.arange).
+        채점은 j='code' 로 기호·대소문자를 그대로 비교한다 (띄어쓰기, 바깥 따옴표, 이름 뒤의 () 만 봐준다)."""
         if '____' not in code:
             raise ValueError('빈칸 없음 ' + iid)
-        filled = code.replace('____', answer)
-        out, err = result(filled, inp)
-        if err:
-            raise ValueError('빈칸 정답을 넣었는데 오류: %s %s' % (iid, err))
-        if expect is not None and out != expect:
-            raise ValueError('빈칸 정답의 결과가 다름 %s: %r != %r' % (iid, out, expect))
-        it = {'id': iid, 's': sec, 't': 'sa', 'q': q, 'code': code, 'a': answer, 'ex': ex}
-        if acc:
-            it['acc'] = acc
+        for a in [answer] + list(alt):
+            out, err = result(code.replace('____', a), inp)
+            if err:
+                raise ValueError('빈칸 정답을 넣었는데 오류: %s %r %s' % (iid, a, err))
+            if expect is not None and out != expect:
+                raise ValueError('빈칸 정답의 결과가 다름 %s %r: %r != %r' % (iid, a, out, expect))
+        it = {'id': iid, 's': sec, 't': 'sa', 'q': q, 'code': code, 'a': answer, 'j': 'code', 'ex': ex}
+        if list(alt) + list(acc):
+            it['acc'] = list(alt) + list(acc)
         self._add(it)
 
     def odd(self, sec, iid, snippets, ex, q='다음 중 실행 결과가 나머지 넷과 다른 것은?'):
@@ -620,8 +623,8 @@ def lec1(M):
             '출력 결과가 `1 2 4 5`가 되도록 빈칸에 들어갈 키워드를 쓰시오.', expect='1 2 4 5')
     M.blank(S, 'p1bl5', lines('n = ____(input())', 'print(n + 1)'), 'int', [], '`input()`은 문자열을 주므로 `int()`로 바꿔야 숫자 덧셈이 돼요.',
             '사용자가 9를 입력했을 때 출력 결과가 `10`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='10', inp=['9'])
-    M.blank(S, 'p1bl6', 'print(list(range(____)))', '1, 10, 3', ['1,10,3'], 'range(1, 10, 3) → 1, 4, 7 (10은 포함 안 됨).', '출력 결과가 `[1, 4, 7]`이 되도록 빈칸에 들어갈 range의 인수 3개를 쉼표로 구분해 쓰시오.', expect='[1, 4, 7]')
-    M.blank(S, 'p1bl7', lines('s = "Python"', 'print(s[____])'), '::-1', ['-1::-1'], 'step이 -1이면 뒤에서부터 거꾸로 꺼내요.', '출력 결과가 `nohtyP`가 되도록 빈칸에 들어갈 슬라이스를 쓰시오.', expect='nohtyP')
+    M.blank(S, 'p1bl6', 'print(list(range(____)))', '1, 10, 3', [], 'range(1, 10, 3) → 1, 4, 7 (10은 포함 안 됨). 끝 값은 7보다 크고 10 이하면 같은 결과라 `1, 8, 3`, `1, 9, 3`도 정답이에요.', '출력 결과가 `[1, 4, 7]`이 되도록 빈칸에 들어갈 range의 인수 3개를 쉼표로 구분해 쓰시오.', expect='[1, 4, 7]', alt=['1, 8, 3', '1, 9, 3'])
+    M.blank(S, 'p1bl7', lines('s = "Python"', 'print(s[____])'), '::-1', [], '`[::-1]`처럼 시작과 끝을 비우고 step을 -1로 두면 맨 뒤 글자부터 거꾸로 꺼내요. 시작을 마지막 위치로 적은 `5::-1`, `-1::-1`도 같은 결과예요.', '출력 결과가 `nohtyP`가 되도록 빈칸에 들어갈 슬라이스를 쓰시오.', expect='nohtyP', alt=['-1::-1', '5::-1', 'len(s)::-1', '-1:-7:-1', '5:-7:-1'])
 
 
 # ═════════════════════════ 2강 · 함수와 자료구조 ═════════════════════════
@@ -891,7 +894,7 @@ def lec3(M):
               ('cur.execute("SELECT * FROM t")\nprint(cur.____())', 'fetchall', '결과 전체를 리스트로 가져오는 것은 `fetchall()`이에요.', "[('kim', 90), ('lee', 75), ('park', 85)]", '조회 결과 **전체**가 다음과 같이 출력되도록 빈칸에 들어갈 메서드 이름을 쓰시오.\n\n`[(\'kim\', 90), (\'lee\', 75), (\'park\', 85)]`'),
               ('cur.execute("SELECT * FROM t")\nprint(cur.____())', 'fetchone', '한 행만 가져오는 것은 `fetchone()`이에요.', "('kim', 90)", "조회 결과의 **첫 행** `('kim', 90)`이 출력되도록 빈칸에 들어갈 메서드 이름을 쓰시오.")]
     for i, (q, ans, ex, exp, qq) in enumerate(blanks):
-        M.blank(S, 'p3sqlbl%d' % i, base + '\n' + q, ans, [ans + '()'], ex, qq, expect=exp)
+        M.blank(S, 'p3sqlbl%d' % i, base + '\n' + q, ans, [], ex, qq, expect=exp)
     # 클래스
     cls = [
         (lines('class Car:', '    def __init__(self, speed):', '        self.speed = speed', '    def up(self, n):', '        self.speed += n', '', 'c = Car(10)', 'c.up(5)', 'c.up(3)', 'print(c.speed)'), '`__init__`은 객체를 만들 때 자동으로 실행되는 **생성자**예요. 10 → +5 → +3.'),
@@ -928,10 +931,10 @@ def lec3(M):
     M.odd(S, 'p3odd0', ['import math; print(math.ceil(2.1))', 'import math; print(math.floor(3.9))', 'import math; print(round(2.6))', 'import math; print(math.trunc(3.7))', 'import math; print(math.floor(2.9))'],
           'ceil(2.1) = 3, floor(3.9) = 3, round(2.6) = 3, trunc(3.7) = 3. floor(2.9)만 2예요.')
     M.blank(S, 'p3bl0', lines('import ____', 'print(math.sqrt(49))'), 'math', [], '`math` 모듈을 가져와야 `math.sqrt`를 써요.', '출력 결과가 `7.0`이 되도록 빈칸에 들어갈 모듈 이름을 쓰시오.', expect='7.0')
-    M.blank(S, 'p3bl1', lines('class Car:', '    def ____(self, speed):', '        self.speed = speed', 'print(Car(60).speed)'), '__init__', ['init'], '객체를 만들 때 자동으로 실행되는 생성자는 `__init__`이에요.',
+    M.blank(S, 'p3bl1', lines('class Car:', '    def ____(self, speed):', '        self.speed = speed', 'print(Car(60).speed)'), '__init__', [], '객체를 만들 때 자동으로 실행되는 생성자는 `__init__`이에요. 이름 앞뒤에 밑줄이 **두 개씩** 붙어요. `init`으로 쓰면 그냥 보통 메서드가 되어 `Car(60)`에서 오류가 나요.',
             '출력 결과가 `60`이 되도록 빈칸에 들어갈 메서드 이름을 쓰시오.', expect='60')
     M.blank(S, 'p3bl2', lines('f = open("memo.txt", "w")', 'f.write("abc")', 'f.close()', 'f = open("memo.txt", "____")', 'f.write("def")', 'f.close()', 'print(open("memo.txt").read())'),
-            'a', ['"a"', "'a'"], '"a"(append) 모드는 기존 내용 뒤에 이어 써요.', '출력 결과가 `abcdef`가 되도록 빈칸에 들어갈 파일 열기 모드를 쓰시오.', expect='abcdef')
+            'a', [], '"a"(append) 모드는 기존 내용 뒤에 이어 써요. "w"였다면 abc가 지워지고 def만 남아요.', '출력 결과가 `abcdef`가 되도록 빈칸에 들어갈 파일 열기 모드를 쓰시오.', expect='abcdef')
 
 
 # ═════════════════════════ 4강 · NumPy · pandas · matplotlib ═════════════════════════

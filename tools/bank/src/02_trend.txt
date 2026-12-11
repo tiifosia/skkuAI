@@ -130,7 +130,7 @@
 + NVIDIA는 CES 24에서 생성형 AI 가속 GPU 생태계 확장과 온디바이스 AI 시대를 예고했다.
 ! nvidia24
 
-@topic gpt23 | 2023년, ChatGPT의 해
+@topic gpt23 | ChatGPT의 해(2023년)
 + 삼성전자가 CES 24에서 AI for All을 내건 배경에는 2023년이 ChatGPT의 해였다는 점이 있다.
 - 삼성전자가 CES 24에서 AI for All을 내건 배경은 2023년 알파고의 은퇴였다.
 = 2023년은 'ChatGPT의 해'였어요. 네이처가 ChatGPT를 올해의 과학계 화제 인물에 포함시켰어요.
