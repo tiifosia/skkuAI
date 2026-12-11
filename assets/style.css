@@ -56,6 +56,7 @@ button { font: inherit; color: inherit; }
 a { color: var(--lav); }
 ::selection { background: var(--lav); color: var(--lav-ink); }
 :focus-visible { outline: 2px solid var(--lav); outline-offset: 2px; }
+#screen:focus { outline: none; }
 img { max-width: 100%; }
 
 h1, h2, h3, .display {

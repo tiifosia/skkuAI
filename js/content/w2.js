@@ -397,7 +397,7 @@ print(score)`,
       ],
       quiz: [
         { type: 'output', code: `score = [88, 95, 70, 100, 99]
-print(score[-1])`, answer: '99', explain: '-1은 마지막 요소.' },
+print(score[-1])`, answer: '99', explain: '음수 인덱스는 뒤에서부터 세요. `-1`은 맨 마지막 요소라 `[88, 95, 70, 100, 99]`에서 `99`예요. `score[-2]`라면 100이에요.' },
         { type: 'output', code: `nums = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 print(nums[1:7:2])`, answer: '[1, 3, 5]', explain: '1부터 7 직전까지 2칸씩: 1, 3, 5' },
         { type: 'output', code: `lol = [[1, 2, 3], [4, 5], [6, 7, 8, 9]]
@@ -425,8 +425,8 @@ score.reverse()
 print(score)`, answer: '[100, 99, 95, 88, 70]', explain: '오름차순 정렬 후 뒤집으면 내림차순.' },
         { type: 'match', pairs: [['`append`', '끝에 추가'], ['`insert`', '지정한 위치에 삽입'], ['`remove`', '값을 찾아 삭제'], ['`clear`', '모든 요소 삭제']], explain: '리스트 메서드 기본 4종.' },
         { type: 'mc', q: '`del score[2]`의 의미는?', choices: ['인덱스 2의 요소를 삭제', '값이 2인 요소를 삭제', '앞에서 2개를 삭제', '리스트 전체를 삭제'], answer: 0, explain: 'del은 순서값(인덱스)으로, remove는 값으로 삭제해요.' },
-        { type: 'output', code: `print(max([3, 9, 2]))`, answer: '9', explain: '최댓값 9.' },
-        { type: 'output', code: `print(5 in [1, 2, 3])`, answer: 'False', explain: '5는 리스트에 없어요.' },
+        { type: 'output', code: `print(max([3, 9, 2]))`, answer: '9', explain: '`max()`는 가장 큰 값을 돌려줘요. 3, 9, 2 중 가장 큰 `9`예요. 가장 작은 값은 `min()`으로 구해요.' },
+        { type: 'output', code: `print(5 in [1, 2, 3])`, answer: 'False', explain: '`in`은 값이 리스트 안에 있는지 검사해 `True`나 `False`를 돌려줘요. 5는 `[1, 2, 3]`에 없으니 `False`예요.' },
         { type: 'output', code: `nums = [1, 2, 3]
 nums.append([4, 5])
 print(len(nums))`, answer: '4', explain: '[4, 5]가 통째로 요소 하나로 들어가요 → [1, 2, 3, [4, 5]]' },
@@ -556,7 +556,7 @@ print(a, b)`, answer: '2 1', explain: '오른쪽 (2, 1) 튜플이 a, b로 풀려
         { type: 'output', code: `print("%d시 %d분" % (5, 26))`, answer: '5시 26분', explain: '%d 자리에 5와 26이 차례대로 들어가요.' },
         { type: 'mc', q: '리스트와 튜플의 차이로 옳은 것은?', choices: ['튜플은 초기화 후 편집할 수 없다', '튜플은 인덱스로 읽을 수 없다', '리스트는 소괄호로 정의한다', '튜플은 + 연산을 할 수 없다'], answer: 0, explain: '튜플도 인덱싱·슬라이스·+·*는 돼요. 편집만 안 돼요.' },
         { type: 'output', code: `tu = (1, 2)
-print(tu * 2)`, answer: '(1, 2, 1, 2)', explain: '* 는 반복이에요.' },
+print(tu * 2)`, answer: '(1, 2, 1, 2)', explain: '튜플에 `* 2`를 하면 요소를 두 번 반복해 이어 붙인 **새 튜플**이 만들어져요. 값마다 2를 곱하는 게 아니라서 `(2, 4)`가 아니라 `(1, 2, 1, 2)`예요.' },
         { type: 'output', code: `def f():
     return 3, 4
 
@@ -724,7 +724,7 @@ print("배타적 차집합", sorted(twox ^ threex))`,
       ],
       quiz: [
         { type: 'output', code: `dic = {'boy':'소년', 'school':'학교', 'book':'책'}
-print(dic['boy'])`, answer: '소년', explain: '키 boy의 값.' },
+print(dic['boy'])`, answer: '소년', explain: '사전은 `사전[키]`로 값을 꺼내요. 키 `\'boy\'`에 연결된 값은 `\'소년\'`이고, print는 따옴표 없이 `소년`을 출력해요.' },
         { type: 'mc', q: "`dic = {'boy':'소년'}`에서 `dic['student']`를 실행하면?", choices: ['`None`', '에러(KeyError)가 난다', '빈 문자열', '`student`'], answer: 1, explain: '없는 키를 [ ]로 찾으면 예외. get을 쓰면 None.' },
         { type: 'output', code: `dic = {'boy':'소년', 'school':'학교', 'book':'책'}
 print(dic.get('student'))`, answer: 'None', explain: 'get은 키가 없으면 None을 돌려줘요.' },
@@ -737,7 +737,7 @@ del dic['book']
 print(dic)`, choices: ["`{'boy': '남자애', 'school': '학교', 'girl': '소녀'}`", "`{'boy': '소년', 'school': '학교', 'book': '책', 'girl': '소녀'}`", "`{'boy': '남자애', 'school': '학교', 'book': '책'}`", '에러가 난다'], answer: 0, explain: 'boy는 있던 키라 수정, girl은 없던 키라 추가, book은 삭제.' },
         { type: 'mc', q: '`dic.keys()`가 돌려주는 것은?', choices: ['키만 모은 목록', '값만 모은 목록', '(키, 값) 쌍 목록', '사전의 길이'], answer: 0, explain: 'keys 키, values 값, items 쌍.' },
         { type: 'output', code: `print(len({'korea', 'china', 'japan', 'korea'}))`, answer: '3', explain: '집합은 중복을 허용하지 않아 korea가 하나만 남아요.' },
-        { type: 'mc', q: '빈 집합을 만드는 올바른 방법은?', choices: ['`set()`', '`{}`', '`[]`', '`()`'], answer: 0, explain: '`{}`는 빈 사전이에요.' },
+        { type: 'mc', q: '빈 집합을 만드는 올바른 방법은?', choices: ['`set()`', '`{}`', '`[]`', '`()`'], answer: 0, explain: '빈 집합은 `set()`으로 만들어요. `{}`는 빈 **사전**, `[]`는 빈 리스트, `()`는 빈 튜플이에요. 중괄호라도 `{1, 2}`처럼 값이 들어 있으면 집합이에요.' },
         { type: 'mc', q: '`twox = {2, 4, 6, 8, 10, 12}`, `threex = {3, 6, 9, 12, 15}`일 때 `twox & threex`는?', choices: ['`{6, 12}`', '`{2, 4, 8, 10}`', '`{3, 9, 15}`', '`{2, 3, 4, 6, 8, 9, 10, 12, 15}`'], answer: 0, explain: '& 는 교집합: 둘 다 있는 6, 12.' },
         { type: 'mc', q: '같은 조건에서 `twox - threex`는?', choices: ['`{2, 4, 8, 10}`', '`{3, 9, 15}`', '`{6, 12}`', '`{2, 3, 4, 8, 9, 10, 15}`'], answer: 0, explain: '차집합: twox에서 threex에 있는 6, 12를 뺀 것.' },
         { type: 'match', pairs: [['`|`', '합집합'], ['`&`', '교집합'], ['`-`', '차집합'], ['`^`', '배타적 차집합']], explain: '기호와 연산 이름을 짝지어 외워 두세요.' },
@@ -746,14 +746,14 @@ print(dic)`, choices: ["`{'boy': '남자애', 'school': '학교', 'girl': '소�
 s.add(2)
 s.add(3)
 print(len(s))`, answer: '3', explain: '2는 이미 있어서 무시, 3만 추가 → {1, 2, 3}' },
-        { type: 'ox', q: '집합은 중복된 원소를 허용하지 않는다.', answer: true, explain: '같은 값은 하나만 남아요.' },
+        { type: 'ox', q: '집합은 중복된 원소를 허용하지 않는다.', answer: true, explain: '맞아요. 집합은 같은 값을 하나만 남겨요. 예를 들어 `set([1, 1, 2])`는 `{1, 2}`예요. 그래서 리스트에서 중복을 없앨 때 집합을 써요.' },
         { type: 'mc', q: "`set({'boy':'소년', 'book':'책'})`의 결과는?", choices: ["키만 모은 집합 `{'boy', 'book'}`", "값만 모은 집합 `{'소년', '책'}`", '(키, 값) 튜플의 집합', '에러'], answer: 0, explain: '사전을 집합으로 바꾸면 키만 남아요.' },
         { type: 'output', code: `dic = {'a': 1}
 dic['a'] = 5
 dic['b'] = 7
-print(dic)`, answer: "{'a': 5, 'b': 7}", explain: 'a는 수정, b는 추가.' },
+print(dic)`, answer: "{'a': 5, 'b': 7}", explain: '`dic[\'a\'] = 5`는 이미 있는 키 a의 값을 1에서 5로 **바꾸고**, `dic[\'b\'] = 7`은 없던 키 b를 **새로 추가**해요. 그래서 `{\'a\': 5, \'b\': 7}`이에요.' },
         { type: 'blank', q: '사전에 없는 키도 에러 없이 찾도록 빈칸을 채우세요.', code: `dic = {'boy':'소년'}
-print(dic.___('girl', '없는 단어'))`, options: ['get', 'find', 'index', 'keys'], answer: ['get'], explain: 'get(키, 기본값).' },
+print(dic.___('girl', '없는 단어'))`, options: ['get', 'find', 'index', 'keys'], answer: ['get'], explain: '`get(키, 기본값)`은 키가 없으면 에러 대신 기본값을 돌려줘요. \'girl\'은 사전에 없으니 `없는 단어`가 출력돼요. `dic[\'girl\']`처럼 대괄호로 찾으면 KeyError가 나요.' },
         { type: 'output', code: `print({1, 2, 3} > {1, 2})`, answer: 'True', explain: '왼쪽이 오른쪽을 포함하면서 원소가 더 있으니 진성 포함집합.' },
         { type: 'mc', q: '`issubset` 메서드와 같은 기호는?', choices: ['`<=`', '`>=`', '`&`', '`^`'], answer: 0, explain: '부분집합 <=, 포함집합 >=.' },
         { type: 'mc', q: '출력 결과는?', out: true, code: `dic = {'boy':'소년', 'school':'학교'}
@@ -921,13 +921,13 @@ print(list1 == list3)`,
       quiz: [
         { type: 'mc', q: 'yoil 리스트에 7개, food 리스트에 4개가 있을 때 `for y, f in zip(yoil, food):`는 몇 번 반복할까요?', choices: ['4번', '7번', '11번', '에러가 난다'], answer: 0, explain: 'zip은 짧은 쪽 길이에 맞춰요.' },
         { type: 'output', code: `print(list(zip([1, 2, 3], ["a", "b"])))`, answer: "[(1, 'a'), (2, 'b')]", explain: '대응되는 요소끼리 튜플로 짝지어요. 3은 짝이 없어 빠져요.' },
-        { type: 'output', code: `print(list(filter(lambda x: x < 60, [45, 89, 72, 53, 94])))`, answer: '[45, 53]', explain: '60 미만만 남아요.' },
-        { type: 'output', code: `print(list(map(lambda x: x * 2, [1, 2, 3])))`, answer: '[2, 4, 6]', explain: '모든 요소를 2배로 변환.' },
+        { type: 'output', code: `print(list(filter(lambda x: x < 60, [45, 89, 72, 53, 94])))`, answer: '[45, 53]', explain: '`filter(조건 함수, 리스트)`는 조건이 참인 요소만 남겨요. 45, 89, 72, 53, 94 중 60보다 작은 45와 53만 남아 `[45, 53]`이에요.' },
+        { type: 'output', code: `print(list(map(lambda x: x * 2, [1, 2, 3])))`, answer: '[2, 4, 6]', explain: '`map(함수, 리스트)`는 모든 요소에 함수를 적용해요. 1, 2, 3에 각각 `x * 2`를 해서 `[2, 4, 6]`이 되고, `list()`로 감싸야 리스트로 보여요.' },
         { type: 'output', code: `def half(s):
     return s / 2
 
-print(list(map(half, [45, 89])))`, answer: '[22.5, 44.5]', explain: '각 요소를 절반으로.' },
-        { type: 'mc', q: '`lambda x: x + 1`이 뜻하는 것은?', choices: ['x를 받아 x + 1을 돌려주는 이름 없는 함수', 'x에 1을 저장하는 변수', 'x가 1인지 검사하는 조건', '에러'], answer: 0, explain: 'lambda 인수: 식' },
+print(list(map(half, [45, 89])))`, answer: '[22.5, 44.5]', explain: '`map(half, [45, 89])`는 각 요소에 `half`를 적용해요. `/`는 실수 나눗셈이라 45 / 2 = 22.5, 89 / 2 = 44.5 → `[22.5, 44.5]`예요.' },
+        { type: 'mc', q: '`lambda x: x + 1`이 뜻하는 것은?', choices: ['x를 받아 x + 1을 돌려주는 이름 없는 함수', 'x에 1을 저장하는 변수', 'x가 1인지 검사하는 조건', '에러'], answer: 0, explain: '`lambda 인수: 식`은 이름 없이 만드는 짧은 함수예요. `lambda x: x + 1`은 `def f(x): return x + 1`과 같은 일을 해요.' },
         { type: 'output', code: `f = lambda a, b: a + b
 print(f(3, 4))`, answer: '7', explain: '람다도 인수를 여러 개 가질 수 있어요.' },
         { type: 'output', code: `list1 = [1, 2, 3]

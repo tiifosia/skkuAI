@@ -469,7 +469,7 @@ print(a + b)`, answer: '(4+6j)', explain: '실수부끼리(1+3), 허수부끼리
         { type: 'output', code: `score = 98
 score = "high"
 print(score)`, answer: 'high', explain: '실행 중에 타입이 정수에서 문자열로 바뀌었어요 (동적 타입).' },
-        { type: 'mc', q: '변수를 삭제하는 명령은?', choices: ['`del`', '`remove`', '`delete`', '`clear`'], answer: 0, explain: '`del 변수명`으로 삭제해요.' },
+        { type: 'mc', q: '변수를 삭제하는 명령은?', choices: ['`del`', '`remove`', '`delete`', '`clear`'], answer: 0, explain: '`del 변수명`을 실행하면 변수가 지워져서, 그 뒤에 그 변수를 쓰면 NameError가 나요. `remove`와 `clear`는 리스트 같은 자료형의 메서드이고, `delete`는 파이썬에 없는 명령이에요.' },
         { type: 'ox', q: '`Score`와 `score`는 같은 변수이다.', answer: false, explain: '대소문자를 구분하니까 서로 다른 변수예요.' },
         { type: 'mc', q: '`print(type(3.14))`의 결과에 나오는 타입 이름은?', choices: ['int', 'float', 'str', 'complex'], answer: 1, explain: "소수점이 있으니 실수형 float → `<class 'float'>`" },
         { type: 'output', code: `print(0x2f)`, answer: '47', explain: '2×16 + 15(f) = 47' },
@@ -663,7 +663,7 @@ print(s[___:___])`, options: ['2', '5', '1', '4', '6'], answer: ['2', '5'], expl
         { type: 'output', code: `s = "python programming"
 print(s.count("m"))`, answer: '2', explain: 'programming에 m이 2개 있어요.' },
         { type: 'output', code: `s = "python programming"
-print(s[3:])`, answer: 'hon programming', explain: '3번(h)부터 끝까지.' },
+print(s[3:])`, answer: 'hon programming', explain: '`s[3:]`은 3번 위치부터 끝까지 잘라요. p(0) y(1) t(2) h(3)이니 h부터 끝까지인 `hon programming`이에요.' },
         { type: 'output', code: `s = "python programming"
 print(s[2:-2])`, answer: 'thon programmi', explain: '2번부터 뒤에서 2번째(-2) 직전까지. 끝의 n, g가 빠져요.' },
         { type: 'output', code: `s = "python programming"
@@ -793,10 +793,10 @@ print(round(3.7))`,
         },
       ],
       quiz: [
-        { type: 'output', code: `print(5 / 2)`, answer: '2.5', explain: '`/`는 실수 나눗셈이에요.' },
+        { type: 'output', code: `print(5 / 2)`, answer: '2.5', explain: '`/`는 나누어떨어지지 않아도 소수점까지 계산하는 **실수 나눗셈**이라 5 ÷ 2 = `2.5`예요. 몫만 구하려면 `//`를 써요(`5 // 2`는 2).' },
         { type: 'output', code: `print(5 // 2)`, answer: '2', explain: '`//`는 몫만 구하는 정수 나누기예요.' },
         { type: 'output', code: `print(8 % 3)`, answer: '2', explain: '8 ÷ 3 = 2 … 나머지 2' },
-        { type: 'output', code: `print(2 ** 3)`, answer: '8', explain: '2의 3제곱 = 8' },
+        { type: 'output', code: `print(2 ** 3)`, answer: '8', explain: '`**`는 거듭제곱 연산자예요. `2 ** 3`은 2 × 2 × 2 = `8`이고, 정수끼리 계산했으니 결과도 정수예요.' },
         { type: 'output', code: `a = 5
 a += 1
 print(a)`, answer: '6', explain: '`a += 1`은 `a = a + 1`과 같아요.' },
@@ -1005,7 +1005,7 @@ print(a == 3 or b == 4)`, answer: 'True', explain: 'or는 하나만 참이어도
         { type: 'order', q: 'score가 90 이상이면 A, 80 이상이면 B, 아니면 C를 출력하는 코드를 완성하세요.', lines: ['score = 85', 'if score >= 90:', '    print("A")', 'elif score >= 80:', '    print("B")', 'else:', '    print("C")'], explain: 'if → elif → else 순서. 각 조건 아래에 실행할 줄을 들여써요.' },
         { type: 'blank', q: 'if 문을 올바르게 완성하세요.', code: `age = 15
 if age < 19___
-    print("애들은 가라")`, options: [':', ';', ',', '.'], answer: [':'], explain: '조건 뒤에는 반드시 콜론!' },
+    print("애들은 가라")`, options: [':', ';', ',', '.'], answer: [':'], explain: '`if`, `for`, `while`, `def` 같은 문장은 조건 뒤에 **콜론(`:`)**을 붙여야 해요. 콜론 다음 줄부터 들여쓴 부분이 조건이 참일 때 실행할 코드예요. 빠뜨리면 SyntaxError가 나요.' },
         { type: 'output', code: `x = 7
 if x > 5:
     print("A")
@@ -1209,7 +1209,7 @@ print(cnt)`, answer: '8', explain: '2, 3, …, 9 → 8번 반복 (10은 미포�
     if s > 100:
         continue
     print(s, end=" ")`, answer: '92 86 68 56', explain: '120만 continue로 건너뛰고 나머지는 같은 줄에 출력.' },
-        { type: 'match', pairs: [['`break`', '루프를 완전히 끝냄'], ['`continue`', '이번 반복만 건너뜀'], ['`while`', '조건이 참인 동안 반복'], ['`for`', '컬렉션 요소를 하나씩 꺼내며 반복']], explain: '반복문 4총사예요.' },
+        { type: 'match', pairs: [['`break`', '루프를 완전히 끝냄'], ['`continue`', '이번 반복만 건너뜀'], ['`while`', '조건이 참인 동안 반복'], ['`for`', '컬렉션 요소를 하나씩 꺼내며 반복']], explain: '`break`는 반복을 통째로 끝내고, `continue`는 이번 회차만 건너뛰고 다음 회차로 가요. `while`은 조건이 참인 동안 계속 돌고, `for`는 리스트·문자열·range 같은 묶음에서 요소를 하나씩 꺼내며 돌아요.' },
         { type: 'output', code: `dan = 2
 while dan <= 3:
     hang = 2

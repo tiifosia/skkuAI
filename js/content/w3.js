@@ -135,17 +135,17 @@ print(food)`,
       ],
       quiz: [
         { type: 'output', code: `import math
-print(math.sqrt(16))`, answer: '4.0', explain: 'sqrt의 결과는 실수예요.' },
+print(math.sqrt(16))`, answer: '4.0', explain: '`math.sqrt()`는 제곱근을 구하는데 결과를 항상 **실수**로 돌려줘요. 그래서 16의 제곱근은 `4`가 아니라 `4.0`이에요.' },
         { type: 'output', code: `import math
 print(math.factorial(5))`, answer: '120', explain: '5! = 5 × 4 × 3 × 2 × 1 = 120' },
         { type: 'output', code: `import math
-print(math.ceil(3.2))`, answer: '4', explain: 'ceil은 올림.' },
+print(math.ceil(3.2))`, answer: '4', explain: '`math.ceil()`은 **올림**이에요. 3.2보다 크거나 같은 가장 작은 정수인 `4`가 나와요. `math.floor(3.2)`라면 내림이라 3이에요.' },
         { type: 'output', code: `import math
-print(math.floor(3.8))`, answer: '3', explain: 'floor는 내림.' },
+print(math.floor(3.8))`, answer: '3', explain: '`math.floor()`는 **내림**이에요. 3.8보다 작거나 같은 가장 큰 정수인 `3`이 나와요. 반올림하는 `round(3.8)`이라면 4예요.' },
         { type: 'output', code: `import math
 print(math.gcd(12, 18))`, answer: '6', explain: '12와 18의 최대공약수는 6.' },
         { type: 'output', code: `import math
-print(math.pow(2, 3))`, answer: '8.0', explain: 'math.pow는 실수로 바꿔 계산해서 8.0 (2 ** 3은 8).' },
+print(math.pow(2, 3))`, answer: '8.0', explain: '`math.pow(2, 3)`은 2의 3제곱을 계산하는데, 결과를 항상 **실수(float)**로 돌려줘서 `8.0`이 출력돼요. 같은 계산이라도 정수끼리의 `2 ** 3`은 정수 `8`이에요.' },
         { type: 'mc', q: '`from math import sqrt`만 실행한 뒤 `print(math.pi)`를 실행하면?', choices: ['3.141592…', '에러(NameError)가 난다', 'None', '0'], answer: 1, explain: 'math라는 이름을 가져오지 않았으니 math.pi를 쓸 수 없어요.' },
         { type: 'mc', q: '`random.randint(1, 10)`이 만들 수 있는 값의 범위는?', choices: ['1 이상 10 이하 정수', '1 이상 10 미만 정수', '0 이상 1 미만 실수', '0 이상 10 이하 정수'], answer: 0, explain: 'random.randint는 끝(10)을 포함해요.' },
         { type: 'mc', q: '`random.random()`의 결과 범위는?', choices: ['0 이상 1 미만 실수', '0 이상 1 이하 정수', '1 이상 10 이하 정수', '-1 이상 1 이하 실수'], answer: 0, explain: '0.0 ≤ 값 < 1.0인 실수.' },
@@ -156,13 +156,13 @@ print(math.trunc(-3.7))`, answer: '-3', explain: 'trunc는 소수점 이하를 �
         { type: 'match', pairs: [['`ceil`', '올림'], ['`floor`', '내림'], ['`trunc`', '소수점 이하 버림'], ['`fabs`', '절댓값']], explain: 'math의 정수화·절댓값 함수.' },
         { type: 'mc', q: '`random.shuffle(food)`의 역할은?', choices: ['리스트 요소를 무작위로 섞는다', '무작위 요소 하나를 돌려준다', '리스트를 정렬한다', '리스트를 복사한다'], answer: 0, explain: 'shuffle은 리스트 자체를 섞어요.' },
         { type: 'output', code: `import math
-print(math.tau == 2 * math.pi)`, answer: 'True', explain: 'tau는 2 × pi.' },
+print(math.tau == 2 * math.pi)`, answer: 'True', explain: '`math.tau`는 원주율의 2배(약 6.283)인 상수라 `2 * math.pi`와 값이 같아요. 그래서 비교 결과는 `True`예요.' },
         { type: 'output', code: `import calendar
 print(calendar.weekday(2024, 1, 1))`, answer: '0', explain: '2024년 1월 1일은 월요일 → 0.' },
         { type: 'output', code: `from math import *
 print(floor(-2.5), ceil(-2.5))`, answer: '-3 -2', explain: '-2.5를 내리면 -3, 올리면 -2. import *로 이름만 써도 돼요.' },
         { type: 'blank', q: 'math 모듈을 가져오세요.', code: `___ math
-print(math.sqrt(9))`, options: ['import', 'from', 'include', 'use'], answer: ['import'], explain: '`import 모듈명`' },
+print(math.sqrt(9))`, options: ['import', 'from', 'include', 'use'], answer: ['import'], explain: '모듈은 `import 모듈명`으로 가져와요. `import math`를 해야 `math.sqrt(9)`처럼 `모듈명.함수`로 쓸 수 있어요.' },
         { type: 'mc', q: '두 지점 사이의 경과 시간을 재는 방법은?', choices: ['시작과 끝에서 time.time()을 구해 뺀다', 'time.ctime()을 두 번 출력한다', 'calendar.month()를 쓴다', 'random.random()을 쓴다'], answer: 0, explain: 'end - start = 걸린 초.' },
         { type: 'match', pairs: [['`math.pi`', '원주율'], ['`math.e`', '자연 대수'], ['`math.inf`', '무한대'], ['`math.nan`', '숫자 아님']], explain: 'math 모듈의 상수들.' },
         { type: 'output', code: `import math
@@ -313,19 +313,19 @@ shutil.copy("live.txt", "live2.txt")`,
         },
       ],
       quiz: [
-        { type: 'match', pairs: [['`r`', '읽기 (없으면 예외)'], ['`w`', '쓰기 (있으면 덮어씀)'], ['`a`', '뒤에 추가'], ['`x`', '이미 있으면 실패']], explain: '파일 모드 4종.' },
+        { type: 'match', pairs: [['`r`', '읽기 (없으면 예외)'], ['`w`', '쓰기 (있으면 덮어씀)'], ['`a`', '뒤에 추가'], ['`x`', '이미 있으면 실패']], explain: '`r`(read)은 읽기 전용이라 파일이 없으면 FileNotFoundError가 나요. `w`(write)는 이미 있는 파일이면 내용을 지우고 새로 써요. `a`(append)는 기존 내용 뒤에 이어 쓰고, `x`는 새 파일을 만들 때만 쓰여서 파일이 이미 있으면 FileExistsError가 나요.' },
         { type: 'mc', q: '이미 있는 파일을 `"w"` 모드로 열어 쓰면?', choices: ['기존 내용을 덮어쓴다', '기존 내용 뒤에 추가된다', '에러가 난다', '읽기 전용으로 열린다'], answer: 0, explain: '뒤에 추가하려면 "a" 모드.' },
         { type: 'mc', q: '없는 파일을 `"r"` 모드로 열면?', choices: ['예외(FileNotFoundError)가 발생한다', '빈 파일이 만들어진다', 'None이 반환된다', '자동으로 w 모드가 된다'], answer: 0, explain: '그래서 try/except로 감싸요.' },
         { type: 'mc', q: '`readline()`이 파일 끝에 도달하면 돌려주는 값은?', choices: ['빈 문자열 `""`', '`None`', '`-1`', '에러'], answer: 0, explain: '빈 문자열은 거짓이라 `if not row: break`로 끝내요.' },
-        { type: 'mc', q: '파일 사용이 끝난 뒤 호출해야 하는 메서드는?', choices: ['`close()`', '`end()`', '`stop()`', '`exit()`'], answer: 0, explain: 'f.close()' },
+        { type: 'mc', q: '파일 사용이 끝난 뒤 호출해야 하는 메서드는?', choices: ['`close()`', '`end()`', '`stop()`', '`exit()`'], answer: 0, explain: '파일을 다 쓴 뒤에는 `f.close()`로 닫아야 해요. 닫아야 쓴 내용이 파일에 확실히 저장되고 다른 프로그램도 그 파일을 쓸 수 있어요. `end()`, `stop()`, `exit()`는 파일을 닫는 메서드가 아니에요.' },
         { type: 'match', pairs: [['`shutil.copy`', '파일 복사'], ['`os.remove`', '파일 삭제'], ['`os.rename`', '이름 변경'], ['`os.mkdir`', '디렉토리 생성']], explain: '파일·디렉토리 관리 함수.' },
         { type: 'mc', q: '현재 디렉토리를 조사하는 함수는?', choices: ['`os.getcwd()`', '`os.chdir()`', '`os.listdir()`', '`os.mkdir()`'], answer: 0, explain: 'get current working directory.' },
-        { type: 'mc', q: '파일의 존재 여부를 조사하는 함수는?', choices: ['`os.path.exists(f)`', '`os.path.isabs(f)`', '`os.path.abspath(f)`', '`glob.glob(f)`'], answer: 0, explain: 'exists = 존재하다.' },
+        { type: 'mc', q: '파일의 존재 여부를 조사하는 함수는?', choices: ['`os.path.exists(f)`', '`os.path.isabs(f)`', '`os.path.abspath(f)`', '`glob.glob(f)`'], answer: 0, explain: '`os.path.exists(경로)`는 파일이나 폴더가 있으면 `True`, 없으면 `False`를 돌려줘요. `isabs`는 절대 경로인지 검사하고, `abspath`는 절대 경로로 바꾼 문자열을, `glob.glob`은 패턴에 맞는 파일 목록을 돌려줘요.' },
         { type: 'mc', q: '패턴과 일치하는 파일 목록을 나열하는 함수는?', choices: ['`glob.glob(p)`', '`os.listdir(p)`', '`os.path.isfile(p)`', '`shutil.move(p)`'], answer: 0, explain: '예: `glob.glob("*.txt")`' },
-        { type: 'order', q: '파일에 "안녕"을 쓰는 코드를 순서대로 쌓으세요.', lines: ['f = open("hello.txt", "wt")', 'f.write("안녕")', 'f.close()'], explain: '열기 → 쓰기 → 닫기.' },
+        { type: 'order', q: '파일에 "안녕"을 쓰는 코드를 순서대로 쌓으세요.', lines: ['f = open("hello.txt", "wt")', 'f.write("안녕")', 'f.close()'], explain: '파일은 `open()`으로 **열고**, `write()`로 **쓰고**, `close()`로 **닫아요**. 열기 전에는 쓸 수 없고 닫은 뒤에도 쓸 수 없어서 이 순서가 바뀌면 에러가 나요.' },
         { type: 'blank', q: '텍스트 읽기 모드로 열도록 빈칸을 채우세요.', code: `f = open("live.txt", "___")
 print(f.read())
-f.close()`, options: ['rt', 'wt', 'at', 'xt'], answer: ['rt'], explain: '읽기(r) + 텍스트(t).' },
+f.close()`, options: ['rt', 'wt', 'at', 'xt'], answer: ['rt'], explain: '모드 글자 `r`은 읽기(read), `t`는 텍스트(text)예요. 둘을 합친 `"rt"`가 텍스트 읽기 모드이고, 기본값이라 `open("live.txt")`처럼 모드를 생략해도 같아요.' },
         { type: 'mc', q: '`try` / `except` / `finally` 중 에러 여부와 상관없이 **항상** 실행되는 블록은?', choices: ['`finally`', '`try`', '`except`', '없다'], answer: 0, explain: 'finally는 마지막에 항상 실행돼요.' },
         { type: 'output', code: `f = open("memo.txt", "w")
 f.write("hello")
@@ -513,7 +513,7 @@ cur.execute("INSERT INTO t VALUES ('kim', 20)")
 cur.execute("INSERT INTO t VALUES ('lee', 30)")
 cur.execute("SELECT * FROM t")
 print(cur.fetchall())`, answer: "[('kim', 20), ('lee', 30)]", explain: 'fetchall은 레코드 튜플들의 리스트를 돌려줘요. (":memory:"는 파일 대신 메모리에 만드는 임시 DB)' },
-        { type: 'mc', q: '`SELECT * FROM tblAddr`에서 `*`의 의미는?', choices: ['모든 필드(열)', '곱하기', '모든 데이터베이스', '첫 번째 레코드'], answer: 0, explain: '모든 열을 가져오라는 뜻.' },
+        { type: 'mc', q: '`SELECT * FROM tblAddr`에서 `*`의 의미는?', choices: ['모든 필드(열)', '곱하기', '모든 데이터베이스', '첫 번째 레코드'], answer: 0, explain: '`SELECT 열 이름 FROM 테이블`에서 열 이름 자리에 `*`를 쓰면 **모든 필드(열)**를 가져오라는 뜻이에요. 특정 열만 원하면 `SELECT name FROM tblAddr`처럼 열 이름을 써요.' },
         { type: 'mc', q: 'SQLite에 대한 설명으로 옳은 것은?', choices: ['무료로 이용할 수 있는 DBMS', '파이썬 전용 그래프 도구', '유료 스프레드시트 프로그램', '웹 브라우저'], answer: 0, explain: '데이터베이스 관리 시스템, 무료.' },
         { type: 'output', code: `import sqlite3
 con = sqlite3.connect(":memory:")
@@ -536,7 +536,7 @@ print(len(cur.fetchall()))`, answer: '2', explain: '3개 넣고 b를 삭제했�
         { type: 'blank', q: '조회 결과를 모두 가져오도록 빈칸을 채우세요.', code: `cursor.execute("SELECT * FROM tblAddr")
 table = cursor.___()
 for record in table:
-    print(record)`, options: ['fetchall', 'commit', 'close', 'connect'], answer: ['fetchall'], explain: '모든 레코드를 리스트로.' },
+    print(record)`, options: ['fetchall', 'commit', 'close', 'connect'], answer: ['fetchall'], explain: '`execute()`로 SQL을 실행한 뒤 `fetchall()`을 부르면 조회 결과의 **모든 레코드**를 리스트로 가져와요. 한 줄만 가져오려면 `fetchone()`을 써요.' },
         { type: 'ox', q: 'WHERE 절 없이 `DELETE FROM tblAddr`를 실행하면 모든 레코드가 삭제된다.', answer: true, explain: '대상 조건이 없으니 전부 삭제돼요.' },
       ],
       summary: [
@@ -764,10 +764,10 @@ print(kim == sang)
 print(kim == moon)`, answer: 'True\nFalse', explain: '__eq__를 정의해서 나이와 이름이 같으면 == 가 True가 돼요.' },
         { type: 'match', pairs: [['`__eq__`', '`==`'], ['`__add__`', '`+`'], ['`__lt__`', '`<`'], ['`__len__`', '`len(객체)`']], explain: '연산자·함수와 특수 메서드 이름.' },
         { type: 'output', code: `from fractions import Fraction
-print(Fraction(8, 14))`, answer: '4/7', explain: '8/14를 약분하면 4/7.' },
+print(Fraction(8, 14))`, answer: '4/7', explain: '`Fraction`은 분수를 만들 때 자동으로 **약분**해요. 8과 14를 최대공약수 2로 나누면 `4/7`이에요.' },
         { type: 'output', code: `from fractions import Fraction
 print(Fraction(1, 3) + Fraction(1, 6))`, answer: '1/2', explain: '2/6 + 1/6 = 3/6 = 1/2' },
-        { type: 'match', pairs: [['모델링', '사물을 분석해 필요한 속성과 동작을 추출'], ['캡슐화', '모델링 결과를 클래스로 포장'], ['멤버', '클래스를 구성하는 변수와 함수'], ['메서드', '클래스에 소속된 함수']], explain: '클래스 용어 4종.' },
+        { type: 'match', pairs: [['모델링', '사물을 분석해 필요한 속성과 동작을 추출'], ['캡슐화', '모델링 결과를 클래스로 포장'], ['멤버', '클래스를 구성하는 변수와 함수'], ['메서드', '클래스에 소속된 함수']], explain: '모델링은 현실의 사물에서 프로그램에 필요한 속성(데이터)과 동작(기능)만 골라내는 단계이고, 캡슐화는 그 결과를 하나의 클래스로 묶는 거예요. 클래스 안의 변수와 함수를 통틀어 **멤버**, 그중 함수를 따로 **메서드**라고 불러요.' },
         { type: 'blank', q: 'Human을 상속하고 부모의 생성자를 부르도록 빈칸을 채우세요.', code: `class Student(___):
     def __init__(self, age, name, stunum):
         super().___(age, name)
@@ -935,17 +935,17 @@ print(len(dir(math)) > 30)`,
         },
       ],
       quiz: [
-        { type: 'mc', q: 'util.py 파일을 모듈로 가져오는 올바른 문장은?', choices: ['`import util`', '`import util.py`', '`include util`', '`from util.py import *`'], answer: 0, explain: '.py를 빼고 파일명만.' },
-        { type: 'mc', q: '`import util` 후 util.py 안의 `INCH` 값을 출력하는 코드는?', choices: ['`print(util.INCH)`', '`print(INCH)`', '`print(util[INCH])`', '`print(util.py.INCH)`'], answer: 0, explain: '모듈이름.이름' },
+        { type: 'mc', q: 'util.py 파일을 모듈로 가져오는 올바른 문장은?', choices: ['`import util`', '`import util.py`', '`include util`', '`from util.py import *`'], answer: 0, explain: '모듈은 확장자 `.py`를 뺀 **파일 이름**으로 가져와요. util.py라면 `import util`이에요. `include`는 파이썬 문법이 아니에요.' },
+        { type: 'mc', q: '`import util` 후 util.py 안의 `INCH` 값을 출력하는 코드는?', choices: ['`print(util.INCH)`', '`print(INCH)`', '`print(util[INCH])`', '`print(util.py.INCH)`'], answer: 0, explain: '`import util`로 가져오면 모듈 안의 이름은 `모듈이름.이름`으로 써요. 그래서 `util.INCH`예요. 모듈 이름 없이 `INCH`만 쓰려면 `from util import INCH`로 가져와야 해요.' },
         { type: 'mc', q: '임포트할 모듈을 찾지 못했을 때 나는 에러는?', choices: ['ModuleNotFoundError', 'NameError', 'TypeError', 'KeyError'], answer: 0, explain: "No module named '...'" },
         { type: 'mc', q: '다른 폴더의 모듈을 쓰려고 임포트 경로를 추가하는 코드는?', choices: ['`sys.path.append("C:\\\\Temp")`', '`sys.add("C:\\\\Temp")`', '`import C:\\\\Temp`', '`path.import("C:\\\\Temp")`'], answer: 0, explain: 'sys.path 리스트에 폴더를 append.' },
         { type: 'mc', q: '패키지란?', choices: ['모듈을 담는 디렉토리', '함수 하나', '변수의 모음', '파이썬 설치 파일'], answer: 0, explain: '디렉토리로 모듈을 계층 분류해요.' },
         { type: 'mc', q: '`from mypack.calc import *`로 add, multi 모듈을 모두 불러오려면 `__init__.py`에 무엇을 써야 할까요?', choices: ['`__all__ = ["add", "multi"]`', '`import *`', '`__main__ = ["add", "multi"]`', '아무것도 안 써도 된다'], answer: 0, explain: '__all__에 import * 대상 모듈을 적어요.' },
-        { type: 'match', pairs: [['`install`', '패키지 설치'], ['`uninstall`', '패키지 삭제'], ['`freeze`', '설치된 패키지 목록'], ['`show`', '패키지 정보 보기']], explain: 'pip 명령.' },
-        { type: 'mc', q: '모듈 안에 있는 함수나 변수 목록을 조사하는 내장 함수는?', choices: ['`dir()`', '`len()`', '`type()`', '`range()`'], answer: 0, explain: 'dir(math)' },
+        { type: 'match', pairs: [['`install`', '패키지 설치'], ['`uninstall`', '패키지 삭제'], ['`freeze`', '설치된 패키지 목록'], ['`show`', '패키지 정보 보기']], explain: '`pip install 이름`은 패키지를 설치하고 `pip uninstall 이름`은 삭제해요. `pip freeze`는 지금 설치된 패키지와 버전 목록을 보여 주고, `pip show 이름`은 패키지 하나의 버전·설명 같은 정보를 보여 줘요.' },
+        { type: 'mc', q: '모듈 안에 있는 함수나 변수 목록을 조사하는 내장 함수는?', choices: ['`dir()`', '`len()`', '`type()`', '`range()`'], answer: 0, explain: '`dir(모듈)`은 모듈 안에 들어 있는 함수와 변수 이름을 목록으로 보여 줘요. 예를 들어 `dir(math)`를 하면 `sqrt`, `pi` 같은 이름이 나와요.' },
         { type: 'blank', q: 'mypack.calc 패키지에서 add 모듈만 가져오세요.', code: `from mypack.calc ___ add
 add.outadd(1, 2)`, options: ['import', 'from', 'as', 'in'], answer: ['import'], explain: 'from 패키지 import 모듈' },
-        { type: 'ox', q: '모듈을 임포트할 때는 `import util.py`처럼 확장자를 붙여야 한다.', answer: false, explain: '.py는 빼요.' },
+        { type: 'ox', q: '모듈을 임포트할 때는 `import util.py`처럼 확장자를 붙여야 한다.', answer: false, explain: '틀렸어요. 임포트할 때는 확장자를 빼고 `import util`처럼 **파일 이름만** 써요. `import util.py`라고 쓰면 파이썬이 util 안의 py라는 모듈을 찾으려다 에러가 나요.' },
         { type: 'order', q: 'C:/PyStudy의 mypack 패키지에서 add 모듈을 써서 1+2를 출력하세요.', lines: ['import sys', 'sys.path.append("C:/PyStudy")', 'import mypack.calc.add', 'mypack.calc.add.outadd(1, 2)'], explain: '경로 추가 → 임포트 → 사용.' },
         { type: 'mc', q: '`__init__.py`의 역할로 옳은 것은?', choices: ['패키지 정보 제공과 로드 시 초기화 코드', '클래스의 생성자', '파일을 삭제하는 함수', 'pip 설정 파일'], answer: 0, explain: '클래스의 __init__ 메서드와 헷갈리지 마세요.' },
         { type: 'mc', q: '`__all__`이 없는 상태에서 `from mypack.calc import *` 후 `add.outadd(1, 2)`를 실행하면?', choices: ["NameError: name 'add' is not defined", '3', 'None', 'ModuleNotFoundError'], answer: 0, explain: 'import *로 모듈이 자동으로 읽히지 않았어요.' },

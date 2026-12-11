@@ -486,7 +486,7 @@ PQ.concept.push({
         { type: 'order', text: true, q: 'Agentic AI까지의 흐름을 순서대로 쌓으세요.', lines: ['생성형 AI 등장 (판단 AI → 창작 AI)', 'LLM 기술 발전 (창발적 능력)', 'AI 기술 대중화 (오픈소스 모델)', '생성형 AI의 한계 (행동은?)', 'Agentic AI'], explain: '①~④ 흐름 → Agentic AI.' },
         { type: 'mc', q: 'Agentic AI의 정의로 가장 알맞은 것은?', choices: ['스스로 목표를 이해하고, 계획을 세우고, 도구를 활용하여, 자율적으로 작업을 수행하는 AI', '사람이 정한 IF-THEN 규칙으로만 동작하는 AI', '질문에 텍스트로만 답하는 AI', '이미지를 분류하는 AI'], answer: 0, explain: '목표 이해 → 계획 → 도구 활용 → 자율 수행.' },
         { type: 'match', q: 'Agentic AI의 네 가지 요소를 짝지어 주세요.', pairs: [['자율성 (Autonomy)', '매 단계 지시 없이 스스로 판단·진행'], ['추론 (Reasoning)', '목표를 단계별로 분해하고 계획'], ['도구 활용 (Tool Use)', '웹 검색, 이메일, 코드 실행 등 외부 도구 사용'], ['기억 (Memory)', '이전 대화·작업 결과를 바탕으로 판단']], explain: '자율성 · 추론 · 도구 활용 · 기억.' },
-        { type: 'short', q: 'Agentic AI 요소 중 “사람이 매 단계마다 지시하지 않아도 스스로 판단하고 진행”하는 것은? (한글)', answer: '자율성', accept: ['Autonomy'], explain: '**자율성(Autonomy)**.' },
+        { type: 'short', q: 'Agentic AI 요소 중 “사람이 매 단계마다 지시하지 않아도 스스로 판단하고 진행”하는 것은? (한글)', answer: '자율성', accept: ['Autonomy'], explain: '**자율성(Autonomy)**은 사람이 단계마다 지시하지 않아도 AI가 스스로 판단하며 일을 진행하는 능력이에요. Agentic AI를 이루는 요소 중 첫 번째로 소개됐어요.' },
         { type: 'mc', q: '“에이전트”의 의미로 옳은 것은?', choices: ['의뢰인을 대신해서 실제로 일을 처리하는 사람', '정보만 알려 주는 안내원', '규칙을 정하는 심판', '서버를 관리하는 사람'], answer: 0, explain: '부동산·보험·여행사 에이전트처럼 **대신 행동**하는 사람.' },
         { type: 'match', q: 'AI 종류와 예시를 짝지어 주세요.', pairs: [['기존 AI', '스팸 분류, 이미지 인식'], ['생성형 AI', '“보고서 하나 써 줘” → 보고서 출력'], ['Agentic AI', '“보고서 써서 이메일로 보내 줘” → 조사→작성→발송']], explain: '시키는 것만 → 콘텐츠 생성 → 자율 계획·실행·검증.' },
         { type: 'mc', q: 'Agentic AI의 한계로 비교표에 제시된 것은?', choices: ['신뢰성·안전성 문제', '대화 창 안에서 끝남', '정해진 범위 밖의 일은 처리 불가', '텍스트를 생성하지 못함'], answer: 0, explain: '기존 AI = 범위 밖 처리 불가, 생성형 AI = 대화 창 안에서 끝, Agentic AI = **신뢰성·안전성** 문제.' },
@@ -609,7 +609,7 @@ PQ.concept.push({
       ],
       quiz: [
         { type: 'order', text: true, q: 'Agent Loop의 순서대로 쌓으세요.', lines: ['인지 (Perceive)', '추론 (Reason)', '행동 (Act)', '관찰 (Observe)'], explain: '인지 → 추론 → 행동 → 관찰.' },
-        { type: 'match', q: 'Agent Loop 단계와 하는 일을 짝지어 주세요.', pairs: [['인지 (Perceive)', '사용자의 요청을 이해'], ['추론 (Reason)', '어떤 단계를 밟을지 계획'], ['행동 (Act)', '도구를 사용하여 실행'], ['관찰 (Observe)', '결과 확인']], explain: '네 단계 루프.' },
+        { type: 'match', q: 'Agent Loop 단계와 하는 일을 짝지어 주세요.', pairs: [['인지 (Perceive)', '사용자의 요청을 이해'], ['추론 (Reason)', '어떤 단계를 밟을지 계획'], ['행동 (Act)', '도구를 사용하여 실행'], ['관찰 (Observe)', '결과 확인']], explain: 'Agent는 인지 → 추론 → 행동 → 관찰을 되풀이해요. 요청을 이해하고(인지), 어떤 단계를 밟을지 계획하고(추론), 도구를 써서 실행한 뒤(행동), 결과를 확인해(관찰) 다음 계획에 반영해요.' },
         { type: 'mc', q: 'Agent Loop에서 관찰 결과가 만족스럽지 않으면 어느 단계로 돌아가나?', choices: ['추론', '인지', '행동', '처음부터 사용자에게 다시 질문'], answer: 0, explain: '결과가 만족스럽지 않으면 **추론** 단계로 돌아가요.' },
         { type: 'short', q: '한 번에 답을 내지 않고 생각의 과정을 밟아 가며 결론에 도달하는 방식은? (영어, ○○○○○-of-Thought)', answer: 'Chain-of-Thought', accept: ['Chain of Thought', 'CoT', 'chain'], explain: '**Chain-of-Thought(CoT)**.' },
         { type: 'short', q: 'AI가 외부 도구가 필요하다고 판단하면 적절한 도구를 호출하는 기술은? (Function ○○○○○○)', answer: 'Function Calling', accept: ['calling', '펑션 콜링', 'Tool Use', '함수 호출'], explain: '**Function Calling / Tool Use**.' },
@@ -788,7 +788,7 @@ PQ.concept.push({
       quiz: [
         { type: 'match', q: '빅테크와 클라우드를 짝지어 주세요.', pairs: [['Microsoft', 'Azure'], ['Google', 'GCP'], ['Amazon', 'AWS']], explain: 'Azure · Google Cloud Platform · Amazon Web Services.' },
         { type: 'mc', q: 'Microsoft Copilot의 핵심 아이디어는?', choices: ['AI를 별도 서비스로 만들지 않고 이미 쓰고 있는 도구(Office) 안에 넣는다', '자체 스마트폰을 만든다', '오픈소스 모델을 공개한다', 'AI 모델을 고르는 인프라 플랫폼을 만든다'], answer: 0, explain: '기존 업무 도구에 AI 에이전트 통합.' },
-        { type: 'ox', q: 'Microsoft는 OpenAI에 수십조 원 규모를 투자해 OpenAI 모델을 제품에 독점적으로 통합할 권리를 얻었다.', answer: true, explain: '그 결과물이 Copilot.' },
+        { type: 'ox', q: 'Microsoft는 OpenAI에 수십조 원 규모를 투자해 OpenAI 모델을 제품에 독점적으로 통합할 권리를 얻었다.', answer: true, explain: '맞아요. Microsoft는 OpenAI에 수십조 원 규모를 투자해 OpenAI 모델을 자사 제품에 **독점적으로 통합**할 권리를 얻었어요. Windows·Office·Azure 같은 기존 제품에 OpenAI 기술을 더한 결과물이 **Copilot**이에요.' },
         { type: 'match', q: 'Copilot이 하는 일을 앱과 짝지어 주세요.', pairs: [['Excel', '트렌드 분석, 차트 생성'], ['PowerPoint', '문서로 슬라이드 구성'], ['Outlook', '중요한 메일 요약'], ['Teams', '실시간 회의록 작성']], explain: 'Word는 보고서 초안 작성.' },
         { type: 'short', q: 'Word(작성) → Excel(데이터) → Outlook(발송) → Teams(공유)처럼 에이전트가 앱 사이를 이동하는 것을 영어로? (○○○○○-App)', answer: 'Cross-App', accept: ['cross app', 'crossapp', '도구 간 이동'], explain: '**Cross-App (도구 간 이동)**.' },
         { type: 'short', q: '인간을 중심으로 AI 에이전트가 함께 일하는 조직을 MS는 무엇이라 부르나? (○○○○○○○ Firm)', answer: 'Frontier Firm', accept: ['frontier', '프론티어 펌'], explain: '**Frontier Firm**: 사람은 감독·의사결정, AI는 반복·데이터 중심 업무.' },

@@ -187,7 +187,7 @@ class Maker:
         rng.shuffle(order)
         choices = ['`' + snippets[j] + '`' for j in order]
         self._add({'id': iid, 's': sec, 't': 'mc', 'q': q, 'c': choices, 'a': order.index(k),
-                   'ex': '나머지는 모두 `%s`를 출력하고, 이 코드만 `%s`를 출력해요.\n\n%s' % (same.replace('\n', ' ⏎ '), uniq[0].replace('\n', ' ⏎ '), ex)})
+                   'ex': '나머지 넷의 출력: `%s`\n이 코드의 출력: `%s`\n\n%s' % (same.replace('\n', ' ⏎ '), uniq[0].replace('\n', ' ⏎ '), ex)})
 
     def err1(self, sec, iid, snippets, ex, q='다음 중 실행하면 오류가 발생하는 코드는?'):
         """보기 코드 5개 중 오류가 나는 것이 정확히 하나"""
@@ -204,6 +204,16 @@ class Maker:
         choices = ['`' + snippets[j] + '`' for j in order]
         self._add({'id': iid, 's': sec, 't': 'mc', 'q': q, 'c': choices, 'a': order.index(bad[0]),
                    'ex': '`%s` → **%s**\n\n%s' % (snippets[bad[0]], ERR_KO.get(errs[bad[0]], errs[bad[0]]), ex)})
+
+
+def eul(s):
+    """s 뒤에 붙일 목적격 조사 (을/를). 끝 글자가 숫자나 한글일 때만 정할 수 있다."""
+    c = s.rstrip('`*')[-1:]
+    if c.isdigit():
+        return '을' if c in '013678' else '를'
+    if '가' <= c <= '힣':
+        return '을' if (ord(c) - 0xAC00) % 28 else '를'
+    return '을(를)'
 
 
 def lines(*ls):
@@ -280,7 +290,7 @@ def lec1(M):
         code = lines('print("%s", end="%s")' % (x, e), 'print("%s")' % y)
         M.out(S, 'p1end%d' % i, code,
               '`end`는 출력 **끝**에 붙일 글자예요. 기본값은 줄바꿈(`\\n`)이라 보통은 줄이 바뀌지만, `end="%s"`이면 줄이 바뀌지 않고 다음 출력이 이어 붙어요.' % e)
-    M.out(S, 'p1nl', 'print("Hello\\nPython")', '확장열 `\\n`은 줄바꿈이에요. 그래서 두 줄로 출력돼요.')
+    M.out(S, 'p1nl', 'print("Hello\\nPython")', '확장열 `\\n`은 줄바꿈이에요. 그래서 `Hello`를 출력한 뒤 줄이 바뀌어 다음 줄에 `Python`이 나와요.')
     M.out(S, 'p1q', 'print("He said \'Hi\'")', '큰따옴표로 감싼 문자열 안에는 작은따옴표를 그대로 넣을 수 있어요. 바깥 따옴표는 출력되지 않아요.')
     M.out(S, 'p1case', 'Print("Hello")', '파이썬은 **대소문자를 구분**해요. `Print`는 `print`와 다른 이름이라 정의되지 않았어요.')
     M.out(S, 'p1case2', lines('score = 90', 'print(Score)'), '변수 이름도 대소문자를 구분해요. `score`와 `Score`는 다른 변수예요.')
@@ -340,13 +350,13 @@ def lec1(M):
     M.out(S, 'p1sadd1', 'print("Age: " + 20)', '문자열과 정수는 `+`로 더할 수 없어요. `str(20)`으로 바꾸거나 `print("Age:", 20)`처럼 쉼표로 써야 해요.')
     M.out(S, 'p1sadd2', 'print("Age: " + str(20))', '`str(20)`으로 정수를 문자열로 바꿨으니 이어 붙일 수 있어요.')
     M.out(S, 'p1sadd3', 'print("3" * 3 + "3")', '`"3" * 3`은 `"333"`(반복), 여기에 `"3"`을 이어 붙여 `"3333"`이에요.')
-    M.out(S, 'p1sadd4', 'print(int("3") + int("4"))', '`int()`로 문자열을 정수로 바꾼 뒤 더해서 7이에요.')
+    M.out(S, 'p1sadd4', 'print(int("3") + int("4"))', '`int("3")`과 `int("4")`로 두 문자열을 정수 3과 4로 바꾼 뒤 더하니 `7`이에요. `int()` 없이 `"3" + "4"`였다면 문자열이 이어져 34가 돼요.')
     # 타입 변환
-    conv = [('int(3.99)', '`int()`는 소수점 아래를 **버려요**(반올림 아님).'), ('int("12") + 3', '문자열 "12"를 정수 12로 바꿔 더해요.'),
-            ('float("2.5") * 2', '"2.5"를 실수로 바꿔 곱해요. 결과는 실수예요.'), ('round(3.14159, 2)', '`round(값, 자릿수)`는 소수점 아래 그 자릿수까지 반올림해요.'),
+    conv = [('int(3.99)', '`int()`는 실수의 소수점 아래를 **버려요**(반올림 아님). 3.99도 .99를 버려서 `3`이에요. 반올림하려면 `round(3.99)`를 써서 4를 얻어요.'), ('int("12") + 3', '`int("12")`는 문자열 "12"를 정수 12로 바꿔요. 그래서 12 + 3 = `15`예요. `int()` 없이 `"12" + 3`이면 문자열과 정수를 더할 수 없어 TypeError가 나요.'),
+            ('float("2.5") * 2', '`float("2.5")`는 문자열을 실수 2.5로 바꿔요. 2.5 * 2 = 5.0이고, 실수가 섞인 계산의 결과는 실수라 `5`가 아니라 `5.0`이에요.'), ('round(3.14159, 2)', '`round(값, 자릿수)`는 소수점 아래 그 자릿수까지 반올림해요.'),
             ('int("3.5")', '`int()`에는 정수 모양의 문자열만 줄 수 있어요. "3.5"는 `float()`로 먼저 바꿔야 해요.'),
-            ('round(2.675, 1)', '`round(값, 1)`은 소수점 아래 첫째 자리까지 반올림해요.'), ('str(10) * 2', '"10"을 두 번 반복해요.'),
-            ('int(-2.7)', '`int()`는 0 쪽으로 소수점을 버려요(-2.7 → -2).'), ('float(7)', '정수 7을 실수 7.0으로 바꿔요.'), ('int("abc")', '숫자가 아닌 글자는 정수로 바꿀 수 없어요.')]
+            ('round(2.675, 1)', '`round(값, 1)`은 소수점 아래 첫째 자리까지 반올림해요.'), ('str(10) * 2', '`str(10)`은 정수 10을 문자열 "10"으로 바꿔요. 문자열 × 정수는 그 횟수만큼 반복이라 "10"을 두 번 이어 `1010`이에요. 숫자였다면 10 * 2 = 20이에요.'),
+            ('int(-2.7)', '`int()`는 0 쪽으로 소수점을 버려요(-2.7 → -2).'), ('float(7)', '`float()`은 값을 **실수**로 바꿔요. 정수 7도 실수가 되면 소수점이 붙어 `7.0`으로 출력돼요.'), ('int("abc")', '숫자가 아닌 글자는 정수로 바꿀 수 없어요.')]
     for i, (e, ex) in enumerate(conv):
         M.out(S, 'p1conv%d' % i, 'print(%s)' % e, ex)
     M.pick(S, 'p1type0', 'print(type(10 / 2))', '`/`의 결과는 나누어떨어져도 항상 실수(float)예요. `10 / 2`는 5.0이에요.',
@@ -433,8 +443,8 @@ def lec1(M):
         's.find("z")': '`find`는 찾는 글자가 없으면 오류 대신 **-1**을 돌려줘요.',
         's.index("n", 6)': '`index(찾을 것, 시작 위치)`는 시작 위치부터 찾아요. 6번(공백)부터 찾으니 5번의 n은 건너뛰고 programming의 n → **16**.',
         's.index("z")': '`index`는 `find`와 같지만, 없으면 -1이 아니라 **오류(ValueError)**가 나요.',
-        '"pro" in s': '"pro"가 programming 안에 있으니 **True**.',
-        '"x" not in s': 'x는 문자열에 없으니 `not in`(없다)은 **True**.',
+        '"pro" in s': '`in`은 왼쪽 문자열이 오른쪽 문자열 안에 들어 있는지 검사해요. "python programming"의 programming 안에 "pro"가 있으니 `True`예요.',
+        '"x" not in s': '`not in`은 들어 있지 **않으면** True예요. "python programming"에는 x가 없으니 `"x" not in s`는 `True`예요.',
         's.split()': '`split()`은 공백을 기준으로 나눠 **리스트**로 돌려줘요 → 단어 2개짜리 리스트.',
         's.split("pro")': '"pro"를 기준으로 자르고, 기준 글자 "pro"는 사라져요. 앞쪽은 공백까지 포함한 `python␣`, 뒤쪽은 `gramming`.',
         's.upper()': '`upper()`는 모든 영문자를 대문자로 바꿔요(공백은 그대로).',
@@ -508,12 +518,12 @@ def lec1(M):
     # input
     for i, (v, code, ex) in enumerate([
         ('7', lines('a = input()', 'print(a * 3)'), '`input()`은 입력을 항상 **문자열**로 돌려줘요. "7" * 3 = "777".'),
-        ('7', lines('a = int(input())', 'print(a * 3)'), '`int()`로 정수로 바꿨으니 7 * 3 = 21.'),
+        ('7', lines('a = int(input())', 'print(a * 3)'), '사용자가 7을 입력하면 `input()`은 문자열 "7"을 주지만, `int()`로 감싸서 정수 7이 돼요. 그래서 7 * 3 = `21`이에요. `int()`가 없었다면 "7"을 세 번 이어 777이 나와요.'),
         ('3', lines('a = input()', 'print(a + 1)'), '`input()`은 문자열을 돌려주므로 정수 1을 더할 수 없어요.'),
-        ('2.5', lines('a = float(input())', 'print(a * 2)'), '`float()`로 실수로 바꿔 2.5 * 2 = 5.0.'),
-        ('10', lines('a = input()', 'b = input()', 'print(a + b)'), '두 입력 모두 문자열이라 이어 붙여요.'),
+        ('2.5', lines('a = float(input())', 'print(a * 2)'), '`float(input())`은 입력한 "2.5"를 실수 2.5로 바꿔요. 2.5 * 2 = `5.0`이고, 실수 계산이라 정수 5가 아니라 소수점이 붙은 `5.0`으로 나와요.'),
+        ('10', lines('a = input()', 'b = input()', 'print(a + b)'), '`input()`은 입력을 항상 **문자열**로 돌려줘요. a = "10", b = "20"이라 `a + b`는 숫자 덧셈이 아니라 문자열 이어 붙이기가 되어 `1020`이에요. 30을 원하면 `int(input())`으로 바꿔야 해요.'),
     ]):
-        q = '사용자가 %s을(를) 입력했을 때, 다음 코드의 실행 결과를 쓰시오. (오류가 발생하면 "오류발생"이라고 쓰시오.)' % (v if i != 4 else '10과 20을 차례로')
+        q = '사용자가 %s 입력했을 때, 다음 코드의 실행 결과를 쓰시오. (오류가 발생하면 "오류발생"이라고 쓰시오.)' % ('`%s`%s' % (v, eul(v)) if i != 4 else '`10`과 `20`을 차례로')
         M.out(S, 'p1in%d' % i, code, ex, q=q, inp=[v] if i != 4 else ['10', '20'])
 
     # while
@@ -614,15 +624,15 @@ def lec1(M):
            '`int("2.9")`처럼 실수 모양 문자열은 바로 정수로 바꿀 수 없어요.')
 
     # 빈칸
-    M.blank(S, 'p1bl0', 'print("A", "B", "C", ____="-")', 'sep', [], '`sep`는 값 사이에 넣을 글자예요.', '출력 결과가 `A-B-C`가 되도록 빈칸에 들어갈 매개변수 이름을 쓰시오.', expect='A-B-C')
+    M.blank(S, 'p1bl0', 'print("A", "B", "C", ____="-")', 'sep', [], '`sep`은 print가 여러 값 **사이**에 넣을 글자예요. 기본값은 공백 한 칸이라 원래는 `A B C`지만, `sep="-"`로 바꾸면 `A-B-C`가 돼요. 끝에 붙일 글자는 `end`예요.', '출력 결과가 `A-B-C`가 되도록 빈칸에 들어갈 매개변수 이름을 쓰시오.', expect='A-B-C')
     M.blank(S, 'p1bl1', lines('print("Hello", ____="")', 'print("World")'), 'end', [], '`end`는 출력 끝에 붙일 글자예요. 빈 문자열이면 줄이 바뀌지 않아요.', '출력 결과가 `HelloWorld` 한 줄이 되도록 빈칸에 들어갈 매개변수 이름을 쓰시오.', expect='HelloWorld')
-    M.blank(S, 'p1bl2', lines('s = "banana"', 'print(s.____("a"))'), 'count', [], '`count`는 글자가 나온 횟수를 세요.', '출력 결과가 `3`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='3')
-    M.blank(S, 'p1bl3', lines('for i in range(1, 10):', '    if i == 4:', '        ____', '    print(i, end=" ")'), 'break', [], '`break`는 반복을 완전히 끝내요.',
+    M.blank(S, 'p1bl2', lines('s = "banana"', 'print(s.____("a"))'), 'count', [], '`count("a")`는 문자열에서 "a"가 나온 **횟수**를 세요. banana에는 a가 3번 있어서 `3`이 나와요.', '출력 결과가 `3`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='3')
+    M.blank(S, 'p1bl3', lines('for i in range(1, 10):', '    if i == 4:', '        ____', '    print(i, end=" ")'), 'break', [], '`break`는 반복을 **완전히** 끝내요. i가 4가 되는 순간 빠져나가서 그 전의 `1 2 3`만 출력돼요. `continue`였다면 4만 건너뛰고 9까지 계속 출력돼요.',
             '출력 결과가 `1 2 3`이 되도록 빈칸에 들어갈 키워드를 쓰시오.', expect='1 2 3')
-    M.blank(S, 'p1bl4', lines('for i in range(1, 6):', '    if i == 3:', '        ____', '    print(i, end=" ")'), 'continue', [], '`continue`는 이번 반복만 건너뛰어요.',
+    M.blank(S, 'p1bl4', lines('for i in range(1, 6):', '    if i == 3:', '        ____', '    print(i, end=" ")'), 'continue', [], '`continue`는 이번 반복의 나머지(print)를 건너뛰고 다음 반복으로 가요. i가 3일 때만 출력을 건너뛰어 `1 2 4 5`가 나와요. `break`였다면 3에서 반복이 끝나 `1 2`만 나와요.',
             '출력 결과가 `1 2 4 5`가 되도록 빈칸에 들어갈 키워드를 쓰시오.', expect='1 2 4 5')
-    M.blank(S, 'p1bl5', lines('n = ____(input())', 'print(n + 1)'), 'int', [], '`input()`은 문자열을 주므로 `int()`로 바꿔야 숫자 덧셈이 돼요.',
-            '사용자가 9를 입력했을 때 출력 결과가 `10`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='10', inp=['9'])
+    M.blank(S, 'p1bl5', lines('n = ____(input())', 'print(n + 1)'), 'int', [], '`input()`은 입력한 9를 문자열 "9"로 줘요. `int()`로 감싸 정수 9로 바꿔야 9 + 1 = `10`이 돼요. 그대로 `"9" + 1`을 하면 문자열과 정수를 더할 수 없어 TypeError가 나요.',
+            '사용자가 `9`를 입력했을 때, 출력 결과가 `10`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='10', inp=['9'])
     M.blank(S, 'p1bl6', 'print(list(range(____)))', '1, 10, 3', [], 'range(1, 10, 3) → 1, 4, 7 (10은 포함 안 됨). 끝 값은 7보다 크고 10 이하면 같은 결과라 `1, 8, 3`, `1, 9, 3`도 정답이에요.', '출력 결과가 `[1, 4, 7]`이 되도록 빈칸에 들어갈 range의 인수 3개를 쉼표로 구분해 쓰시오.', expect='[1, 4, 7]', alt=['1, 8, 3', '1, 9, 3'])
     M.blank(S, 'p1bl7', lines('s = "Python"', 'print(s[____])'), '::-1', [], '`[::-1]`처럼 시작과 끝을 비우고 step을 -1로 두면 맨 뒤 글자부터 거꾸로 꺼내요. 시작을 마지막 위치로 적은 `5::-1`, `-1::-1`도 같은 결과예요.', '출력 결과가 `nohtyP`가 되도록 빈칸에 들어갈 슬라이스를 쓰시오.', expect='nohtyP', alt=['-1::-1', '5::-1', 'len(s)::-1', '-1:-7:-1', '5:-7:-1'])
 
@@ -639,7 +649,7 @@ def lec2(M):
                mutants=[(code.replace('f(%d) + f(%d)' % (x, x + 1), 'f(%d)' % x), 'f(%d)만 계산한 결과예요. f(%d)도 더해야 해요.' % (x, x + 1)),
                         (code.replace('x * %d + %d' % (a, b), '(x + %d) * %d' % (b, a)), '`x * %d + %d`에서 덧셈을 먼저 한 결과예요. 곱셈이 먼저예요.' % (a, b)),
                         (code.replace('f(%d) + f(%d)' % (x, x + 1), 'f(%d + %d)' % (x, x + 1)), '두 수를 먼저 더해 f(%d)로 한 번만 계산한 결과예요.' % (2 * x + 1)),
-                        (code.replace('+ %d\n' % b, '\n'), '`+ %d`를 빼먹은 결과예요.' % b)])
+                        (code.replace('+ %d\n' % b, '\n'), '`+ %d`%s 빼먹은 결과예요.' % (b, eul(str(b))))])
     # 기본값 · 키워드 인수 (시험 유형)
     defs = [((4,), (5, 1), 'a, b=2', 'a * b'), ((3,), (2, 6), 'a, b=3', 'a + b * 2'), ((7,), (1, 4), 'a, b=1', 'a - b'), ((2,), (3, 2), 'a, b=5', 'a ** 2 + b'),
             ((6,), (4, 3), 'a, b=2', 'a // b'), ((5,), (2, 10), 'a, b=4', 'a * 10 + b')]
@@ -671,7 +681,7 @@ def lec2(M):
     scopes = [
         (lines('x = 10', 'def f():', '    x = 5', 'f()', 'print(x)'), '함수 안의 `x = 5`는 **지역 변수**예요. 바깥(전역) x는 그대로 10이에요.'),
         (lines('x = 10', 'def f():', '    global x', '    x = 5', 'f()', 'print(x)'), '`global x`라고 하면 함수 안에서 **전역 변수**를 바꿔요.'),
-        (lines('x = 10', 'def f():', '    print(x)', 'f()'), '함수 안에 x를 만들지 않았으니 전역 x를 읽어요.'),
+        (lines('x = 10', 'def f():', '    print(x)', 'f()'), '함수 안에서 x에 대입하지 않고 읽기만 하면, 파이썬은 함수 밖의 **전역 변수** x를 찾아 써요. 그래서 `10`이 출력돼요.'),
         (lines('x = 10', 'def f():', '    x += 1', 'f()', 'print(x)'), '함수 안에서 x에 값을 넣으면(x += 1) x는 지역 변수가 되는데, 값을 넣기 전에 읽으려 해서 오류가 나요.'),
         (lines('def f():', '    y = 3', 'f()', 'print(y)'), 'y는 함수 안에서만 쓰는 **지역 변수**라 함수 밖에서는 없어요.'),
         (lines('n = 1', 'def add(n):', '    n = n + 10', '    return n', 'print(add(n), n)'), '매개변수 n은 지역 변수예요. 함수 안에서 바꿔도 바깥 n은 그대로예요.'),
@@ -682,7 +692,7 @@ def lec2(M):
            mutants=[('print((10, 4))', '튜플을 통째로 출력한 결과예요. x, y로 나눠 담았으니 `print(x, y)`는 값 두 개를 공백으로 띄워 출력해요.'), ('print(10)', '첫 번째 값만 출력한 결과예요.'),
                     ('print(4, 10)', '순서를 바꾼 결과예요. x에 합(10), y에 차(4)가 들어가요.')],
            wrong=[('10\n4', '`print(x, y)`는 두 값을 **한 줄**에 공백으로 띄워 출력해요.')])
-    M.out(S, 'p2two2', lines('def calc(a, b):', '    return a + b, a - b', '', 'print(calc(7, 3))'), '두 값을 return하면 **튜플**로 묶여 나와요.')
+    M.out(S, 'p2two2', lines('def calc(a, b):', '    return a + b, a - b', '', 'print(calc(7, 3))'), '`return a + b, a - b`처럼 값을 쉼표로 여러 개 돌려주면 **튜플**로 묶여요. 7 + 3 = 10, 7 − 3 = 4라 `(10, 4)`가 출력돼요.')
     # 람다 · map · filter · zip
     lam = [('lambda x: x * x', '[1, 2, 3, 4]', 'map'), ('lambda x: x % 2 == 0', '[1, 2, 3, 4, 5, 6]', 'filter'), ('lambda x: x + 10', '[5, 6, 7]', 'map'),
            ('lambda x: x > 3', '[5, 1, 4, 2, 3]', 'filter'), ('lambda s: s.upper()', '["a", "b"]', 'map'), ('lambda x: x % 3 == 0', 'range(1, 13)', 'filter')]
@@ -700,7 +710,7 @@ def lec2(M):
                mutants=[('print(list(%s(%s, %s)))' % (other, fn, data), olab), ('print(list(%s))' % data, '원래 데이터 그대로예요.'),
                         ('print(%s(%s, %s))' % (kind, fn, data), '`list()`로 감싸지 않으면 결과 값이 아니라 `%s` 객체 자체가 출력돼요.' % kind)])
     M.out(S, 'p2lam6', lines('add = lambda a, b: a + b', 'print(add(3, 4) * 2)'), '람다는 이름 없는 한 줄 함수예요. add(3, 4) = 7, × 2 = 14.')
-    M.out(S, 'p2zip0', lines('names = ["kim", "lee", "park"]', 'scores = [90, 80, 70]', 'for n, s in zip(names, scores):', '    print(n, s)'), '`zip`은 같은 위치의 요소끼리 짝지어요.')
+    M.out(S, 'p2zip0', lines('names = ["kim", "lee", "park"]', 'scores = [90, 80, 70]', 'for n, s in zip(names, scores):', '    print(n, s)'), '`zip(names, scores)`는 같은 위치의 요소끼리 ("kim", 90), ("lee", 80), ("park", 70)처럼 짝지어요. 반복마다 n과 s에 한 쌍씩 들어가 세 줄이 출력돼요.')
     M.out(S, 'p2zip1', 'print(list(zip([1, 2, 3], "ab")))', '`zip`은 **짧은 쪽 길이**에 맞춰 짝지어요. 3은 짝이 없어서 빠져요.')
     M.out(S, 'p2zip2', 'print(dict(zip(["a", "b"], [1, 2])))', 'zip으로 짝지은 것을 `dict()`로 바꾸면 사전이 돼요.')
 
@@ -749,13 +759,13 @@ def lec2(M):
     for i, (o, ex) in enumerate([('M[1][2]', '[행][열] — 1번 행 [4, 5, 6]의 2번 요소예요.'), ('len(M)', '바깥 리스트의 요소(행)는 2개예요.'), ('len(M[0])', '0번 행의 요소는 3개예요.'),
                                  ('M[0] + M[1]', '두 행을 이어 붙여요.'), ('M[-1][-1]', '마지막 행의 마지막 요소예요.'), ('M[2][0]', '행은 0, 1번만 있어요.')]):
         M.out(S, 'p2nest%d' % i, lines('M = [[1, 2, 3], [4, 5, 6]]', 'print(%s)' % o), '이중 리스트는 리스트 안에 리스트가 있어요. ' + ex)
-    M.out(S, 'p2nest6', lines('M = [[1, 2], [3, 4], [5, 6]]', 's = 0', 'for row in M:', '    s += row[1]', 'print(s)'), '각 행의 1번 요소(2, 4, 6)를 더해요.')
+    M.out(S, 'p2nest6', lines('M = [[1, 2], [3, 4], [5, 6]]', 's = 0', 'for row in M:', '    s += row[1]', 'print(s)'), '`for row in M`은 행을 하나씩 꺼내요: [1, 2] → [3, 4] → [5, 6]. 각 행의 `row[1]`(두 번째 요소) 2, 4, 6을 더해 s = 2 + 4 + 6 = `12`예요.')
     # 대입은 복사가 아니다
     alias = [
         (lines('a = [1, 2, 3]', 'b = a', 'b.append(4)', 'print(a)'), '`b = a`는 복사가 아니라 **같은 리스트에 이름을 하나 더** 붙인 거예요. b를 바꾸면 a도 바뀌어요.'),
-        (lines('a = [1, 2, 3]', 'b = a.copy()', 'b.append(4)', 'print(a)'), '`copy()`로 복사했으니 b를 바꿔도 a는 그대로예요.'),
-        (lines('a = [1, 2, 3]', 'b = a[:]', 'b[0] = 9', 'print(a, b)'), '`a[:]`는 전체를 잘라 **새 리스트**를 만들어요(복사).'),
-        (lines('a = [1, 2, 3]', 'b = a', 'b[0] = 9', 'print(a, b)'), 'a와 b는 같은 리스트라 둘 다 바뀌어 보여요.'),
+        (lines('a = [1, 2, 3]', 'b = a.copy()', 'b.append(4)', 'print(a)'), '`a.copy()`는 내용이 같은 **새 리스트**를 만들어요. b는 a와 다른 리스트라 b에 4를 추가해도 a는 그대로 `[1, 2, 3]`이에요. `b = a`였다면 a도 함께 바뀌어요.'),
+        (lines('a = [1, 2, 3]', 'b = a[:]', 'b[0] = 9', 'print(a, b)'), '`a[:]`는 처음부터 끝까지 잘라 **새 리스트**를 만들어요(복사). b는 a와 다른 리스트라 b[0]만 9가 되고 a는 그대로예요 → `[1, 2, 3] [9, 2, 3]`.'),
+        (lines('a = [1, 2, 3]', 'b = a', 'b[0] = 9', 'print(a, b)'), '`b = a`는 리스트를 복사하는 게 아니라 **같은 리스트에 이름을 하나 더** 붙여요. 그래서 b[0]을 9로 바꾸면 a에서도 보이고 둘 다 `[9, 2, 3]`이에요.'),
         (lines('a = 5', 'b = a', 'b = b + 1', 'print(a, b)'), '정수는 바꿀 수 없는 값이라 `b = b + 1`은 b에 새 값을 붙여요. a는 그대로예요.'),
     ]
     for i, (code, ex) in enumerate(alias):
@@ -764,40 +774,40 @@ def lec2(M):
     tup = [
         (lines('t = (1, 2, 3)', 't[0] = 5', 'print(t)'), '튜플은 **바꿀 수 없어요(immutable)**.'),
         (lines('t = (5)', 'print(type(t))'), '괄호 안에 값 하나만 쓰면 그냥 정수예요. 요소 하나짜리 튜플은 `(5,)`처럼 쉼표를 붙여요.'),
-        (lines('t = (5,)', 'print(type(t))'), '쉼표가 있어야 튜플이에요.'),
-        (lines('t = 1, 2, 3', 'print(t)'), '괄호 없이 쉼표로 나열해도 튜플이에요.'),
-        (lines('t = (1, 2) + (3,)', 'print(t)'), '튜플끼리 `+`로 이어 붙인 **새 튜플**을 만들 수 있어요.'),
-        (lines('t = (1, 2, 3)', 'print(t[1:], len(t))'), '튜플도 인덱싱·슬라이싱·len이 돼요(읽기는 가능).'),
+        (lines('t = (5,)', 'print(type(t))'), '`(5,)`처럼 값이 하나여도 **쉼표**가 있으면 튜플이라 `type()`이 `<class \'tuple\'>`을 보여 줘요. 쉼표 없이 `(5)`라고 쓰면 괄호는 계산 괄호일 뿐이라 정수 5(`<class \'int\'>`)가 돼요.'),
+        (lines('t = 1, 2, 3', 'print(t)'), '값을 괄호 없이 쉼표로 나열해도 **튜플**이 만들어져요(튜플 패킹). 그래서 t는 `(1, 2, 3)`이고 print는 소괄호를 붙여 보여 줘요.'),
+        (lines('t = (1, 2) + (3,)', 'print(t)'), '튜플은 `+`로 이어 붙여 **새 튜플**을 만들 수 있어요. `(3,)`은 원소 하나짜리 튜플이라 (1, 2)와 합쳐 `(1, 2, 3)`이에요. 원래 튜플이 바뀌는 게 아니에요.'),
+        (lines('t = (1, 2, 3)', 'print(t[1:], len(t))'), '튜플도 읽기는 리스트처럼 돼요. `t[1:]`은 1번부터 끝까지 잘라 `(2, 3)`, `len(t)`는 원소 수 3이에요. 다만 `t[0] = 5`처럼 바꾸는 것은 안 돼요.'),
         (lines('t = (1, 2, 3)', 't.append(4)', 'print(t)'), '튜플에는 append가 없어요(바꾸는 기능이 없어요).'),
-        (lines('a, b = 1, 2', 'a, b = b, a', 'print(a, b)'), '튜플 언패킹으로 두 값을 한 줄에 맞바꿔요.'),
+        (lines('a, b = 1, 2', 'a, b = b, a', 'print(a, b)'), '오른쪽 `b, a`가 먼저 튜플 (2, 1)로 만들어진 뒤 왼쪽 a, b에 차례로 들어가요(언패킹). 그래서 임시 변수 없이 두 값이 맞바뀌어 `2 1`이 출력돼요.'),
         (lines('a, b, c = [1, 2]', 'print(a)'), '언패킹할 때는 변수 개수와 값 개수가 같아야 해요.'),
-        (lines('t = (3, 1, 2)', 'print(sorted(t))'), '`sorted()`는 튜플도 정렬해서 **리스트**로 돌려줘요.'),
+        (lines('t = (3, 1, 2)', 'print(sorted(t))'), '`sorted()`는 원본을 바꾸지 않고 정렬한 **새 리스트**를 돌려줘요. 튜플 (3, 1, 2)를 넣어도 결과는 리스트라 대괄호로 `[1, 2, 3]`이 출력돼요.'),
     ]
     for i, (code, ex) in enumerate(tup):
         M.out(S, 'p2tup%d' % i, code, ex)
     # 사전
     D = '{"apple": 3, "banana": 5}'
-    dops = [('d["cherry"] = 7', 'print(d)', '없는 키에 대입하면 **추가**돼요.'), ('d["apple"] = 10', 'print(d)', '있는 키에 대입하면 값이 **수정**돼요.'),
-            ('del d["apple"]', 'print(d)', '`del d[키]`로 지워요.'), ('pass', 'print(d["grape"])', '없는 키를 읽으면 오류(KeyError)예요.'),
-            ('pass', 'print(d.get("grape"))', '`get(키)`은 없는 키면 오류 대신 None을 돌려줘요.'), ('pass', 'print(list(d.keys()))', '`keys()`는 키들을 돌려줘요.'),
-            ('pass', 'print(list(d.values()))', '`values()`는 값들을 돌려줘요.'), ('pass', 'print("apple" in d, 3 in d)', '`in`은 **키**에 있는지 검사해요. 값 3은 키가 아니에요.'),
-            ('pass', 'print(len(d))', '키-값 쌍의 개수예요.'), ('pass', 'print(list(d.items()))', '`items()`는 (키, 값) 튜플들이에요.'),
-            ('d.clear()', 'print(d)', '`clear()`는 모두 지워요.'), ('pass', 'print(d[0])', '사전은 위치(인덱스)가 아니라 **키**로 읽어요. 0이라는 키가 없어요.')]
+    dops = [('d["cherry"] = 7', 'print(d)', '사전에 없는 키 "cherry"에 값을 대입하면 그 키-값 쌍이 **새로 추가**돼요. 기존 쌍은 그대로라 `{\'apple\': 3, \'banana\': 5, \'cherry\': 7}`이에요.'), ('d["apple"] = 10', 'print(d)', '이미 있는 키 "apple"에 대입하면 새로 추가되지 않고 값이 3에서 10으로 **수정**돼요. 그래서 `{\'apple\': 10, \'banana\': 5}`예요.'),
+            ('del d["apple"]', 'print(d)', '`del d[키]`는 사전에서 그 키와 값을 함께 지워요. `"apple": 3`이 사라지고 `{\'banana\': 5}`만 남아요.'), ('pass', 'print(d["grape"])', '없는 키를 읽으면 오류(KeyError)예요.'),
+            ('pass', 'print(d.get("grape"))', '`get(키)`는 키가 없으면 오류 대신 `None`을 돌려줘요. "grape"는 사전에 없으니 `None`이 출력돼요. `d["grape"]`처럼 대괄호로 읽으면 KeyError가 나요.'), ('pass', 'print(list(d.keys()))', '`keys()`는 사전의 **키**들만 돌려줘요. `list()`로 감싸면 `[\'apple\', \'banana\']`처럼 리스트로 보여요. 값은 `values()`, 둘 다는 `items()`예요.'),
+            ('pass', 'print(list(d.values()))', '`values()`는 사전의 **값**들만 돌려줘요. `list()`로 감싸면 `[3, 5]`예요. 키는 `keys()`로 구해요.'), ('pass', 'print("apple" in d, 3 in d)', '사전에 쓰는 `in`은 **키**에 있는지만 검사해요. "apple"은 키라서 `True`, 3은 값일 뿐 키가 아니라서 `False`예요. 값을 검사하려면 `3 in d.values()`라고 써요.'),
+            ('pass', 'print(len(d))', '`len(사전)`은 들어 있는 **키-값 쌍의 개수**예요. "apple"과 "banana" 두 쌍이라 `2`예요. 값 3과 5를 더한 수가 아니에요.'), ('pass', 'print(list(d.items()))', '`items()`는 (키, 값)을 **튜플**로 묶어 돌려줘요. `list()`로 감싸면 `[(\'apple\', 3), (\'banana\', 5)]`처럼 튜플의 리스트로 보여요.'),
+            ('d.clear()', 'print(d)', '`clear()`는 사전의 키-값 쌍을 **모두** 지워요. 사전 자체는 남아 있어서 빈 사전 `{}`가 출력돼요. `del d`는 사전 자체를 없애요.'), ('pass', 'print(d[0])', '사전은 위치(인덱스)가 아니라 **키**로 읽어요. 0이라는 키가 없어요.')]
     for i, (a, b, ex) in enumerate(dops):
         code = lines('d = %s' % D, a, b) if a != 'pass' else lines('d = %s' % D, b)
         M.out(S, 'p2dict%d' % i, code, ex)
     M.out(S, 'p2dict12', lines('d = {"a": 1, "a": 2}', 'print(d)'), '키는 중복될 수 없어요. 같은 키가 또 나오면 **나중 값**으로 덮어써요.')
-    M.out(S, 'p2dict13', lines('d = {"kim": 90, "lee": 80}', 'for k in d:', '    print(k, d[k])'), '사전을 `for`로 돌리면 **키**가 하나씩 나와요.')
+    M.out(S, 'p2dict13', lines('d = {"kim": 90, "lee": 80}', 'for k in d:', '    print(k, d[k])'), '사전을 `for`로 돌리면 **키**가 하나씩 k에 들어가요. `d[k]`로 그 키의 값을 꺼내니 `kim 90`, `lee 80` 두 줄이 출력돼요.')
     M.out(S, 'p2dict14', lines('d = {}', 'for ch in "banana":', '    if ch in d:', '        d[ch] += 1', '    else:', '        d[ch] = 1', 'print(d)'), '글자마다 개수를 세는 코드예요. 처음 나온 글자는 1, 다시 나오면 +1.')
     M.out(S, 'p2dict15', lines('d = {[1, 2]: "x"}', 'print(d)'), '사전의 키는 바꿀 수 없는 값(정수, 문자열, 튜플)만 돼요. 리스트는 키가 될 수 없어요.')
     # 집합
     sets = [('{1, 2, 2, 3, 3, 3}', 'len(s)', '집합은 **중복을 허용하지 않아요**. 중복을 빼면 {1, 2, 3}만 남아 3개예요.'), ('set("banana")', 'sorted(s)', '문자열을 `set()`으로 바꾸면 중복 글자가 사라져요. 순서가 없으니 sorted로 정렬해 봤어요.'),
-            ('{1, 2, 3}', 's | {3, 4}', '`|`는 합집합.'), ('{1, 2, 3}', 's & {2, 3, 4}', '`&`는 교집합.'), ('{1, 2, 3}', 's - {2, 5}', '`-`는 차집합(s에만 있는 것).'),
-            ('{1, 2, 3}', 's[0]', '집합은 순서가 없어서 인덱스로 읽을 수 없어요.'), ('set()', 'len(s)', '`set()`은 빈 집합이에요. `{}`는 빈 **사전**이에요.'), ('{}', 'type(s)', '`{}`는 빈 사전(dict)이에요.')]
+            ('{1, 2, 3}', 's | {3, 4}', '`|`는 **합집합**이에요. 두 집합의 원소를 모두 모으되 겹치는 3은 한 번만 들어가서 `{1, 2, 3, 4}`예요.'), ('{1, 2, 3}', 's & {2, 3, 4}', '`&`는 **교집합**이에요. {1, 2, 3}과 {2, 3, 4}에 모두 들어 있는 2와 3만 남아 `{2, 3}`이에요.'), ('{1, 2, 3}', 's - {2, 5}', '`-`는 **차집합**이에요. s에서 오른쪽 집합에도 있는 2를 빼면 `{1, 3}`이 남아요. 5는 s에 원래 없으니 영향이 없어요.'),
+            ('{1, 2, 3}', 's[0]', '집합은 순서가 없어서 인덱스로 읽을 수 없어요.'), ('set()', 'len(s)', '`set()`은 빈 집합이에요. `{}`는 빈 **사전**이에요.'), ('{}', 'type(s)', '중괄호만 쓴 `{}`는 빈 **사전(dict)**이에요. 그래서 `type(s)`는 `<class \'dict\'>`예요. 빈 집합을 만들려면 `set()`을 써야 해요.')]
     for i, (a, b, ex) in enumerate(sets):
         code = lines('s = %s' % a, 'print(%s)' % b)
         r0, e0 = result(code)
-        if not e0 and b not in ('type(s)',):
+        if not e0 and b not in ('type(s)',) and '`%s`' % r0 not in ex:
             ex += ' → `%s`' % r0
         M.out(S, 'p2set%d' % i, code, ex)
     M.out(S, 'p2set8', lines('s = {1, 2}', 's.add(3)', 's.add(2)', 's.update([4, 5])', 'print(len(s))'), '`add`는 하나, `update`는 여러 개를 넣어요. 이미 있는 2는 다시 들어가지 않아요. {1, 2, 3, 4, 5} → 5개.')
@@ -811,14 +821,14 @@ def lec2(M):
     M.err1(S, 'p2err2', ['L = [1, 2, 3]; L.remove(2)', 'L = [1, 2, 3]; del L[0]', 'L = [1, 2, 3]; L.remove(4)', 'L = [1, 2, 3]; L.insert(9, 4)', 'L = [1, 2, 3]; print(L[1:9])'],
            '없는 값을 remove하면 오류예요. insert는 위치가 길이를 넘으면 맨 뒤에 넣어요.')
 
-    M.blank(S, 'p2bl0', lines('L = [1, 2, 3]', 'L.____(4)', 'print(L)'), 'append', [], '`append`는 맨 뒤에 추가해요.', '출력 결과가 `[1, 2, 3, 4]`가 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='[1, 2, 3, 4]')
-    M.blank(S, 'p2bl1', lines('d = {"a": 1, "b": 2}', 'print(list(d.____()))'), 'keys', [], '`keys()`는 사전의 키들을 돌려줘요.', "출력 결과가 `['a', 'b']`가 되도록 빈칸에 들어갈 함수 이름을 쓰시오.", expect="['a', 'b']")
-    M.blank(S, 'p2bl2', lines('def f(x):', '    ____ x * 3', 'print(f(2))'), 'return', [], '`return`으로 값을 돌려줘야 print에 6이 나와요.', '출력 결과가 `6`이 되도록 빈칸에 들어갈 키워드를 쓰시오.', expect='6')
-    M.blank(S, 'p2bl3', lines('x = 1', 'def f():', '    ____ x', '    x = 7', 'f()', 'print(x)'), 'global', [], '`global`로 전역 변수를 바꿔요.', '출력 결과가 `7`이 되도록 빈칸에 들어갈 키워드를 쓰시오.', expect='7')
-    M.blank(S, 'p2bl4', 'print(list(____(lambda x: x > 2, [1, 2, 3, 4])))', 'filter', [], '조건에 맞는 것만 고르는 것은 `filter`예요.', '출력 결과가 `[3, 4]`가 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='[3, 4]')
-    M.blank(S, 'p2bl5', 'print(list(____(lambda x: x * 10, [1, 2, 3])))', 'map', [], '모든 요소를 바꾸는 것은 `map`이에요.', '출력 결과가 `[10, 20, 30]`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='[10, 20, 30]')
-    M.blank(S, 'p2bl6', lines('L = [3, 1, 2]', 'L.____()', 'print(L)'), 'sort', [], '`sort()`는 오름차순 정렬이에요.', '출력 결과가 `[1, 2, 3]`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='[1, 2, 3]')
-    M.blank(S, 'p2bl7', lines('def total(____nums):', '    return sum(nums)', 'print(total(1, 2, 3))'), '*', [], '`*`를 붙이면 가변 인수가 돼요.', '출력 결과가 `6`이 되도록 빈칸에 들어갈 기호를 쓰시오.', expect='6')
+    M.blank(S, 'p2bl0', lines('L = [1, 2, 3]', 'L.____(4)', 'print(L)'), 'append', [], '`append(값)`은 리스트 **맨 뒤**에 값을 하나 추가해요. [1, 2, 3] 뒤에 4가 붙어 `[1, 2, 3, 4]`예요. 원하는 위치에 넣으려면 `insert(위치, 값)`을 써요.', '출력 결과가 `[1, 2, 3, 4]`가 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='[1, 2, 3, 4]')
+    M.blank(S, 'p2bl1', lines('d = {"a": 1, "b": 2}', 'print(list(d.____()))'), 'keys', [], '`keys()`는 사전의 **키**들을 돌려줘요. `list()`로 감싸 `[\'a\', \'b\']`가 출력돼요. 값 [1, 2]를 원하면 `values()`예요.', "출력 결과가 `['a', 'b']`가 되도록 빈칸에 들어갈 함수 이름을 쓰시오.", expect="['a', 'b']")
+    M.blank(S, 'p2bl2', lines('def f(x):', '    ____ x * 3', 'print(f(2))'), 'return', [], '`return 값`은 함수의 결과를 호출한 곳으로 **돌려줘요**. f(2)가 2 * 3 = 6을 돌려주니 print가 `6`을 출력해요. `return`이 없는 함수는 `None`을 돌려줘요.', '출력 결과가 `6`이 되도록 빈칸에 들어갈 키워드를 쓰시오.', expect='6')
+    M.blank(S, 'p2bl3', lines('x = 1', 'def f():', '    ____ x', '    x = 7', 'f()', 'print(x)'), 'global', [], '함수 안에서 `x = 7`처럼 대입하면 원래는 함수 안에서만 쓰는 **지역 변수**가 새로 생겨요. `global x`를 먼저 쓰면 바깥의 전역 변수 x를 바꾸겠다는 뜻이라, f()를 부른 뒤 print(x)가 `7`을 출력해요.', '출력 결과가 `7`이 되도록 빈칸에 들어갈 키워드를 쓰시오.', expect='7')
+    M.blank(S, 'p2bl4', 'print(list(____(lambda x: x > 2, [1, 2, 3, 4])))', 'filter', [], '`filter(조건 함수, 리스트)`는 조건이 참인 요소만 남겨요. 1, 2, 3, 4 중 `x > 2`인 3과 4만 남아 `[3, 4]`예요. 모든 요소를 바꾸는 것은 `map`이에요.', '출력 결과가 `[3, 4]`가 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='[3, 4]')
+    M.blank(S, 'p2bl5', 'print(list(____(lambda x: x * 10, [1, 2, 3])))', 'map', [], '`map(함수, 리스트)`는 리스트의 **모든 요소**에 함수를 적용해요. 1, 2, 3에 `x * 10`을 해서 `[10, 20, 30]`이에요. 조건에 맞는 것만 고르는 것은 `filter`예요.', '출력 결과가 `[10, 20, 30]`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='[10, 20, 30]')
+    M.blank(S, 'p2bl6', lines('L = [3, 1, 2]', 'L.____()', 'print(L)'), 'sort', [], '`sort()`는 리스트를 **오름차순**으로 정렬해 원본 자체를 바꿔요. [3, 1, 2]가 `[1, 2, 3]`이 돼요. 내림차순은 `sort(reverse=True)`예요.', '출력 결과가 `[1, 2, 3]`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='[1, 2, 3]')
+    M.blank(S, 'p2bl7', lines('def total(____nums):', '    return sum(nums)', 'print(total(1, 2, 3))'), '*', [], '매개변수 앞에 `*`를 붙이면 **가변 인수**가 되어, 넘긴 값 1, 2, 3이 튜플 `(1, 2, 3)`으로 nums에 모여요. 그래서 `sum(nums)`는 6이에요. `**`는 키워드 인수를 사전으로 모을 때 써요.', '출력 결과가 `6`이 되도록 빈칸에 들어갈 기호를 쓰시오.', expect='6')
 
 
 # ═════════════════════════ 3강 · 모듈·파일·DB·클래스 ═════════════════════════
@@ -851,11 +861,11 @@ def lec3(M):
         (lines('from math import sqrt', 'print(sqrt(25))'), '`from 모듈 import 함수`로 가져오면 모듈 이름 없이 바로 써요.'),
         (lines('import math', 'print(sqrt(25))'), '`import math`로 가져오면 `math.sqrt`처럼 모듈 이름을 붙여야 해요.'),
         (lines('from math import sqrt', 'print(math.sqrt(25))'), '`from math import sqrt`는 sqrt만 가져와요. math라는 이름은 없어요.'),
-        (lines('import math as m', 'print(m.floor(2.7))'), '`as`로 모듈에 별명을 붙여요.'),
-        (lines('from math import *', 'print(ceil(2.1) + floor(2.9))'), '`*`는 모든 함수를 가져와요. 3 + 2 = 5.'),
+        (lines('import math as m', 'print(m.floor(2.7))'), '`import math as m`은 math 모듈에 **m이라는 별명**을 붙여요. 그래서 `m.floor`는 `math.floor`와 같고, 2.7을 내림해 `2`가 나와요.'),
+        (lines('from math import *', 'print(ceil(2.1) + floor(2.9))'), '`from math import *`는 math의 모든 함수를 가져와서 `math.` 없이 `ceil`, `floor`처럼 쓸 수 있어요. ceil(2.1)은 올림 3, floor(2.9)는 내림 2라 3 + 2 = `5`예요.'),
         (lines('import calendar', 'print(calendar.weekday(2024, 1, 1))'), '`weekday`는 요일을 숫자로: **0 = 월요일**, …, 6 = 일요일. 2024년 1월 1일은 월요일이에요.'),
         (lines('import calendar', 'print(calendar.weekday(2026, 12, 25))'), '0 = 월요일 … 4 = 금요일. 2026년 12월 25일은 금요일이에요.'),
-        (lines('import calendar', 'print(calendar.isleap(2024), calendar.isleap(2026))'), '`isleap(연도)`는 윤년이면 True예요.'),
+        (lines('import calendar', 'print(calendar.isleap(2024), calendar.isleap(2026))'), '`calendar.isleap(연도)`는 윤년이면 True예요. 2024년은 4로 나누어떨어지는 윤년이라 `True`, 2026년은 4로 나누어떨어지지 않아 `False`예요.'),
     ]
     for i, (code, ex) in enumerate(imp):
         M.out(S, 'p3imp%d' % i, code, ex)
@@ -863,12 +873,12 @@ def lec3(M):
     files = [
         (lines('f = open("a.txt", "w")', 'f.write("Hello\\nPython")', 'f.close()', 'f = open("a.txt", "r")', 'print(f.read())', 'f.close()'), '"w"로 쓰고 "r"로 읽어요. `read()`는 파일 전체를 읽어요.'),
         (lines('f = open("a.txt", "w")', 'f.write("one\\ntwo\\nthree")', 'f.close()', 'f = open("a.txt")', 'print(f.readline().strip())', 'print(f.readline().strip())', 'f.close()'), '`readline()`은 한 줄씩 읽어요. 두 번 부르면 둘째 줄까지 읽어요. (mode를 빼면 "r")'),
-        (lines('f = open("a.txt", "w")', 'f.write("A")', 'f.close()', 'f = open("a.txt", "w")', 'f.write("B")', 'f.close()', 'print(open("a.txt").read())'), '"w" 모드는 파일을 **새로 써요**(기존 내용이 지워져요).'),
-        (lines('f = open("a.txt", "w")', 'f.write("A")', 'f.close()', 'f = open("a.txt", "a")', 'f.write("B")', 'f.close()', 'print(open("a.txt").read())'), '"a" 모드는 **뒤에 이어 써요**.'),
+        (lines('f = open("a.txt", "w")', 'f.write("A")', 'f.close()', 'f = open("a.txt", "w")', 'f.write("B")', 'f.close()', 'print(open("a.txt").read())'), '"w" 모드는 파일을 열 때 **기존 내용을 지우고** 새로 써요. 처음 쓴 A는 두 번째 "w" 열기에서 지워지고 B만 남아요. 이어 쓰려면 "a" 모드를 써요.'),
+        (lines('f = open("a.txt", "w")', 'f.write("A")', 'f.close()', 'f = open("a.txt", "a")', 'f.write("B")', 'f.close()', 'print(open("a.txt").read())'), '"a"(append) 모드는 기존 내용을 지우지 않고 **뒤에 이어 써요**. "w"로 쓴 A 뒤에 B가 붙어 `AB`가 출력돼요.'),
         (lines('f = open("없는파일.txt", "r")', 'print(f.read())'), '없는 파일을 "r"로 열면 오류(FileNotFoundError)예요. "w"로 열면 새로 만들어요.'),
-        (lines('f = open("a.txt", "w")', 'n = f.write("Python")', 'f.close()', 'print(n)'), '`write()`는 쓴 글자 수를 돌려줘요.'),
+        (lines('f = open("a.txt", "w")', 'n = f.write("Python")', 'f.close()', 'print(n)'), '`write()`는 파일에 쓴 **글자 수**를 돌려줘요. "Python"은 6글자라 n은 `6`이에요.'),
         (lines('f = open("a.txt", "w")', 'for i in range(3):', '    f.write(str(i) + "\\n")', 'f.close()', 'f = open("a.txt")', 'print(f.readlines())', 'f.close()'), '`readlines()`는 줄들을 리스트로 돌려줘요. 각 줄 끝의 `\\n`도 들어 있어요.'),
-        (lines('with open("a.txt", "w") as f:', '    f.write("hi")', 'with open("a.txt") as f:', '    print(f.read() * 2)'), '`with`를 쓰면 블록이 끝날 때 파일을 자동으로 닫아요.'),
+        (lines('with open("a.txt", "w") as f:', '    f.write("hi")', 'with open("a.txt") as f:', '    print(f.read() * 2)'), '`with open(...) as f:` 블록이 끝나면 파일이 **자동으로 닫혀요**. 첫 블록에서 "hi"를 쓰고 닫힌 뒤, 두 번째 블록에서 읽은 "hi"를 두 번 반복해 `hihi`가 출력돼요.'),
         (lines('f = open("a.txt", "w")', 'f.write(100)', 'f.close()'), '`write()`에는 **문자열**만 줄 수 있어요. `str(100)`으로 바꿔야 해요.'),
     ]
     for i, (code, ex) in enumerate(files):
@@ -879,10 +889,10 @@ def lec3(M):
     sqls = [
         ('cur.execute("SELECT * FROM t")\nprint(cur.fetchall())', '`fetchall()`은 결과 **전체**를 (행) 튜플들의 리스트로 돌려줘요.'),
         ('cur.execute("SELECT name FROM t WHERE score >= 80")\nprint(cur.fetchall())', '`WHERE`로 조건에 맞는 행만 골라요. 열이 하나여도 각 행은 튜플이에요.'),
-        ('cur.execute("SELECT * FROM t")\nprint(cur.fetchone())', '`fetchone()`은 **한 행**만 튜플로 돌려줘요.'),
-        ('cur.execute("SELECT * FROM t")\ncur.fetchone()\nprint(cur.fetchone())', '`fetchone()`을 부를 때마다 다음 행으로 넘어가요.'),
-        ('cur.execute("UPDATE t SET score = 100 WHERE name = \'lee\'")\ncur.execute("SELECT score FROM t WHERE name = \'lee\'")\nprint(cur.fetchone())', '`UPDATE ... SET`으로 값을 바꿔요.'),
-        ('cur.execute("DELETE FROM t WHERE score < 80")\ncur.execute("SELECT * FROM t")\nprint(len(cur.fetchall()))', '`DELETE`로 75점인 lee를 지웠으니 2행이 남아요.'),
+        ('cur.execute("SELECT * FROM t")\nprint(cur.fetchone())', '`SELECT * FROM t`로 전체를 조회한 뒤 `fetchone()`은 결과의 **첫 행 하나**만 튜플로 돌려줘요. 첫 행은 `(\'kim\', 90)`이에요. 전체를 리스트로 받으려면 `fetchall()`이에요.'),
+        ('cur.execute("SELECT * FROM t")\ncur.fetchone()\nprint(cur.fetchone())', '`fetchone()`은 부를 때마다 결과에서 **다음 한 행**을 가져와요. 첫 번째 호출이 (\'kim\', 90)을 가져갔으니(출력하지 않음), 두 번째 호출은 다음 행인 `(\'lee\', 75)`예요.'),
+        ('cur.execute("UPDATE t SET score = 100 WHERE name = \'lee\'")\ncur.execute("SELECT score FROM t WHERE name = \'lee\'")\nprint(cur.fetchone())', '`UPDATE t SET score = 100 WHERE name = \'lee\'`는 lee의 점수를 100으로 바꿔요. 그다음 lee의 score만 조회해서 `fetchone()`은 값 하나짜리 튜플 `(100,)`을 돌려줘요.'),
+        ('cur.execute("DELETE FROM t WHERE score < 80")\ncur.execute("SELECT * FROM t")\nprint(len(cur.fetchall()))', '`DELETE FROM t WHERE score < 80`은 점수가 80 미만인 행을 지워요. 75점인 lee만 지워지고 kim(90)과 park(85)이 남아 `len(cur.fetchall())`은 `2`예요.'),
         ('cur.execute("SELECT * FROM t ORDER BY score DESC")\nprint(cur.fetchone()[0])', '`ORDER BY score DESC`는 점수 내림차순이에요. 첫 행은 kim(90)이에요.'),
         ('cur.execute("SELECT * FROM t")\nfor row in cur.fetchall():\n    print(row[0], row[1])', '행마다 튜플이라 `row[0]`, `row[1]`로 열 값을 꺼내요.'),
         ('cur.execute("SELECT * FROM nothing")\nprint(cur.fetchall())', '없는 테이블을 조회하면 오류(OperationalError)예요.'),
@@ -890,9 +900,9 @@ def lec3(M):
     ]
     for i, (q, ex) in enumerate(sqls):
         M.out(S, 'p3sql%d' % i, base + '\n' + q, ex)
-    blanks = [('cur.____("SELECT * FROM t")\nprint(cur.fetchall())', 'execute', 'SQL 문을 실행하는 메서드는 `execute()`예요.', "[('kim', 90), ('lee', 75), ('park', 85)]", '출력 결과가 다음과 같도록 빈칸에 들어갈 메서드 이름을 쓰시오.\n\n`[(\'kim\', 90), (\'lee\', 75), (\'park\', 85)]`'),
+    blanks = [('cur.____("SELECT * FROM t")\nprint(cur.fetchall())', 'execute', 'SQL 문을 실행하는 커서 메서드는 `execute()`예요. `cur.execute("SELECT * FROM t")`로 조회한 뒤 `fetchall()`로 결과를 가져와요.', "[('kim', 90), ('lee', 75), ('park', 85)]", '출력 결과가 다음과 같도록 빈칸에 들어갈 메서드 이름을 쓰시오.\n\n`[(\'kim\', 90), (\'lee\', 75), (\'park\', 85)]`'),
               ('cur.execute("SELECT * FROM t")\nprint(cur.____())', 'fetchall', '결과 전체를 리스트로 가져오는 것은 `fetchall()`이에요.', "[('kim', 90), ('lee', 75), ('park', 85)]", '조회 결과 **전체**가 다음과 같이 출력되도록 빈칸에 들어갈 메서드 이름을 쓰시오.\n\n`[(\'kim\', 90), (\'lee\', 75), (\'park\', 85)]`'),
-              ('cur.execute("SELECT * FROM t")\nprint(cur.____())', 'fetchone', '한 행만 가져오는 것은 `fetchone()`이에요.', "('kim', 90)", "조회 결과의 **첫 행** `('kim', 90)`이 출력되도록 빈칸에 들어갈 메서드 이름을 쓰시오.")]
+              ('cur.execute("SELECT * FROM t")\nprint(cur.____())', 'fetchone', '조회 결과에서 **한 행만** 가져오는 메서드는 `fetchone()`이에요. 첫 행 `(\'kim\', 90)`이 튜플로 나와요. 전체를 리스트로 가져오면 `fetchall()`이에요.', "('kim', 90)", "조회 결과의 **첫 행** `('kim', 90)`이 출력되도록 빈칸에 들어갈 메서드 이름을 쓰시오.")]
     for i, (q, ans, ex, exp, qq) in enumerate(blanks):
         M.blank(S, 'p3sqlbl%d' % i, base + '\n' + q, ans, [], ex, qq, expect=exp)
     # 클래스
@@ -913,7 +923,7 @@ def lec3(M):
         (lines('class Book:', '    def __init__(self, title):', '        self.title = title', '    def __str__(self):', '        return "책: " + self.title', '', 'print(Book("파이썬"))'),
          '`__str__`은 객체를 print할 때 보여 줄 문자열을 정해요.'),
         (lines('class Box:', '    def __init__(self, items):', '        self.items = items', '    def __len__(self):', '        return len(self.items)', '', 'print(len(Box([1, 2, 3])))'),
-         '`__len__`을 정의하면 `len(객체)`를 쓸 수 있어요.'),
+         '`len(객체)`를 부르면 파이썬이 그 객체의 `__len__` 메서드를 대신 불러요. Box의 `__len__`은 `len(self.items)`를 돌려주니 [1, 2, 3]의 길이 `3`이에요.'),
         (lines('class Counter:', '    count = 0', '    def __init__(self):', '        Counter.count += 1', '', 'a = Counter()', 'b = Counter()', 'c = Counter()', 'print(Counter.count)'),
          '클래스에 직접 만든 변수(클래스 변수)는 모든 객체가 함께 써요. 객체를 3개 만들 때마다 1씩 늘어요.'),
         (lines('class Money:', '    def __init__(self, v):', '        self.v = v', '', 'print(Money(1) + Money(2))'), '`__add__`를 정의하지 않은 객체는 `+`로 더할 수 없어요.'),
@@ -930,7 +940,7 @@ def lec3(M):
            '`from math import sqrt`는 sqrt만 가져와요. `math`라는 이름은 없어요.')
     M.odd(S, 'p3odd0', ['import math; print(math.ceil(2.1))', 'import math; print(math.floor(3.9))', 'import math; print(round(2.6))', 'import math; print(math.trunc(3.7))', 'import math; print(math.floor(2.9))'],
           'ceil(2.1) = 3, floor(3.9) = 3, round(2.6) = 3, trunc(3.7) = 3. floor(2.9)만 2예요.')
-    M.blank(S, 'p3bl0', lines('import ____', 'print(math.sqrt(49))'), 'math', [], '`math` 모듈을 가져와야 `math.sqrt`를 써요.', '출력 결과가 `7.0`이 되도록 빈칸에 들어갈 모듈 이름을 쓰시오.', expect='7.0')
+    M.blank(S, 'p3bl0', lines('import ____', 'print(math.sqrt(49))'), 'math', [], '`math.sqrt`를 쓰려면 먼저 `import math`로 math 모듈을 가져와야 해요. 49의 제곱근 7이 실수로 나와 `7.0`이 출력돼요.', '출력 결과가 `7.0`이 되도록 빈칸에 들어갈 모듈 이름을 쓰시오.', expect='7.0')
     M.blank(S, 'p3bl1', lines('class Car:', '    def ____(self, speed):', '        self.speed = speed', 'print(Car(60).speed)'), '__init__', [], '객체를 만들 때 자동으로 실행되는 생성자는 `__init__`이에요. 이름 앞뒤에 밑줄이 **두 개씩** 붙어요. `init`으로 쓰면 그냥 보통 메서드가 되어 `Car(60)`에서 오류가 나요.',
             '출력 결과가 `60`이 되도록 빈칸에 들어갈 메서드 이름을 쓰시오.', expect='60')
     M.blank(S, 'p3bl2', lines('f = open("memo.txt", "w")', 'f.write("abc")', 'f.close()', 'f = open("memo.txt", "____")', 'f.write("def")', 'f.close()', 'print(open("memo.txt").read())'),
@@ -958,19 +968,19 @@ def lec4(M):
           'np.arange(1, 7).reshape(2, 3).sum(axis=0)', 'np.arange(1, 7).reshape(2, 3).sum(axis=1)', 'np.array([3, 1, 2]).max()', 'np.zeros(3) + 1']
     np_ex = {
         'np.arange(5)': '`np.arange(5)`는 0부터 5 **바로 앞**까지 → 0, 1, 2, 3, 4. NumPy 배열은 쉼표 없이 출력돼요.',
-        'np.arange(1, 10, 3)': '1부터 3씩 늘려 10 **바로 앞**까지 → 1, 4, 7.',
+        'np.arange(1, 10, 3)': '`np.arange(1, 10, 3)`은 1부터 3씩 늘려 10 **바로 앞**까지 만들어요: 1, 4, 7(다음 값 10은 포함 안 됨). NumPy 배열은 쉼표 없이 `[1 4 7]`로 출력돼요.',
         'np.arange(10, 0, -3)': '10부터 3씩 줄여 0 **바로 앞**까지 → 10, 7, 4, 1.',
-        'np.arange(2, 3)': '2부터 3 바로 앞까지라 2 하나뿐이에요.',
+        'np.arange(2, 3)': '`np.arange(시작, 끝)`은 끝을 포함하지 않아요. 2부터 3 바로 앞까지라 원소는 2 하나뿐이고, 배열이라 `[2]`로 출력돼요.',
         'np.array([1, 2, 3]) * 2': '배열 × 숫자는 **모든 원소**에 곱해요 → 2, 4, 6. (파이썬 리스트 × 2는 반복이에요)',
         'np.array([1, 2, 3]) + np.array([10, 20, 30])': '배열끼리는 **같은 위치끼리** 계산해요 → 1+10, 2+20, 3+30.',
-        'np.array([1, 2, 3]) ** 2': '모든 원소를 각각 제곱해요 → 1, 4, 9.',
+        'np.array([1, 2, 3]) ** 2': 'NumPy 배열에 `** 2`를 하면 **모든 원소를 각각** 제곱해요: 1, 4, 9. 그래서 `[1 4 9]`예요. 리스트였다면 `** 2`는 오류가 나요.',
         'np.array([[1, 2], [3, 4]])[1]': '2차원 배열에서 인덱스 하나 `[1]`은 1번 **행** 전체예요 → 3, 4.',
-        'np.array([[1, 2], [3, 4]])[1, 0]': '`[행, 열]`: 1번 행 [3, 4]의 0번 열 → **3**.',
+        'np.array([[1, 2], [3, 4]])[1, 0]': '2차원 배열은 `[행, 열]`로 읽어요. 1번 행은 `[3, 4]`이고, 그중 0번 열은 `3`이에요.',
         'np.arange(6).reshape(2, 3)[:, 1]': '`[[0, 1, 2], [3, 4, 5]]`에서 `[:, 1]`은 **모든 행**의 1번 열 → 1, 4.',
         'np.arange(1, 7).reshape(2, 3).sum()': '`[[1, 2, 3], [4, 5, 6]]` 전체 합 = 1 + 2 + … + 6 = **21**.',
         'np.arange(1, 7).reshape(2, 3).sum(axis=0)': '`[[1, 2, 3], [4, 5, 6]]`에서 `axis=0`은 **세로(열마다)** 더해요 → 1+4, 2+5, 3+6 = 5, 7, 9.',
         'np.arange(1, 7).reshape(2, 3).sum(axis=1)': '`[[1, 2, 3], [4, 5, 6]]`에서 `axis=1`은 **가로(행마다)** 더해요 → 1+2+3, 4+5+6 = 6, 15. (출력할 때 자릿수를 맞추느라 6 앞에 공백이 붙어요)',
-        'np.array([3, 1, 2]).max()': '가장 큰 값 → **3**.',
+        'np.array([3, 1, 2]).max()': '`max()`는 배열에서 **가장 큰 값**을 돌려줘요. 3, 1, 2 중 가장 큰 `3`이 나오고, 값 하나라서 대괄호 없이 출력돼요.',
         'np.zeros(3) + 1': '`np.zeros(3)`은 실수 0이 3개예요. 모두 1을 더하면 1.0이 3개 → 실수라 `1.`처럼 점이 붙어요.',
     }
     for i, e in enumerate(ar):
@@ -992,9 +1002,9 @@ def lec4(M):
     DF = lines(PD, 'a = {"타입A": [90, 89, 93, 100], "타입B": [83, 74, 85, 91], "타입C": [86, 97, 74, 95]}', 'df = pd.DataFrame(a, index=["P1", "P2", "P3", "P4"])')
     pdq = [('df.sum(axis=1)["P2"]', '`sum(axis=1)`은 행마다 **가로로** 더해요. P2 = 89 + 74 + 97 = **260**.'), ('df.sum(axis=0)["타입B"]', '`sum(axis=0)`은 열마다 **세로로** 더해요. 타입B = 83 + 74 + 85 + 91 = **333**.'),
            ('df["타입A"].max()', '타입A 열(90, 89, 93, 100)의 최댓값 → **100**.'), ('df["타입C"].mean()', '타입C 평균 = (86 + 97 + 74 + 95) / 4 = 352 / 4 = **88.0** (평균은 실수예요).'), ('df.loc["P3", "타입B"]', '`loc[행 이름, 열 이름]`은 **이름**으로 골라요. P3 행, 타입B 열 → **85**.'),
-           ('df.iloc[1, 2]', '`iloc[행 번호, 열 번호]`는 **0부터 세는 번호**로 골라요. 1번 행(P2), 2번 열(타입C) → **97**.'), ('df.shape', '`shape`는 (행 개수, 열 개수)예요. 행 P1~P4 4개, 열 타입A~C 3개 → (4, 3).'), ('len(df)', '`len(df)`는 **행**의 개수예요(P1~P4) → **4**.'),
-           ('list(df.columns)', '`columns`는 열 이름들이에요.'), ('df["타입A"].idxmax()', '`idxmax()`는 최댓값이 있는 **인덱스 이름**이에요. 타입A의 최댓값 100은 P4 행에 있어요 → **P4**.'), ('df["타입B"].argmin()', '`argmin()`은 최솟값의 **정수 위치**(0부터)예요. 타입B(83, 74, 85, 91)의 최솟값 74는 1번 위치 → **1**.'),
-           ('df.loc["P1"].sum()', 'P1 행 전체의 합: 90 + 83 + 86 = **259**.'), ('df.iloc[-1, 0]', '-1은 마지막 행(P4), 0번 열은 타입A → **100**.'), ('(df["타입A"] - df["타입B"]).max()', '열끼리 빼면 같은 행끼리 계산돼요: 90−83 = 7, 89−74 = 15, 93−85 = 8, 100−91 = 9 → 최댓값 **15**.'),
+           ('df.iloc[1, 2]', '`iloc[행 번호, 열 번호]`는 **0부터 세는 번호**로 골라요. 1번 행(P2), 2번 열(타입C) → **97**.'), ('df.shape', '`shape`는 (행 개수, 열 개수)예요. 행 P1~P4 4개, 열 타입A~C 3개 → (4, 3).'), ('len(df)', '`len(df)`는 데이터프레임의 **행** 개수예요. P1, P2, P3, P4 네 행이라 `4`예요. 열 개수는 `len(df.columns)`로 구해요(3).'),
+           ('list(df.columns)', '`columns`는 데이터프레임의 **열 이름**들이에요. 사전의 키였던 타입A, 타입B, 타입C가 열 이름이 되어 `[\'타입A\', \'타입B\', \'타입C\']`예요. P1~P4는 행 이름(index)이에요.'), ('df["타입A"].idxmax()', '`idxmax()`는 최댓값이 있는 **인덱스 이름**이에요. 타입A의 최댓값 100은 P4 행에 있어요 → **P4**.'), ('df["타입B"].argmin()', '`argmin()`은 최솟값의 **정수 위치**(0부터)예요. 타입B(83, 74, 85, 91)의 최솟값 74는 1번 위치 → **1**.'),
+           ('df.loc["P1"].sum()', '`df.loc["P1"]`은 P1 행 전체(타입A 90, 타입B 83, 타입C 86)예요. `sum()`으로 더하면 90 + 83 + 86 = `259`예요.'), ('df.iloc[-1, 0]', '`iloc[-1, 0]`에서 행 번호 -1은 **마지막 행** P4, 열 번호 0은 첫 열 타입A예요. P4의 타입A 값은 `100`이에요.'), ('(df["타입A"] - df["타입B"]).max()', '열끼리 빼면 같은 행끼리 계산돼요: 90−83 = 7, 89−74 = 15, 93−85 = 8, 100−91 = 9 → 최댓값 **15**.'),
            ('df["타입A"].count()', '`count()`는 빈 값(NaN)이 아닌 값의 개수예요. 타입A에는 빈 값이 없어 **4**.'), ('df.loc["P5", "타입A"]', '없는 행 이름을 loc으로 읽으면 오류(KeyError)예요.'),
            ('df["타입D"].sum()', '없는 열 이름이에요.'), ('df.iloc[4, 0]', '행 번호는 0~3까지예요. 4는 범위를 벗어나요.')]
     for i, (e, ex) in enumerate(pdq):
@@ -1004,17 +1014,17 @@ def lec4(M):
         else:
             M.out(S, 'p4pd%d' % i, code, ex)
     pdm = [
-        (lines(DF, 'df["A-B"] = df["타입A"] - df["타입B"]', 'print(df["A-B"].tolist())'), '열끼리 빼면 같은 행끼리 계산된 새 열이 생겨요.'),
-        (lines(DF, 'df = df.drop("타입B", axis=1)', 'print(list(df.columns))'), '`drop(열 이름, axis=1)`은 열을 지워요.'),
+        (lines(DF, 'df["A-B"] = df["타입A"] - df["타입B"]', 'print(df["A-B"].tolist())'), '열끼리 빼면 **같은 행끼리** 계산돼요: 90 − 83 = 7, 89 − 74 = 15, 93 − 85 = 8, 100 − 91 = 9. 그 결과가 새 열 "A-B"가 되고 `tolist()`로 `[7, 15, 8, 9]`예요.'),
+        (lines(DF, 'df = df.drop("타입B", axis=1)', 'print(list(df.columns))'), '`drop("타입B", axis=1)`처럼 `axis=1`을 주면 **열**을 지워요. 타입B 열이 빠져 열 이름은 `[\'타입A\', \'타입C\']`만 남아요.'),
         (lines(DF, 'df = df.drop("P2")', 'print(list(df.index))'), '`drop(행 이름)`은 기본이 axis=0이라 행을 지워요.'),
         (lines(DF, 'df = df.rename(columns={"타입A": "A"})', 'print(list(df.columns))'), '`rename(columns={옛 이름: 새 이름})`으로 열 이름을 바꿔요.'),
         (lines(DF, 'df.loc["P5"] = [70, 80, 90]', 'print(df.shape)'), '`loc[새 행 이름] = 값들`로 행을 추가해요. 5행 3열이 돼요.'),
         (lines(DF, 'df["합"] = df.sum(axis=1)', 'print(df["합"].idxmax())'), '행 합: P1 259, P2 260, P3 252, P4 286 → 최대는 P4.'),
         (lines(DF, 'print(df.iloc[0:2].sum(axis=1).tolist())', ), '`iloc[0:2]`는 0, 1번 행(P1, P2)이에요(끝 미포함).'),
-        (lines(DF, 'print(df.loc["P1":"P2", "타입A"].tolist())', ), '`loc`의 이름 범위는 **끝도 포함**해요(iloc과 달라요).'),
-        (lines(PD, 's = pd.Series([10, 20, 30], index=["a", "b", "c"])', 'print(s["b"] + s.iloc[2])'), '시리즈는 인덱스 이름(s["b"])이나 위치(`iloc`)로 읽어요. 20 + 30.'),
-        (lines(PD, 's = pd.Series({"서울": 950, "부산": 340, "인천": 290})', 'print(s.index.tolist())'), '사전으로 시리즈를 만들면 **키가 인덱스**가 돼요.'),
-        (lines(PD, 's = pd.Series([1, 2, 3])', 'print(s.index.tolist(), s.sum())'), '인덱스를 주지 않으면 0부터 번호가 붙어요.'),
+        (lines(DF, 'print(df.loc["P1":"P2", "타입A"].tolist())', ), '`loc`으로 이름 범위를 고르면 **끝 이름도 포함**해요. "P1":"P2"는 P1과 P2 두 행이라 타입A 값 `[90, 89]`예요. 번호로 자르는 iloc은 끝을 포함하지 않아요.'),
+        (lines(PD, 's = pd.Series([10, 20, 30], index=["a", "b", "c"])', 'print(s["b"] + s.iloc[2])'), '시리즈는 인덱스 **이름**(`s["b"]`)이나 **위치**(`s.iloc[2]`)로 값을 읽어요. 이름 "b"의 값은 20, 위치 2(세 번째)의 값은 30이라 20 + 30 = `50`이에요.'),
+        (lines(PD, 's = pd.Series({"서울": 950, "부산": 340, "인천": 290})', 'print(s.index.tolist())'), '사전으로 시리즈를 만들면 사전의 **키가 인덱스**, 값이 데이터가 돼요. 그래서 인덱스는 `[\'서울\', \'부산\', \'인천\']`이에요.'),
+        (lines(PD, 's = pd.Series([1, 2, 3])', 'print(s.index.tolist(), s.sum())'), '인덱스를 따로 주지 않으면 0부터 번호가 붙어 `[0, 1, 2]`이고, `sum()`은 값 1 + 2 + 3 = `6`이에요. print에 두 값을 쉼표로 주면 공백으로 이어서 출력돼요.'),
         (lines(PD, 's = pd.Series([4, 8, 6])', 'print(s * 2)'), '시리즈 × 2는 모든 값에 곱해요. 출력 끝에 자료형(dtype)이 나와요.'),
         (lines(PD, 's = pd.Series([3, 9, 6], index=["x", "y", "z"])', 'print(s.max(), s.idxmax(), s.argmax())'), '`idxmax`는 인덱스 이름, `argmax`는 정수 위치예요.'),
     ]
@@ -1025,12 +1035,12 @@ def lec4(M):
 
     M.blank(S, 'p4bl0', lines(NP, 'a = np.____(1, 10, 2)', 'print(a)'), 'arange', ['np.arange'], '`np.arange(시작, 끝, 증감)`은 범위의 수로 배열을 만들어요(끝 미포함).',
             '출력 결과가 `[1 3 5 7 9]`가 되도록 빈칸에 들어갈 NumPy 함수 이름을 쓰시오.', expect='[1 3 5 7 9]')
-    M.blank(S, 'p4bl1', lines(NP, 'a = np.arange(6).____(2, 3)', 'print(a.shape)'), 'reshape', [], '`reshape`는 원소는 그대로 두고 형태만 바꿔요.', '출력 결과가 `(2, 3)`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='(2, 3)')
-    M.blank(S, 'p4bl2', lines(NP, 'a = np.array([[1, 2, 3], [4, 5, 6]])', 'print(a.____)'), 'ndim', [], '`ndim`은 차원 수예요.', '출력 결과가 `2`가 되도록 빈칸에 들어갈 속성 이름을 쓰시오. (shape나 size가 아닌 것)', expect='2')
-    M.blank(S, 'p4bl3', lines(DF, 'print(df.sum(axis=____)["P1"])'), '1', [], '행 방향(가로) 합은 `axis=1`이에요.', '각 행의 합을 구해 P1 행의 합 `259`가 출력되도록 빈칸에 들어갈 숫자를 쓰시오.', expect='259')
-    M.blank(S, 'p4bl4', lines(DF, 'print(df.____["P2", "타입A"])'), 'loc', [], '이름으로 고를 때는 `loc`이에요.', '출력 결과가 `89`가 되도록 빈칸에 들어갈 속성 이름을 쓰시오. (행·열 **이름**으로 선택)', expect='89')
-    M.blank(S, 'p4bl5', lines(DF, 'print(df.____[1, 0])'), 'iloc', [], '번호로 고를 때는 `iloc`이에요.', '출력 결과가 `89`가 되도록 빈칸에 들어갈 속성 이름을 쓰시오. (행·열 **번호**로 선택)', expect='89')
-    M.blank(S, 'p4bl6', lines(NP, 'a = np.____((2, 2))', 'print(a)'), 'ones', ['np.ones'], '`np.ones(형태)`는 1로 채운 실수 배열이에요.', '출력 결과가 다음과 같도록 빈칸에 들어갈 NumPy 함수 이름을 쓰시오.\n\n```\n[[1. 1.]\n [1. 1.]]\n```', expect='[[1. 1.]\n [1. 1.]]')
+    M.blank(S, 'p4bl1', lines(NP, 'a = np.arange(6).____(2, 3)', 'print(a.shape)'), 'reshape', [], '`reshape(2, 3)`은 원소 6개는 그대로 두고 모양만 **2행 3열**로 바꿔요. 그래서 shape은 `(2, 3)`이에요.', '출력 결과가 `(2, 3)`이 되도록 빈칸에 들어갈 함수 이름을 쓰시오.', expect='(2, 3)')
+    M.blank(S, 'p4bl2', lines(NP, 'a = np.array([[1, 2, 3], [4, 5, 6]])', 'print(a.____)'), 'ndim', [], '`ndim`은 배열의 **차원 수**예요. 대괄호가 두 겹인 2행 3열 배열이라 `2`예요. 같은 배열의 `shape`은 `(2, 3)`, `size`는 `6`이에요.', '출력 결과가 `2`가 되도록 빈칸에 들어갈 속성 이름을 쓰시오. (shape나 size가 아닌 것)', expect='2')
+    M.blank(S, 'p4bl3', lines(DF, 'print(df.sum(axis=____)["P1"])'), '1', [], '`sum(axis=1)`은 각 **행**의 값을 가로로 더해요. P1 행은 90 + 83 + 86 = `259`예요. `axis=0`이면 열마다 세로로 더해요.', '각 행의 합을 구해 P1 행의 합 `259`가 출력되도록 빈칸에 들어갈 숫자를 쓰시오.', expect='259')
+    M.blank(S, 'p4bl4', lines(DF, 'print(df.____["P2", "타입A"])'), 'loc', [], '`loc[행 이름, 열 이름]`은 **이름**으로 골라요. P2 행의 타입A 값 `89`가 나와요. 번호로 고를 때는 `iloc`이에요.', '출력 결과가 `89`가 되도록 빈칸에 들어갈 속성 이름을 쓰시오. (행·열 **이름**으로 선택)', expect='89')
+    M.blank(S, 'p4bl5', lines(DF, 'print(df.____[1, 0])'), 'iloc', [], '`iloc[행 번호, 열 번호]`는 **위치(번호)**로 골라요. 1번 행은 P2, 0번 열은 타입A라 P2의 타입A 값 `89`가 나와요. 이름으로 고를 때는 `loc`이에요.', '출력 결과가 `89`가 되도록 빈칸에 들어갈 속성 이름을 쓰시오. (행·열 **번호**로 선택)', expect='89')
+    M.blank(S, 'p4bl6', lines(NP, 'a = np.____((2, 2))', 'print(a)'), 'ones', ['np.ones'], '`np.ones(형태)`는 모든 원소를 1로 채운 배열을 만들어요. 기본 자료형이 실수라 `1`이 아니라 `1.`로 출력돼요. 0으로 채우려면 `np.zeros`예요.', '출력 결과가 다음과 같도록 빈칸에 들어갈 NumPy 함수 이름을 쓰시오.\n\n```\n[[1. 1.]\n [1. 1.]]\n```', expect='[[1. 1.]\n [1. 1.]]')
     M.odd(S, 'p4odd0', ['import numpy as np; print(np.arange(3).size)', 'import numpy as np; print(np.zeros((1, 3)).size)', 'import numpy as np; print(np.array([[1, 2, 3]]).size)',
                         'import numpy as np; print(np.ones((3, 1)).size)', 'import numpy as np; print(np.ones((3, 1)).ndim)'], '나머지는 원소가 3개(size 3)이고, `ndim`은 차원 수라 2예요.')
     M.err1(S, 'p4err0', ['import numpy as np; print(np.arange(6).reshape(2, 3))', 'import numpy as np; print(np.arange(6).reshape(3, 2))', 'import numpy as np; print(np.arange(6).reshape(6, 1))',

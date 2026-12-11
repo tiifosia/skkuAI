@@ -297,7 +297,16 @@
     root.innerHTML = '';
     const back = el('<div class="modal-back" role="dialog" aria-modal="true"><div class="modal">' + html + '</div></div>');
     root.appendChild(back);
-    const close = () => { root.innerHTML = ''; modalKey = null; };
+    const prev = document.activeElement;
+    // 닫으면 열기 전에 있던 곳으로 포커스를 돌려준다(그 버튼이 사라졌으면 화면으로)
+    const close = () => {
+      root.innerHTML = ''; modalKey = null;
+      const a = document.activeElement;
+      if (a && a !== document.body && a.isConnected) return;
+      if (prev && prev !== document.body && prev.isConnected) prev.focus({ preventScroll: true });
+      else $('#screen').focus({ preventScroll: true });
+    };
+    modalClose = close;
     back.addEventListener('click', (e) => { if (e.target === back && !back.dataset.sticky) close(); });
     if (onMount) onMount($('.modal', back), close, back);
     const f = $('.modal [autofocus]', back) || $('.modal button', back);
@@ -305,6 +314,7 @@
     return close;
   }
   let modalKey = null;
+  let modalClose = null;
   function confirmBox(title, text, okLabel, onOk, danger) {
     modal('<h2>' + esc(title) + '</h2><p class="muted">' + esc(text) + '</p><div class="row end"><button class="btn ghost" data-x>취소</button><button class="btn ' + (danger ? 'danger' : 'primary') + '" data-ok>' + esc(okLabel) + '</button></div>', (m, close) => {
       $('[data-x]', m).onclick = close;
@@ -335,6 +345,9 @@
     }
     render();
     window.scrollTo(0, 0);
+    // 누른 버튼이 화면과 함께 사라지면 포커스가 문서 밖으로 빠진다: 새 화면으로 옮겨 Tab·화면 읽기 프로그램이 여기서 이어지게
+    const a = document.activeElement;
+    if (!a || a === document.body || !a.isConnected) $('#screen').focus({ preventScroll: true });
   }
   // 브라우저·휴대폰의 뒤로 가기 버튼이 앱을 벗어나지 않고 이전 화면으로 가도록
   window.addEventListener('popstate', (e) => {
@@ -383,7 +396,7 @@
     // 한글 등 입력기 조합 중의 키(Enter 포함)는 무시: 조합이 끝나기 전에 제출되는 문제 방지
     if (e.isComposing || e.keyCode === 229) return;
     if ($('#modal-root').firstChild) {
-      if (e.key === 'Escape' && !$('.modal-back[data-sticky]')) $('#modal-root').innerHTML = '';
+      if (e.key === 'Escape' && !$('.modal-back[data-sticky]')) { if (modalClose) modalClose(); else $('#modal-root').innerHTML = ''; }
       if (modalKey) modalKey(e);
       return;
     }
@@ -1375,6 +1388,8 @@
       let left = q.type === 'output' || q.type === 'order' || q.type === 'match' || q.type === 'blank' || q.type === 'short' ? 45 : 25;
       timerEl.textContent = '⏱ ' + left + '초';
       const t = setInterval(() => {
+        // '그만할까요?' 같은 확인창이 떠 있는 동안은 멈춘다: 창을 읽다가 시간 초과로 하트를 잃지 않게
+        if ($('#modal-root').firstChild) return;
         left--;
         timerEl.textContent = '⏱ ' + left + '초';
         timerEl.classList.toggle('low', left <= 5);

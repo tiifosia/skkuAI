@@ -107,37 +107,37 @@ print(d, d.shape)`,
         },
       ],
       quiz: [
-        { type: 'mc', q: '`import numpy as np`의 의미는?', choices: ['numpy를 np라는 이름으로 불러온다', 'np라는 새 모듈을 만든다', 'numpy를 설치한다', 'numpy에서 np 함수만 가져온다'], answer: 0, explain: 'as로 별명을 붙여요.' },
+        { type: 'mc', q: '`import numpy as np`의 의미는?', choices: ['numpy를 np라는 이름으로 불러온다', 'np라는 새 모듈을 만든다', 'numpy를 설치한다', 'numpy에서 np 함수만 가져온다'], answer: 0, explain: '`import 모듈 as 별명`은 모듈을 짧은 별명으로 불러와요. `import numpy as np` 뒤로는 `numpy.array` 대신 `np.array`처럼 쓸 수 있어요.' },
         { type: 'mc', q: '출력 결과는?', out: true, code: `import numpy as np
 a = np.array([[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]])
 print(a.shape)`, choices: ['`(3, 4)`', '`(4, 3)`', '`12`', '`(2, 12)`'], answer: 0, explain: '3행 4열 → (행, 열) = (3, 4)' },
         { type: 'output', code: `import numpy as np
 a = np.array([0, 1, 2, 3])
-print(a.ndim)`, answer: '1', explain: '1차원 배열.' },
+print(a.ndim)`, answer: '1', explain: '`ndim`은 배열의 **차원 수**예요. `[0, 1, 2, 3]`은 대괄호가 한 겹인 1차원 배열이라 `1`이에요. `[[...], [...]]`처럼 두 겹이면 2예요.' },
         { type: 'output', code: `import numpy as np
 a = np.array([0, 1, 2, 3])
-print(a.size)`, answer: '4', explain: '원소 4개.' },
-        { type: 'mc', q: 'shape이 (2, 3, 4)인 배열의 size는?', choices: ['24', '9', '3', '(2, 3, 4)'], answer: 0, explain: '2 × 3 × 4 = 24' },
+print(a.size)`, answer: '4', explain: '`size`는 배열에 들어 있는 **원소의 전체 개수**예요. 0, 1, 2, 3 네 개라 `4`예요.' },
+        { type: 'mc', q: 'shape이 (2, 3, 4)인 배열의 size는?', choices: ['24', '9', '3', '(2, 3, 4)'], answer: 0, explain: '`size`는 원소의 전체 개수라 shape의 수를 모두 곱해요. 2 × 3 × 4 = `24`예요. `(2, 3, 4)`는 size가 아니라 shape 그 자체예요.' },
         { type: 'match', pairs: [['`ndim`', '차원 수'], ['`shape`', '각 차원의 크기(형태)'], ['`size`', '전체 원소 개수'], ['`reshape`', '배열의 형태 변경']], explain: 'NumPy 배열의 기본 속성.' },
         { type: 'mc', q: '`np.zeros((2, 3))`가 만드는 것은?', choices: ['0으로 채운 2행 3열 배열', '0부터 3까지의 배열', '2와 3으로 채운 배열', '길이 6인 빈 리스트'], answer: 0, explain: '형태 (2, 3), 값은 0.(실수)' },
-        { type: 'mc', q: '`np.arange(0, 1, 0.1)`의 마지막 원소는?', choices: ['0.9', '1.0', '0.1', '1.1'], answer: 0, explain: '끝(1)은 포함하지 않아요.' },
+        { type: 'mc', q: '`np.arange(0, 1, 0.1)`의 마지막 원소는?', choices: ['0.9', '1.0', '0.1', '1.1'], answer: 0, explain: '`np.arange(시작, 끝, 간격)`은 끝 값을 **포함하지 않아요**. 0부터 0.1씩 늘려 0.0, 0.1, …, 0.9까지 만들고 1.0 앞에서 멈추니 마지막 원소는 `0.9`예요.' },
         { type: 'mc', q: '`np.random.randint(0, 10, 2)`의 결과로 알맞은 것은?', choices: ['0 이상 10 미만 정수 2개', '0 이상 10 이하 정수 2개', '0~1 사이 실수 2개', '정수 10개'], answer: 0, explain: '(시작, 끝, 개수), 끝 미포함.' },
-        { type: 'mc', q: '`np.random.normal(1, 2, 10)`의 의미는?', choices: ['평균 1, 표준편차 2인 정규분포 수 10개', '1부터 10까지 2씩 증가', '1과 2 사이 무작위 수 10개', '평균 2, 표준편차 1인 수 10개'], answer: 0, explain: '(평균, 표준편차, 개수)' },
+        { type: 'mc', q: '`np.random.normal(1, 2, 10)`의 의미는?', choices: ['평균 1, 표준편차 2인 정규분포 수 10개', '1부터 10까지 2씩 증가', '1과 2 사이 무작위 수 10개', '평균 2, 표준편차 1인 수 10개'], answer: 0, explain: '`np.random.normal(평균, 표준편차, 개수)` 순서예요. 그래서 평균 1, 표준편차 2인 정규분포에서 수 10개를 뽑아요.' },
         { type: 'output', code: `import numpy as np
 a = np.array([0, 1, 2, 3, 4, 5])
-print(a.reshape(2, 3).shape)`, answer: '(2, 3)', explain: '6개를 2행 3열로.' },
-        { type: 'mc', q: '원소가 6개인 배열에 쓸 수 **없는** reshape은?', choices: ['`reshape(4, 2)`', '`reshape(2, 3)`', '`reshape(3, 2)`', '`reshape(6,)`'], answer: 0, explain: '4 × 2 = 8 ≠ 6' },
-        { type: 'ox', q: '`np.ones((2, 3))`은 1로 채워진 2행 3열 배열을 만든다.', answer: true, explain: '값은 1.(실수)' },
+print(a.reshape(2, 3).shape)`, answer: '(2, 3)', explain: '`reshape(2, 3)`은 원소 6개는 그대로 두고 모양만 **2행 3열**로 바꿔요. 그래서 shape은 `(2, 3)`이에요. 2 × 3 = 6처럼 원소 수가 맞아야 바꿀 수 있어요.' },
+        { type: 'mc', q: '원소가 6개인 배열에 쓸 수 **없는** reshape은?', choices: ['`reshape(4, 2)`', '`reshape(2, 3)`', '`reshape(3, 2)`', '`reshape(6,)`'], answer: 0, explain: 'reshape 전후의 원소 수가 같아야 해요. `reshape(4, 2)`는 4 × 2 = 8칸이 필요한데 원소는 6개뿐이라 에러가 나요. 나머지는 2 × 3, 3 × 2, 6으로 모두 6칸이에요.' },
+        { type: 'ox', q: '`np.ones((2, 3))`은 1로 채워진 2행 3열 배열을 만든다.', answer: true, explain: '맞아요. `np.ones((2, 3))`은 2행 3열을 1로 채워요. 다만 기본 자료형이 실수라 `1`이 아니라 `1.`로 출력돼요.' },
         { type: 'output', code: `import numpy as np
-print(np.arange(5))`, answer: '[0 1 2 3 4]', explain: '배열은 콤마 없이 출력돼요.' },
+print(np.arange(5))`, answer: '[0 1 2 3 4]', explain: '`np.arange(5)`는 0부터 4까지의 배열이에요. NumPy 배열을 print하면 리스트와 달리 **쉼표 없이** 공백으로 구분해 `[0 1 2 3 4]`로 보여요.' },
         { type: 'output', code: `import numpy as np
-print(np.array([[1, 2], [3, 4]]).size)`, answer: '4', explain: '2 × 2 = 4' },
+print(np.array([[1, 2], [3, 4]]).size)`, answer: '4', explain: '`[[1, 2], [3, 4]]`는 2행 2열 배열이에요. size는 원소의 전체 개수라 2 × 2 = `4`예요.' },
         { type: 'mc', q: 'NumPy에 대한 설명으로 **틀린** 것은?', choices: ['Numerical Python의 줄임말이다', 'pandas와 matplotlib의 기반이 된다', 'array 단위로 데이터를 관리한다', '그래프를 그리는 것이 주된 목적이다'], answer: 3, explain: '그래프는 matplotlib의 역할.' },
         { type: 'output', code: `import numpy as np
 b = np.array([[0, 1, 2], [3, 4, 5]])
-print(b.ndim, b.size)`, answer: '2 6', explain: '2차원, 원소 6개.' },
+print(b.ndim, b.size)`, answer: '2 6', explain: '대괄호가 두 겹이라 ndim은 `2`(2차원)이고, 2행 3열에 원소가 6개라 size는 `6`이에요. print에 쉼표로 두 값을 주면 공백으로 이어서 `2 6`이 출력돼요.' },
         { type: 'blank', q: 'numpy를 np라는 이름으로 불러오세요.', code: `___ numpy ___ np
-a = np.array([1, 2, 3])`, options: ['import', 'as', 'from', 'in'], answer: ['import', 'as'], explain: 'import 모듈 as 별명' },
+a = np.array([1, 2, 3])`, options: ['import', 'as', 'from', 'in'], answer: ['import', 'as'], explain: '`import 모듈 as 별명` 형식이에요. 첫 빈칸은 `import`, 둘째 빈칸은 `as`예요. 그래서 아래 줄에서 `np.array`로 쓸 수 있어요.' },
         { type: 'mc', q: 'NumPy가 특히 편리한 기능을 제공하는 연산은?', choices: ['벡터 및 행렬 연산', '문자열 암호화', '웹 페이지 디자인', '파일 압축'], answer: 0, explain: 'Numerical Python: 벡터·행렬 연산에 매우 편리해요.' },
         { type: 'mc', q: 'NumPy를 설치하는 명령은?', choices: ['`pip install numpy`', '`import numpy`', '`pip numpy`', '`install numpy as np`'], answer: 0, explain: '설치는 pip install, 불러오기는 import numpy as np.' },
         { type: 'mc', q: '`np.random.rand(3)`의 결과로 알맞은 것은?', choices: ['0과 1 사이 무작위 수 3개로 된 1차원 배열', '`[0 1 2]`', '3×3 무작위 행렬', '1부터 3까지의 정수'], answer: 0, explain: 'rand(개수): 0~1 사이 무작위 수로 채운 1차원 배열.' },
@@ -357,21 +357,21 @@ df = pd.DataFrame(a, index=["P1", "P2", "P3"])
 print(df.iloc[1, 2])`, answer: '97', explain: '1번째 행(P2), 2번째 열(타입C) → 97' },
         { type: 'mc', q: 'P1, P2, P3 행이 있는 df에서 `df.iloc[1:3]`이 선택하는 행은?', choices: ['P2, P3', 'P1, P2', 'P1, P2, P3', 'P2만'], answer: 0, explain: '위치 1, 2 (3은 제외).' },
         { type: 'mc', q: '같은 df에서 `df.loc["P1":"P2"]`가 선택하는 행은?', choices: ['P1, P2', 'P1만', 'P2, P3', 'P1, P2, P3'], answer: 0, explain: 'loc은 끝(P2)을 포함해요.' },
-        { type: 'mc', q: '`df.drop(["반"], axis=1)`이 삭제하는 것은?', choices: ['"반" 열', '"반" 행', '첫 번째 행', '모든 열'], answer: 0, explain: 'axis=1 → 열.' },
+        { type: 'mc', q: '`df.drop(["반"], axis=1)`이 삭제하는 것은?', choices: ['"반" 열', '"반" 행', '첫 번째 행', '모든 열'], answer: 0, explain: '`drop`에서 `axis=1`은 **열** 방향, `axis=0`은 **행** 방향이에요. 그래서 `df.drop(["반"], axis=1)`은 "반"이라는 이름의 열을 지워요.' },
         { type: 'mc', q: '`inplace=True`의 의미는?', choices: ['원본 데이터프레임을 직접 수정', '새 데이터프레임을 만들어 반환', '변경을 취소', '파일로 저장'], answer: 0, explain: 'inplace = 제자리에서.' },
         { type: 'mc', q: '`df.sum(axis=1)`이 계산하는 것은?', choices: ['각 행의 합 (행 방향 합)', '각 열의 합', '전체 합 하나', '행의 개수'], answer: 0, explain: 'axis=1 → P1, P2…마다 가로로 더한 합.' },
         { type: 'output', code: `import pandas as pd
 df = pd.DataFrame({"타입A": [90, 89, 93, 100]})
 print(df["타입A"].mean())`, answer: '93.0', explain: '(90 + 89 + 93 + 100) / 4 = 372 / 4 = 93.0' },
         { type: 'mc', q: '`idxmax`와 `argmax`의 차이는?', choices: ['idxmax는 최댓값의 인덱스 이름, argmax는 정수 위치', '둘은 같다', 'idxmax는 최댓값 자체', 'argmax는 최솟값'], answer: 0, explain: 'idx = 인덱스 이름, arg = 정수 위치.' },
-        { type: 'match', pairs: [['`count`', 'NaN이 아닌 값의 개수'], ['`mean`', '평균'], ['`median`', '중간값'], ['`std`', '표준편차']], explain: '분석 함수.' },
-        { type: 'mc', q: '모든 행에 0을 넣은 "타입D" 열을 추가하는 코드는?', choices: ['`df["타입D"] = 0`', '`df.loc["타입D"] = 0`', '`df.add("타입D")`', '`df.append("타입D")`'], answer: 0, explain: '열은 df["이름"] = 값' },
+        { type: 'match', pairs: [['`count`', 'NaN이 아닌 값의 개수'], ['`mean`', '평균'], ['`median`', '중간값'], ['`std`', '표준편차']], explain: '`count`는 비어 있지 않은(NaN이 아닌) 값의 개수, `mean`은 평균, `median`은 값을 크기순으로 세웠을 때 가운데 값(중간값), `std`는 값이 평균에서 얼마나 흩어져 있는지 나타내는 표준편차(standard deviation)예요.' },
+        { type: 'mc', q: '모든 행에 0을 넣은 "타입D" 열을 추가하는 코드는?', choices: ['`df["타입D"] = 0`', '`df.loc["타입D"] = 0`', '`df.add("타입D")`', '`df.append("타입D")`'], answer: 0, explain: '열은 `df["열 이름"] = 값`으로 추가해요. 값으로 0 하나만 주면 모든 행에 0이 들어가요. `df.loc["타입D"] = 0`은 열이 아니라 **행**을 추가하는 코드예요.' },
         { type: 'mc', q: '"P4" 행을 추가하는 코드는?', choices: ['`df.loc["P4"] = [81, 91, 95, 84]`', '`df["P4"] = [81, 91, 95, 84]`', '`df.iloc["P4"] = [81, 91, 95, 84]`', '`df.add_row("P4")`'], answer: 0, explain: '행은 df.loc["이름"] = [...]' },
-        { type: 'mc', q: '`pd.read_csv("a.csv", index_col=0)`에서 `index_col=0`의 의미는?', choices: ['0번째 열을 행 인덱스로 사용', '0번째 행을 열 이름으로 사용', '인덱스를 만들지 않음', '0행부터 읽기'], answer: 0, explain: '열 이름은 header=0.' },
-        { type: 'mc', q: '한글 윈도우 엑셀에서 만든 CSV를 읽을 때 수업에서 사용한 encoding은?', choices: ['`"euc-kr"`', '`"ascii"`', '`"latin-1"`', '`"hex"`'], answer: 0, explain: '한글 인코딩 euc-kr.' },
+        { type: 'mc', q: '`pd.read_csv("a.csv", index_col=0)`에서 `index_col=0`의 의미는?', choices: ['0번째 열을 행 인덱스로 사용', '0번째 행을 열 이름으로 사용', '인덱스를 만들지 않음', '0행부터 읽기'], answer: 0, explain: '`index_col=0`은 CSV의 **0번째 열**을 행 인덱스(행 이름)로 쓰라는 뜻이에요. 첫 행을 열 이름으로 쓰는 것은 `header=0`이고, 이것은 기본값이에요.' },
+        { type: 'mc', q: '한글 윈도우 엑셀에서 만든 CSV를 읽을 때 수업에서 사용한 encoding은?', choices: ['`"euc-kr"`', '`"ascii"`', '`"latin-1"`', '`"hex"`'], answer: 0, explain: '한글 윈도우의 엑셀은 CSV를 한글 인코딩 `euc-kr`로 저장해요. 그래서 `pd.read_csv("파일.csv", encoding="euc-kr")`처럼 인코딩을 알려 줘야 한글이 깨지지 않아요.' },
         { type: 'output', code: `import pandas as pd
 s = pd.Series([10, 20, 30])
-print(s.sum())`, answer: '60', explain: '10 + 20 + 30' },
+print(s.sum())`, answer: '60', explain: '`sum()`은 시리즈의 값을 모두 더해요. 10 + 20 + 30 = `60`이에요.' },
         { type: 'output', code: `import pandas as pd
 df = pd.DataFrame({"A": [5, 9, 7]}, index=["x", "y", "z"])
 print(df["A"].idxmax())`, answer: 'y', explain: '최댓값 9가 있는 인덱스 이름 y.' },
@@ -522,18 +522,18 @@ plt.show()`,
         { type: 'mc', q: '그래프를 화면에 표시하는 함수는?', choices: ['`plt.show()`', '`plt.plot()`', '`plt.draw_all()`', '`plt.print()`'], answer: 0, explain: 'plot은 그리기, show는 보여주기.' },
         { type: 'mc', q: '범례를 표시하는 함수는?', choices: ['`plt.legend()`', '`plt.label()`', '`plt.title()`', '`plt.show()`'], answer: 0, explain: 'label은 plot의 인수, 표시는 legend().' },
         { type: 'mc', q: '그래프 제목을 붙이는 함수는?', choices: ['`plt.title()`', '`plt.name()`', '`plt.legend()`', '`plt.head()`'], answer: 0, explain: 'plt.title("...")' },
-        { type: 'match', pairs: [['`b`', '파란색'], ['`r`', '빨간색'], ['`o`', '원 마커'], ['`--`', '대시선(파선)']], explain: '포맷 문자열 기호.' },
+        { type: 'match', pairs: [['`b`', '파란색'], ['`r`', '빨간색'], ['`o`', '원 마커'], ['`--`', '대시선(파선)']], explain: 'plot의 포맷 문자열에는 색·마커·선 모양 기호를 붙여 써요. 색은 영어 첫 글자(`b` = blue, `r` = red), `o`는 동그라미 모양 마커, `--`는 대시선이에요. 예를 들어 `"ro--"`는 빨간 원 마커를 대시선으로 이은 그래프예요.' },
         { type: 'mc', q: '포맷 문자열 `"bo:"`의 의미는?', choices: ['파란색, 원 마커, 점선', '검은색, 원 마커, 실선', '파란색, 사각형, 대시선', '빨간색, 원 마커, 점선'], answer: 0, explain: 'b 파랑 + o 원 + : 점선' },
         { type: 'mc', q: '포맷 문자열 `"rv--"`의 의미는?', choices: ['빨간색, 아래 삼각형 마커, 대시선', '빨간색, 위 삼각형, 점선', '초록색, 아래 삼각형, 실선', '빨간색, 원 마커, 대시선'], answer: 0, explain: 'r 빨강 + v 아래 삼각형 + -- 대시선' },
         { type: 'order', q: '범례가 있는 그래프를 그리는 코드를 완성하세요.', lines: ['import matplotlib.pyplot as plt', 'plt.plot([1, 2, 3], label="A")', 'plt.legend()', 'plt.show()'], explain: '임포트 → 이름 붙여 그리기 → 범례 → 표시.' },
         { type: 'blank', q: '범례에 표시할 이름을 지정하세요.', code: `plt.plot([10, 20, 30], ___="First Group")
 plt.legend()`, options: ['label', 'title', 'name', 'legend'], answer: ['label'], explain: 'plot(..., label="이름")' },
         { type: 'ox', q: '`label`을 지정하더라도 `plt.legend()`를 호출해야 범례가 보인다.', answer: true, explain: 'legend()가 범례를 표시해요.' },
-        { type: 'mc', q: 'matplotlib의 주된 용도는?', choices: ['데이터 시각화(그래프 그리기)', '데이터베이스 관리', '웹 서버 만들기', '난수 생성'], answer: 0, explain: '2D 그래프, 이미지.' },
+        { type: 'mc', q: 'matplotlib의 주된 용도는?', choices: ['데이터 시각화(그래프 그리기)', '데이터베이스 관리', '웹 서버 만들기', '난수 생성'], answer: 0, explain: 'matplotlib은 선 그래프·막대그래프·산점도 같은 2D 그래프와 이미지를 그리는 **시각화** 라이브러리예요. 보통 `import matplotlib.pyplot as plt`로 불러와 써요.' },
         { type: 'mc', q: '`plt.plot(x, y)`에서 첫 번째 인수는?', choices: ['x축 데이터', 'y축 데이터', '그래프 제목', '선 색상'], answer: 0, explain: 'plot(x축 데이터 셋, y축 데이터 셋)' },
         { type: 'mc', q: '수업에서 소개한 matplotlib 설치 명령은?', choices: ['`python -m pip install -U matplotlib`', '`pip remove matplotlib`', '`import install matplotlib`', '`python matplotlib.py`'], answer: 0, explain: '-U는 최신 버전으로 업그레이드 설치.' },
         { type: 'match', pairs: [['`c`', '청록(cyan)'], ['`m`', '자홍(magenta)'], ['`y`', '노랑(yellow)'], ['`k`', '검정(black)']], explain: '나머지 색 기호. 검정은 b가 아니라 k예요 (b는 blue).' },
-        { type: 'match', pairs: [['`-`', '실선'], ['`--`', '대시선'], ['`:`', '점선'], ['`-.`', '대시-점선']], explain: '선 모양 기호 4종.' },
+        { type: 'match', pairs: [['`-`', '실선'], ['`--`', '대시선'], ['`:`', '점선'], ['`-.`', '대시-점선']], explain: '기호 모양을 그대로 떠올리면 돼요. `-` 하나는 끊김 없는 실선, `--`는 짧은 선이 반복되는 대시선, `:`는 점이 이어진 점선, `-.`는 대시와 점이 번갈아 나오는 대시-점선이에요.' },
         { type: 'mc', q: '마커 `^`의 모양은?', choices: ['위 삼각형', '아래 삼각형', '사각형', '별'], answer: 0, explain: 'v는 아래, ^는 위, <는 왼쪽, >는 오른쪽 삼각형.' },
       ],
       summary: [
