@@ -155,7 +155,7 @@
       });
       const boss = {
         id: w.id + '-boss', kind: 'boss', world: w, num: 'BOSS', track: t,
-        title: w.bossTitle || w.lecture + ' 보스전', sub: w.bossSub || '이 강의 전체에서 무작위 출제 · 제한 시간',
+        title: w.bossTitle || w.lecture + ' 보스전', sub: w.bossSub || '이 강의 전체에서 무작위 12문제',
       };
       boss.order = order.length;
       w.boss = boss;
@@ -179,7 +179,7 @@
   const KEY = 'pyquest.v1';
   const DEFAULT = {
     name: '', xp: 0, stages: {}, wrong: {}, lessonsDone: {}, lessonPos: {}, seen: {}, labCode: null, resumes: {},
-    settings: { sound: true, unlockAll: false },
+    settings: { sound: true, unlockAll: false }, // unlockAll: 예전 '자유 모드' 설정. 이제 모든 스테이지가 열려 있어 읽지 않는다
     onboarded: false, exams: [], streak: { day: '', count: 0 }, answered: 0, correct: 0,
     bank: { r: {}, f: { sec: [], ty: [] }, mode: 'rand' },
   };
@@ -240,16 +240,9 @@
   /* ───────────── 진행 상태 ───────────── */
   const rec = (id) => S.stages[id] || {};
   const isCleared = (id) => !!rec(id).cleared;
-  function isUnlocked(item) {
-    if (S.settings.unlockAll) return true;
-    if (item.kind === 'boss') return item.world.stages.every((s) => isCleared(s.id));
-    let prev = null;
-    const ord = TRACK_INFO[item.track || TRACK].order;
-    for (let i = item.order - 1; i >= 0; i--) if (ord[i].kind === 'stage') { prev = ord[i]; break; }
-    return !prev || isCleared(prev.id);
-  }
+  // 잠금 없음: 모든 스테이지와 보스전을 순서와 상관없이 바로 풀 수 있다. '지금 여기'는 아직 클리어하지 않은 첫 항목
   function currentItem() {
-    return ORDER.find((x) => isUnlocked(x) && !isCleared(x.id)) || null;
+    return ORDER.find((x) => !isCleared(x.id)) || null;
   }
   function totalStars() {
     return ORDER.reduce((a, x) => a + (rec(x.id).stars || 0), 0);
@@ -461,13 +454,6 @@
     return s + '</span>';
   }
   function openItem(item) {
-    if (!isUnlocked(item)) {
-      modal('<h2>잠긴 스테이지예요</h2><p class="muted">앞 스테이지를 먼저 클리어하면 열려요. 시험이 급하다면 <strong>자유 모드</strong>를 켜서 모든 스테이지를 바로 열 수 있어요.</p><div class="row end"><button class="btn ghost" data-x>닫기</button><button class="btn primary" data-ok>자유 모드 켜기</button></div>', (m, close) => {
-        $('[data-x]', m).onclick = close;
-        $('[data-ok]', m).onclick = () => { S.settings.unlockAll = true; save(); close(); toast('자유 모드: 모든 스테이지가 열렸어요'); openItem(item); };
-      });
-      return;
-    }
     if (item.kind === 'boss') { startBoss(item.world); return; }
     const r = validResume(item.id);
     if (r) {
@@ -589,10 +575,9 @@
           return;
         }
         const r = rec(item.id);
-        const unlocked = isUnlocked(item);
-        const cls = ['node', item.kind === 'boss' ? 'boss' : '', r.cleared ? 'cleared' : '', !unlocked ? 'locked' : '', cur && cur.id === item.id ? 'current' : ''].join(' ');
-        const rr = item.kind === 'stage' && unlocked && !r.cleared && validResume(item.id);
-        const right = r.cleared ? starsHTML(r.stars || 0) : !unlocked ? '<span class="pill">잠김</span>' : rr ? '<span class="pill lav">이어 풀기 ' + rr.idx + '/' + rr.qids.length + '</span>' : cur && cur.id === item.id ? '<span class="pill lav">지금 여기</span>' : '<span class="pill">도전 가능</span>';
+        const cls = ['node', item.kind === 'boss' ? 'boss' : '', r.cleared ? 'cleared' : '', cur && cur.id === item.id ? 'current' : ''].join(' ');
+        const rr = item.kind === 'stage' && !r.cleared && validResume(item.id);
+        const right = r.cleared ? starsHTML(r.stars || 0) : rr ? '<span class="pill lav">이어 풀기 ' + rr.idx + '/' + rr.qids.length + '</span>' : cur && cur.id === item.id ? '<span class="pill lav">지금 여기</span>' : '<span class="pill">도전 가능</span>';
         const qn = item.kind === 'boss' ? '' : ' · 문제 ' + (item.quiz || []).length + '개';
         const b = el('<button class="' + cls + '" type="button"><span class="node-num">' + esc(item.kind === 'boss' ? '♛' : item.num) + '</span><span style="min-width:0"><span class="node-title">' + esc(item.title) + '</span><span class="node-sub" style="display:block">' + esc(item.sub || '') + (item.kind === 'stage' ? qn : '') + '</span></span><span class="node-right">' + right + '</span></button>');
         b.onclick = () => openItem(item);
@@ -832,7 +817,7 @@
     const card = el('<section class="panel lesson-card"><div class="lesson-top"><span class="caption">배우기 ' + total + ' / ' + total + ' · 정리</span></div><div class="lesson-progress"><i style="width:100%"></i></div><h2>핵심 정리</h2><div class="lesson-body">' +
       md((st.summary || []).map((x) => '- ' + x).join('\n')) + '</div></section>');
     if (st.traps && st.traps.length) card.appendChild(warnBlock(st.traps.map((x) => '- ' + x).join('\n')));
-    card.appendChild(el('<p class="muted" style="font-size:14px">이 정리는 상단 메뉴의 <strong>요약노트</strong>에서 언제든 다시 볼 수 있어요. 이제 문제 ' + (st.quiz || []).length + '개(약 ' + Math.max(3, Math.round((st.quiz || []).length * 0.6)) + '분)로 확인해 봐요. 목숨 제한은 없으니 틀려도 끝까지 풀면 클리어! 중간에 나가도 이어서 풀 수 있어요.</p>'));
+    card.appendChild(el('<p class="muted" style="font-size:14px">이 정리는 상단 메뉴의 <strong>요약노트</strong>에서 언제든 다시 볼 수 있어요. 이제 문제 ' + (st.quiz || []).length + '개(약 ' + Math.max(3, Math.round((st.quiz || []).length * 0.6)) + '분)로 확인해 봐요. 목숨도 제한 시간도 없으니 틀려도 끝까지 풀면 클리어! 중간에 나가도 이어서 풀 수 있어요.</p>'));
     return card;
   }
 
@@ -849,7 +834,7 @@
     const last = i === total - 1;
     $('[data-next]', nav).textContent = last ? '도전 시작 ▶' : '다음 ▶';
     $('[data-prev]', nav).disabled = i === 0;
-    if (last || !(S.lessonsDone[st.id] || S.settings.unlockAll)) $('[data-skip]', nav).hidden = true;
+    if (last) $('[data-skip]', nav).hidden = true;
     const next = () => {
       if (last) { S.lessonsDone[st.id] = true; save(); startStage(st); }
       else go('stage', { id: st.id, li: i + 1 });
@@ -880,7 +865,7 @@
   };
   function startSession(cfg) {
     SESSION = Object.assign({
-      idx: 0, mistakes: 0, combo: 0, maxCombo: 0, xp: 0, log: [], startedAt: Date.now(), done: false, timer: 0,
+      idx: 0, mistakes: 0, combo: 0, maxCombo: 0, xp: 0, log: [], startedAt: Date.now(), done: false,
     }, cfg);
     go('quiz');
   }
@@ -904,7 +889,7 @@
   }
   function startBoss(w) {
     const pool = w.stages.filter((s) => !s.tutorial).flatMap((s) => s.quiz);
-    startSession({ mode: 'boss', stageId: w.boss.id, worldId: w.id, title: w.boss.title, questions: shuffle(pool).slice(0, 12), timer: 1 });
+    startSession({ mode: 'boss', stageId: w.boss.id, worldId: w.id, title: w.boss.title, questions: shuffle(pool).slice(0, 12) });
   }
   function startReview(qids) {
     const qs = shuffle(qids.map((k) => QINDEX[k]).filter(Boolean)).slice(0, 20);
@@ -1276,10 +1261,10 @@
     hud.appendChild(el('<span class="caption" style="font-variant-numeric:tabular-nums">' + (se.idx + 1) + ' / ' + total + '</span>'));
     if (!isExam) hud.appendChild(el('<span class="combo">' + (se.combo >= 2 ? se.combo + '콤보' : '') + '</span>'));
     const timerEl = el('<span class="timer"></span>');
-    if (se.timer || isExam) hud.appendChild(timerEl);
+    if (isExam) hud.appendChild(timerEl); // 실전 테스트는 걸린 시간만 보여 준다(제한 없음)
     scr.appendChild(el('<div class="stage-head" style="margin-bottom:10px"><span class="caption">' + esc({ stage: '스테이지 도전', boss: '보스전', review: '오답 복습', exam: '실전 테스트' }[se.mode]) + '</span><h1 style="font-size:clamp(22px,4vw,30px)">' + esc(se.title) + '</h1></div>'));
     if (se.mode === 'stage' && !S.seen.quizTip) {
-      const tipEl = el('<div class="tip" style="margin-bottom:14px">' + mascot() + '<div><span class="who">첫 도전 안내</span><div class="lesson-body"><ul><li>답을 고르고 <strong>확인</strong> → 바로 정답과 해설</li><li>목숨 제한 없음: 틀려도 끝까지 풀고, 정답률로 별을 받아요</li><li>틀린 문제는 오답노트에 저장, 중간에 나가도 이어 풀기 가능</li></ul><div class="row"><button class="btn small primary" type="button">알겠어요</button></div></div></div></div>');
+      const tipEl = el('<div class="tip" style="margin-bottom:14px">' + mascot() + '<div><span class="who">첫 도전 안내</span><div class="lesson-body"><ul><li>답을 고르고 <strong>확인</strong> → 바로 정답과 해설</li><li>목숨·제한 시간 없음: 틀려도 끝까지 풀고, 틀린 문제는 오답노트에 저장돼요</li><li>틀린 문제는 오답노트에 저장, 중간에 나가도 이어 풀기 가능</li></ul><div class="row"><button class="btn small primary" type="button">알겠어요</button></div></div></div></div>');
       $('button', tipEl).onclick = () => { S.seen.quizTip = true; save(); tipEl.remove(); };
       scr.appendChild(tipEl);
     }
@@ -1347,7 +1332,7 @@
       (ok ? SFX.ok : SFX.bad)();
       const ansHTML = W.answerIsCode ? '<div class="ans">' + hlInline(W.answerText()) + '</div>' : '<div class="ans">' + esc(String(W.answerText()).replace(/`/g, '')) + '</div>';
       const praise = ['정답!', '좋아요!', '완벽해요!', '바로 그거예요!'];
-      const fb = el('<div class="feedback ' + (ok ? 'ok' : 'bad') + '"><div class="fb-title">' + (ok ? praise[Math.floor(Math.random() * praise.length)] + (se.combo >= 3 ? ' ' + se.combo + '콤보!' : '') : res.timeout ? '시간 초과!' : '아쉬워요') + '</div>' +
+      const fb = el('<div class="feedback ' + (ok ? 'ok' : 'bad') + '"><div class="fb-title">' + (ok ? praise[Math.floor(Math.random() * praise.length)] + (se.combo >= 3 ? ' ' + se.combo + '콤보!' : '') : '아쉬워요') + '</div>' +
         (res.note ? '<div class="lesson-body"><p>' + inl(res.note) + '</p></div>' : '') +
         (ok && !res.loose ? '' : '<div><span class="muted" style="font-size:13px">' + (ok ? (q.type === 'short' ? '정확한 표기' : '정확한 출력') : '정답') + '</span>' + ansHTML + '</div>') +
         (q.explain ? '<div class="lesson-body">' + md(q.explain) + '</div>' : '') + '</div>');
@@ -1370,20 +1355,8 @@
     $('[data-check]', actions).onclick = () => { if (W.ready()) finishQuestion(W.check()); };
     $('[data-giveup]', actions).onclick = () => finishQuestion({ ok: false, given: '(모름)' });
 
-    // 타이머
-    if (se.timer) {
-      let left = q.type === 'output' || q.type === 'order' || q.type === 'match' || q.type === 'blank' || q.type === 'short' ? 45 : 25;
-      timerEl.textContent = '⏱ ' + left + '초';
-      const t = setInterval(() => {
-        // '그만할까요?' 같은 확인창이 떠 있는 동안은 멈춘다: 창을 읽다가 시간 초과로 틀리지 않게
-        if ($('#modal-root').firstChild) return;
-        left--;
-        timerEl.textContent = '⏱ ' + left + '초';
-        timerEl.classList.toggle('low', left <= 5);
-        if (left <= 0) finishQuestion({ ok: false, given: '(시간 초과)', timeout: true });
-      }, 1000);
-      timers.add(t);
-    } else if (isExam) {
+    // 실전 테스트: 걸린 시간 표시
+    if (isExam) {
       const tick = () => {
         const s = Math.floor((Date.now() - se.startedAt) / 1000);
         timerEl.textContent = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -2327,7 +2300,6 @@
       return r;
     }
     p.appendChild(sw('sound', '효과음', '정답·오답·클리어 소리를 들려줘요.'));
-    if (TRACK !== 'bank') p.appendChild(sw('unlockAll', '자유 모드 (모든 스테이지 열기)', '시험이 급할 때 순서와 상관없이 원하는 스테이지로 바로 갈 수 있어요.'));
     const stats = el('<div class="switch"><div><strong>지금까지 푼 문제</strong><div class="desc">정답률은 모든 모드를 합친 값이에요.</div></div><span class="pill lav">' + S.answered + '문제 · 정답률 ' + (S.answered ? Math.round((S.correct / S.answered) * 100) : 0) + '%</span></div>');
     p.appendChild(stats);
     const tut = el('<div class="switch"><div><strong>게임 방법 다시 보기</strong><div class="desc">처음 화면의 안내를 다시 보여줘요.</div></div><button class="btn small" type="button">보기</button></div>');
@@ -2380,7 +2352,7 @@
       },
       {
         t: '시험 직전엔 이것만',
-        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li><strong>요약노트</strong> · 주차별 핵심과 시험 함정을 한 화면에, 검색도 돼요.</li><li><strong>오답노트</strong> · 틀린 문제만 다시 풀어서 0개로.</li><li><strong>실전 테스트</strong> · 범위와 문항 수를 골라 실전처럼.</li><li>별·보스전 규칙은 파이썬과 같아요(목숨 제한 없음). 급하면 설정의 <strong>자유 모드</strong>로 원하는 주차부터.</li></ul>',
+        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li><strong>요약노트</strong> · 주차별 핵심과 시험 함정을 한 화면에, 검색도 돼요.</li><li><strong>오답노트</strong> · 틀린 문제만 다시 풀어서 0개로.</li><li><strong>실전 테스트</strong> · 범위와 문항 수를 골라 실전처럼.</li><li>목숨·제한 시간·잠금이 없어서 급하면 원하는 주차부터 바로 풀어도 돼요.</li></ul>',
       },
     ] : [
       {
@@ -2394,11 +2366,11 @@
       },
       {
         t: '규칙은 간단해요',
-        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li>목숨 제한은 없어요. 틀려도 끝까지 풀 수 있고, 틀린 문제는 오답노트에 모여요.</li><li>정답률 95% 이상이면 <span class="lav">★★★</span>, 80% 이상이면 <span class="lav">★★</span>, 끝까지 풀면 <span class="lav">★</span></li><li>도전 중에 나가도 기록이 저장돼서 이어서 풀 수 있어요.</li><li>연속으로 맞히면 <strong>콤보</strong>로 경험치가 더 쌓이고 레벨이 올라요.</li><li>강의마다 마지막에 <strong>보스전</strong>이 있어요. 제한 시간 안에 풀며 실력을 확인해요.</li></ul>',
+        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li>목숨도 제한 시간도 없어요. 틀려도 끝까지 풀 수 있고, 틀린 문제는 오답노트에 모여요.</li><li>모든 스테이지가 열려 있어서 원하는 곳부터 풀어도 돼요.</li><li>정답률 95% 이상이면 <span class="lav">★★★</span>, 80% 이상이면 <span class="lav">★★</span>, 끝까지 풀면 <span class="lav">★</span></li><li>도전 중에 나가도 기록이 저장돼서 이어서 풀 수 있어요.</li><li>연속으로 맞히면 <strong>콤보</strong>로 경험치가 더 쌓이고 레벨이 올라요.</li><li>강의마다 마지막에 <strong>보스전</strong>이 있어요. 강의 전체에서 무작위 12문제로 실력을 확인해요.</li></ul>',
       },
       {
         t: '시험 직전엔 이것만 기억하세요',
-        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li><strong>요약노트</strong> · 단원별 핵심과 시험 함정을 한 화면에.</li><li><strong>오답노트</strong> · 틀린 문제만 다시 풀어서 0개로 만들기.</li><li><strong>실전 테스트</strong> · 강의 범위를 골라 실전처럼 풀고 점수 확인.</li><li><strong>실습실</strong> · 코드를 직접 고쳐서 실행해 보기.</li><li>시간이 없다면 설정에서 <strong>자유 모드</strong>를 켜고 필요한 단원으로 바로 가세요.</li></ul>',
+        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li><strong>요약노트</strong> · 단원별 핵심과 시험 함정을 한 화면에.</li><li><strong>오답노트</strong> · 틀린 문제만 다시 풀어서 0개로 만들기.</li><li><strong>실전 테스트</strong> · 강의 범위를 골라 실전처럼 풀고 점수 확인.</li><li><strong>실습실</strong> · 코드를 직접 고쳐서 실행해 보기.</li><li>시간이 없다면 지도에서 필요한 단원으로 바로 가세요. 모든 단원이 열려 있어요.</li></ul>',
       },
     ];
     let k = 0;
