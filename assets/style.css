@@ -396,9 +396,6 @@ table.t td code { font-family: var(--f-code); font-size: 13.5px; }
 
 /* ───────── 퀴즈 ───────── */
 .quiz-hud { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.hearts { display: flex; gap: 3px; font-size: 18px; }
-.hearts .on { color: var(--bad); }
-.hearts .off { color: var(--slab); }
 .qbar { flex: 1; min-width: 120px; height: 8px; background: var(--slab); border-radius: 99px; overflow: hidden; }
 .qbar i { display: block; height: 100%; background: var(--lav); transition: width .3s ease; }
 .combo { font-family: var(--f-display); color: var(--lav); font-size: 18px; min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }

@@ -155,7 +155,7 @@
       });
       const boss = {
         id: w.id + '-boss', kind: 'boss', world: w, num: 'BOSS', track: t,
-        title: w.bossTitle || w.lecture + ' 보스전', sub: w.bossSub || '이 강의 전체에서 무작위 출제 · 제한 시간 · 하트 3개',
+        title: w.bossTitle || w.lecture + ' 보스전', sub: w.bossSub || '이 강의 전체에서 무작위 출제 · 제한 시간',
       };
       boss.order = order.length;
       w.boss = boss;
@@ -280,7 +280,6 @@
     ok: () => beep([[660, 0.12], [880, 0.18, 0.1]]),
     bad: () => beep([[196, 0.25, 0, 'square', 0.035]]),
     clear: () => beep([[523, 0.15], [659, 0.15, 0.12], [784, 0.15, 0.24], [1047, 0.35, 0.36]]),
-    fail: () => beep([[392, 0.2], [330, 0.2, 0.18], [262, 0.4, 0.36]]),
   };
 
   /* ───────────── 토스트 · 모달 ───────────── */
@@ -472,7 +471,7 @@
     if (item.kind === 'boss') { startBoss(item.world); return; }
     const r = validResume(item.id);
     if (r) {
-      modal('<h2>풀던 도전이 있어요</h2><p class="muted">' + esc(item.title) + ' · ' + r.idx + ' / ' + r.qids.length + '문제까지 풀었고 하트가 ' + r.hearts + '개 남아 있어요.</p><div class="stack"><button class="btn primary" data-a type="button">이어서 풀기</button><button class="btn" data-b type="button">배우기 카드부터 보기</button><button class="btn ghost" data-c type="button">처음부터 다시 풀기</button></div>', (m, close) => {
+      modal('<h2>풀던 도전이 있어요</h2><p class="muted">' + esc(item.title) + ' · ' + r.idx + ' / ' + r.qids.length + '문제까지 풀었어요.</p><div class="stack"><button class="btn primary" data-a type="button">이어서 풀기</button><button class="btn" data-b type="button">배우기 카드부터 보기</button><button class="btn ghost" data-c type="button">처음부터 다시 풀기</button></div>', (m, close) => {
         $('[data-a]', m).onclick = () => { close(); resumeStage(item); };
         $('[data-b]', m).onclick = () => { close(); go('stage', { id: item.id, li: 0 }); };
         $('[data-c]', m).onclick = () => { close(); delete S.resumes[item.id]; save(); startStage(item); };
@@ -561,7 +560,7 @@
     // 오늘 할 일: 오답 복습, 실전 테스트 추천
     const todo = [];
     Object.keys(S.resumes).filter((id) => STAGE[id] && validResume(id)).map((id) => S.resumes[id]).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 3).forEach((rs) => {
-      todo.push({ t: '풀던 도전: ' + STAGE[rs.stageId].num + '. ' + STAGE[rs.stageId].title, d: rs.idx + ' / ' + rs.qids.length + '문제까지 풀었어요 · 하트 ' + rs.hearts + '개 남음', b: '이어서 풀기', f: () => resumeStage(STAGE[rs.stageId]) });
+      todo.push({ t: '풀던 도전: ' + STAGE[rs.stageId].num + '. ' + STAGE[rs.stageId].title, d: rs.idx + ' / ' + rs.qids.length + '문제까지 풀었어요', b: '이어서 풀기', f: () => resumeStage(STAGE[rs.stageId]) });
     });
     const wc = wrongCount();
     if (wc) todo.push({ t: '오답 ' + wc + '개가 기다려요', d: '틀린 문제만 다시 풀어서 오답노트를 비워 보세요.', b: '오답 복습하기', f: () => startReview(wrongIds()) });
@@ -833,7 +832,7 @@
     const card = el('<section class="panel lesson-card"><div class="lesson-top"><span class="caption">배우기 ' + total + ' / ' + total + ' · 정리</span></div><div class="lesson-progress"><i style="width:100%"></i></div><h2>핵심 정리</h2><div class="lesson-body">' +
       md((st.summary || []).map((x) => '- ' + x).join('\n')) + '</div></section>');
     if (st.traps && st.traps.length) card.appendChild(warnBlock(st.traps.map((x) => '- ' + x).join('\n')));
-    card.appendChild(el('<p class="muted" style="font-size:14px">이 정리는 상단 메뉴의 <strong>요약노트</strong>에서 언제든 다시 볼 수 있어요. 이제 문제 ' + (st.quiz || []).length + '개(약 ' + Math.max(3, Math.round((st.quiz || []).length * 0.6)) + '분)로 확인해 봐요. 하트 ' + heartsFor((st.quiz || []).length) + '개가 모두 사라지기 전에 끝까지 풀면 클리어! 중간에 나가도 이어서 풀 수 있어요.</p>'));
+    card.appendChild(el('<p class="muted" style="font-size:14px">이 정리는 상단 메뉴의 <strong>요약노트</strong>에서 언제든 다시 볼 수 있어요. 이제 문제 ' + (st.quiz || []).length + '개(약 ' + Math.max(3, Math.round((st.quiz || []).length * 0.6)) + '분)로 확인해 봐요. 목숨 제한은 없으니 틀려도 끝까지 풀면 클리어! 중간에 나가도 이어서 풀 수 있어요.</p>'));
     return card;
   }
 
@@ -881,19 +880,16 @@
   };
   function startSession(cfg) {
     SESSION = Object.assign({
-      idx: 0, hearts: Infinity, maxHearts: 0, mistakes: 0, combo: 0, maxCombo: 0, xp: 0, log: [], startedAt: Date.now(), done: false, failed: false, timer: 0,
+      idx: 0, mistakes: 0, combo: 0, maxCombo: 0, xp: 0, log: [], startedAt: Date.now(), done: false, timer: 0,
     }, cfg);
-    SESSION.maxHearts = cfg.maxHearts || (SESSION.hearts === Infinity ? 0 : SESSION.hearts);
     go('quiz');
   }
-  // 문제가 많은 스테이지는 하트도 많이 (20문제까지 5개, 그 위로 4문제당 1개, 최대 9개)
-  const heartsFor = (n) => Math.min(9, Math.max(5, Math.ceil(n / 4)));
   function startStage(st) {
     delete S.resumes[st.id];
     const qs = shuffle(st.quiz.map((q) => q));
-    startSession({ mode: 'stage', stageId: st.id, title: st.title, questions: qs, hearts: heartsFor(qs.length) });
+    startSession({ mode: 'stage', stageId: st.id, title: st.title, questions: qs });
   }
-  // 도전 도중에 나가도 이어서 풀 수 있도록 저장된 기록
+  // 도전 도중에 나가도 이어서 풀 수 있도록 저장된 기록 (예전 저장의 hearts·maxHearts 값은 읽지 않는다)
   function validResume(id) {
     const r = S.resumes[id];
     if (!r || r.stageId !== id || !Array.isArray(r.qids) || !r.qids.every((k) => QINDEX[k])) return null;
@@ -904,11 +900,11 @@
   function resumeStage(st) {
     const r = validResume(st.id);
     if (!r) { startStage(st); return; }
-    startSession({ mode: 'stage', stageId: st.id, title: st.title, questions: r.qids.map((k) => QINDEX[k]), hearts: r.hearts, idx: r.idx, mistakes: r.mistakes, combo: r.combo, maxCombo: r.maxCombo, xp: r.xp, log: r.log, maxHearts: r.maxHearts });
+    startSession({ mode: 'stage', stageId: st.id, title: st.title, questions: r.qids.map((k) => QINDEX[k]), idx: r.idx, mistakes: r.mistakes, combo: r.combo, maxCombo: r.maxCombo, xp: r.xp, log: r.log });
   }
   function startBoss(w) {
     const pool = w.stages.filter((s) => !s.tutorial).flatMap((s) => s.quiz);
-    startSession({ mode: 'boss', stageId: w.boss.id, worldId: w.id, title: w.boss.title, questions: shuffle(pool).slice(0, 12), hearts: 3, timer: 1 });
+    startSession({ mode: 'boss', stageId: w.boss.id, worldId: w.id, title: w.boss.title, questions: shuffle(pool).slice(0, 12), timer: 1 });
   }
   function startReview(qids) {
     const qs = shuffle(qids.map((k) => QINDEX[k]).filter(Boolean)).slice(0, 20);
@@ -1276,11 +1272,6 @@
     const isExam = se.mode === 'exam';
 
     const hud = el('<div class="quiz-hud"></div>');
-    if (se.maxHearts) {
-      let hs = '<div class="hearts" aria-label="남은 하트 ' + se.hearts + '개">';
-      for (let i = 0; i < se.maxHearts; i++) hs += '<span class="' + (i < se.hearts ? 'on' : 'off') + '">♥</span>';
-      hud.appendChild(el(hs + '</div>'));
-    }
     hud.appendChild(el('<div class="qbar" aria-hidden="true"><i style="width:' + Math.round((se.idx / total) * 100) + '%"></i></div>'));
     hud.appendChild(el('<span class="caption" style="font-variant-numeric:tabular-nums">' + (se.idx + 1) + ' / ' + total + '</span>'));
     if (!isExam) hud.appendChild(el('<span class="combo">' + (se.combo >= 2 ? se.combo + '콤보' : '') + '</span>'));
@@ -1288,7 +1279,7 @@
     if (se.timer || isExam) hud.appendChild(timerEl);
     scr.appendChild(el('<div class="stage-head" style="margin-bottom:10px"><span class="caption">' + esc({ stage: '스테이지 도전', boss: '보스전', review: '오답 복습', exam: '실전 테스트' }[se.mode]) + '</span><h1 style="font-size:clamp(22px,4vw,30px)">' + esc(se.title) + '</h1></div>'));
     if (se.mode === 'stage' && !S.seen.quizTip) {
-      const tipEl = el('<div class="tip" style="margin-bottom:14px">' + mascot() + '<div><span class="who">첫 도전 안내</span><div class="lesson-body"><ul><li>답을 고르고 <strong>확인</strong> → 바로 정답과 해설</li><li><span style="color:var(--bad)">♥</span> ' + se.maxHearts + '개: 틀리면 하나씩 줄어요</li><li>틀린 문제는 오답노트에 저장, 중간에 나가도 이어 풀기 가능</li></ul><div class="row"><button class="btn small primary" type="button">알겠어요</button></div></div></div></div>');
+      const tipEl = el('<div class="tip" style="margin-bottom:14px">' + mascot() + '<div><span class="who">첫 도전 안내</span><div class="lesson-body"><ul><li>답을 고르고 <strong>확인</strong> → 바로 정답과 해설</li><li>목숨 제한 없음: 틀려도 끝까지 풀고, 정답률로 별을 받아요</li><li>틀린 문제는 오답노트에 저장, 중간에 나가도 이어 풀기 가능</li></ul><div class="row"><button class="btn small primary" type="button">알겠어요</button></div></div></div></div>');
       $('button', tipEl).onclick = () => { S.seen.quizTip = true; save(); tipEl.remove(); };
       scr.appendChild(tipEl);
     }
@@ -1297,7 +1288,7 @@
     const card = el('<section class="panel qcard"><div class="row between"><span class="qtype">' + typeLabel(q) + '</span><span class="pill">' + esc(q.stage.world.lecture + ' · ' + q.stage.num + '. ' + q.stage.title) + '</span></div><div class="qtext">' + inl(q.q || DEFAULT_Q[q.type] || '') + '</div></section>');
     if (q.code && q.type !== 'blank') card.appendChild(codeBlock(q.code, { lab: false }));
     const fbSlot = el('<div></div>');
-    const giveLabel = isExam ? '모르겠어요 (넘기기)' : se.maxHearts ? '정답 보기 (♥ -1)' : '정답 보기';
+    const giveLabel = isExam ? '모르겠어요 (넘기기)' : '정답 보기';
     const actions = el('<div class="qactions sticky-bar"><span class="hint-text"></span><button class="btn ghost small" data-giveup type="button">' + giveLabel + '</button><button class="btn primary" data-check type="button" disabled>확인</button></div>');
     let W;
     const onChange = () => { $('[data-check]', actions).disabled = !W.ready(); };
@@ -1340,14 +1331,13 @@
       } else {
         se.combo = 0;
         se.mistakes++;
-        if (se.hearts !== Infinity) se.hearts--;
         const w = S.wrong[q.qid] || { n: 0 };
         S.wrong[q.qid] = { n: w.n + 1, t: Date.now() };
       }
       if (se.mode === 'stage') {
-        if (se.hearts === 0 || se.idx + 1 >= total) delete S.resumes[se.stageId];
+        if (se.idx + 1 >= total) delete S.resumes[se.stageId];
         else S.resumes[se.stageId] = {
-          t: Date.now(), stageId: se.stageId, qids: se.questions.map((x) => x.qid), idx: se.idx + 1, hearts: se.hearts, maxHearts: se.maxHearts,
+          t: Date.now(), stageId: se.stageId, qids: se.questions.map((x) => x.qid), idx: se.idx + 1,
           mistakes: se.mistakes, combo: se.combo, maxCombo: se.maxCombo, xp: se.xp, log: se.log,
         };
       }
@@ -1362,20 +1352,16 @@
         (ok && !res.loose ? '' : '<div><span class="muted" style="font-size:13px">' + (ok ? (q.type === 'short' ? '정확한 표기' : '정확한 출력') : '정답') + '</span>' + ansHTML + '</div>') +
         (q.explain ? '<div class="lesson-body">' + md(q.explain) + '</div>' : '') + '</div>');
       fbSlot.appendChild(fb);
-      const status = ok ? '경험치 획득!' : se.hearts !== Infinity ? '하트 ' + se.hearts + '개 남음 · 오답노트에 저장했어요' : '오답노트에 저장했어요';
-      actions.innerHTML = '<span class="hint-text">' + status + '</span><button class="btn primary" data-next type="button">' + (se.hearts === 0 || se.idx + 1 >= total ? '결과 보기' : '계속 ▶') + '</button>';
+      const status = ok ? '경험치 획득!' : '오답노트에 저장했어요';
+      actions.innerHTML = '<span class="hint-text">' + status + '</span><button class="btn primary" data-next type="button">' + (se.idx + 1 >= total ? '결과 보기' : '계속 ▶') + '</button>';
       $('[data-next]', actions).onclick = advance;
       $('[data-next]', actions).focus();
       renderTop();
-      // 헤더 하트 갱신
-      const hearts = $('.hearts', hud);
-      if (hearts) $$('span', hearts).forEach((s, i) => { s.className = i < se.hearts ? 'on' : 'off'; });
       const combo = $('.combo', hud);
       if (combo) combo.textContent = se.combo >= 2 ? se.combo + '콤보' : '';
       fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     function advance() {
-      if (se.hearts === 0) { se.failed = true; endSession(); return; }
       se.idx++;
       if (se.idx >= total) { endSession(); return; }
       render();
@@ -1389,7 +1375,7 @@
       let left = q.type === 'output' || q.type === 'order' || q.type === 'match' || q.type === 'blank' || q.type === 'short' ? 45 : 25;
       timerEl.textContent = '⏱ ' + left + '초';
       const t = setInterval(() => {
-        // '그만할까요?' 같은 확인창이 떠 있는 동안은 멈춘다: 창을 읽다가 시간 초과로 하트를 잃지 않게
+        // '그만할까요?' 같은 확인창이 떠 있는 동안은 멈춘다: 창을 읽다가 시간 초과로 틀리지 않게
         if ($('#modal-root').firstChild) return;
         left--;
         timerEl.textContent = '⏱ ' + left + '초';
@@ -1428,22 +1414,19 @@
     const total = se.questions.length;
     touchStreak();
     if (se.mode === 'stage' || se.mode === 'boss') {
-      const cleared = !se.failed;
-      let stars = 0;
-      if (cleared) {
-        if (se.mode === 'stage') { const acc = se.correct / total; stars = acc >= 0.95 ? 3 : acc >= 0.8 ? 2 : 1; }
-        else stars = se.hearts >= 3 ? 3 : se.hearts === 2 ? 2 : 1;
-      }
+      // 목숨 제한이 없으므로 끝까지 풀면 항상 클리어, 별은 스테이지·보스전 모두 정답률로 매긴다
+      const acc = se.correct / total;
+      const stars = acc >= 0.95 ? 3 : acc >= 0.8 ? 2 : 1;
       const old = rec(se.stageId);
       let bonus = 0;
-      if (cleared && !old.cleared) bonus += se.mode === 'boss' ? 100 : 30;
+      if (!old.cleared) bonus += se.mode === 'boss' ? 100 : 30;
       if (stars > (old.stars || 0)) bonus += (stars - (old.stars || 0)) * 10;
       se.bonus = bonus;
       se.stars = stars;
-      se.firstClear = cleared && !old.cleared;
-      S.stages[se.stageId] = { cleared: !!old.cleared || cleared, stars: Math.max(old.stars || 0, stars), best: Math.max(old.best || 0, Math.round((se.correct / total) * 100)) };
+      se.firstClear = !old.cleared;
+      S.stages[se.stageId] = { cleared: true, stars: Math.max(old.stars || 0, stars), best: Math.max(old.best || 0, Math.round((se.correct / total) * 100)) };
       addXP(se.xp + bonus);
-      (cleared ? SFX.clear : SFX.fail)();
+      SFX.clear();
     } else if (se.mode === 'exam') {
       se.score = Math.round((se.correct / total) * 100);
       S.exams.unshift({ d: Date.now(), score: se.score, n: total, c: se.correct, sec: Math.round((Date.now() - se.startedAt) / 1000), w: se.worldIds, t: TRACK });
@@ -1488,21 +1471,22 @@
     const acc = Math.round((se.correct / total) * 100);
     const wrapper = el('<section class="result"></section>');
     if (se.mode === 'stage' || se.mode === 'boss') {
-      const cleared = !se.failed;
       const st = STAGE[se.stageId];
       if (se.mode === 'stage') scr.appendChild(el(stageHeader(st, 'result')));
       let stars = '<div class="big-stars" aria-label="별 ' + se.stars + '개">';
       for (let i = 0; i < 3; i++) stars += '<span class="' + (i < se.stars ? 'on' : '') + '">★</span>';
       wrapper.appendChild(el('<div>' + mascot('avatar') + '</div>'));
-      wrapper.appendChild(el('<h1>' + (cleared ? (se.mode === 'boss' ? '보스 격파!' : '스테이지 클리어!') : '하트가 모두 떨어졌어요') + '</h1>'));
+      wrapper.appendChild(el('<h1>' + (se.mode === 'boss' ? '보스 격파!' : '스테이지 클리어!') + '</h1>'));
       wrapper.appendChild(el(stars + '</div>'));
-      wrapper.appendChild(el('<p class="muted" style="max-width:46ch">' + (cleared
-        ? (se.stars === 3 ? '하나도 안 틀렸어요. 이 범위는 시험에 나와도 문제없어요!' : '클리어! 틀린 문제는 오답노트에 모아뒀어요. 한 번 더 도전하면 별을 더 모을 수 있어요.')
-        : '괜찮아요. 틀린 문제의 해설을 읽고 다시 도전해 봐요. 배우기 카드를 한 번 더 보는 것도 좋아요.') + '</p>'));
+      wrapper.appendChild(el('<p class="muted" style="max-width:46ch">' + (se.correct === se.log.length
+        ? '하나도 안 틀렸어요. 이 범위는 시험에 나와도 문제없어요!'
+        : se.stars === 1
+          ? '끝까지 풀었어요! 틀린 문제의 해설을 읽고 다시 도전해 봐요. 배우기 카드를 한 번 더 보는 것도 좋아요.'
+          : '클리어! 틀린 문제는 오답노트에 모아뒀어요. 한 번 더 도전하면 별을 더 모을 수 있어요.') + '</p>'));
       wrapper.appendChild(el('<div class="result-stats"><div class="stat"><b>' + se.correct + '/' + se.log.length + '</b><span>정답</span></div><div class="stat"><b>' + se.maxCombo + '</b><span>최대 콤보</span></div><div class="stat"><b>+' + (se.xp + se.bonus) + '</b><span>XP</span></div></div>'));
       const btns = el('<div class="row" style="justify-content:center"></div>');
       const nxt = nextItemAfter(se.stageId);
-      if (cleared && nxt) {
+      if (nxt) {
         const b = el('<button class="btn primary" type="button">다음: ' + esc(nxt.kind === 'boss' ? nxt.title : nxt.num + '. ' + nxt.title) + ' ▶</button>');
         b.onclick = () => openItem(nxt);
         btns.appendChild(b);
@@ -1513,7 +1497,7 @@
         rv.onclick = () => startReview(wrongIds);
         btns.appendChild(rv);
       }
-      const again = el('<button class="btn' + (cleared ? '' : ' primary') + '" type="button">다시 도전</button>');
+      const again = el('<button class="btn" type="button">다시 도전</button>');
       again.onclick = () => (se.mode === 'boss' ? startBoss(STAGE[se.stageId].world) : startStage(st));
       btns.appendChild(again);
       if (se.mode === 'stage') {
@@ -2396,7 +2380,7 @@
       },
       {
         t: '시험 직전엔 이것만',
-        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li><strong>요약노트</strong> · 주차별 핵심과 시험 함정을 한 화면에, 검색도 돼요.</li><li><strong>오답노트</strong> · 틀린 문제만 다시 풀어서 0개로.</li><li><strong>실전 테스트</strong> · 범위와 문항 수를 골라 실전처럼.</li><li>하트·별·보스전 규칙은 파이썬과 같아요. 급하면 설정의 <strong>자유 모드</strong>로 원하는 주차부터.</li></ul>',
+        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li><strong>요약노트</strong> · 주차별 핵심과 시험 함정을 한 화면에, 검색도 돼요.</li><li><strong>오답노트</strong> · 틀린 문제만 다시 풀어서 0개로.</li><li><strong>실전 테스트</strong> · 범위와 문항 수를 골라 실전처럼.</li><li>별·보스전 규칙은 파이썬과 같아요(목숨 제한 없음). 급하면 설정의 <strong>자유 모드</strong>로 원하는 주차부터.</li></ul>',
       },
     ] : [
       {
@@ -2410,7 +2394,7 @@
       },
       {
         t: '규칙은 간단해요',
-        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li>스테이지 도전에는 <span style="color:var(--bad)">♥</span> 하트가 5개 이상(문제가 많으면 더 많이) 있어요. 다 잃으면 다시 도전!</li><li>정답률 95% 이상이면 <span class="lav">★★★</span>, 80% 이상이면 <span class="lav">★★</span>, 끝까지 버티면 <span class="lav">★</span></li><li>도전 중에 나가도 기록이 저장돼서 이어서 풀 수 있어요.</li><li>연속으로 맞히면 <strong>콤보</strong>로 경험치가 더 쌓이고 레벨이 올라요.</li><li>강의마다 마지막에 <strong>보스전</strong>이 있어요. 제한 시간과 하트 3개로 실력을 확인해요.</li></ul>',
+        b: '<ul style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li>목숨 제한은 없어요. 틀려도 끝까지 풀 수 있고, 틀린 문제는 오답노트에 모여요.</li><li>정답률 95% 이상이면 <span class="lav">★★★</span>, 80% 이상이면 <span class="lav">★★</span>, 끝까지 풀면 <span class="lav">★</span></li><li>도전 중에 나가도 기록이 저장돼서 이어서 풀 수 있어요.</li><li>연속으로 맞히면 <strong>콤보</strong>로 경험치가 더 쌓이고 레벨이 올라요.</li><li>강의마다 마지막에 <strong>보스전</strong>이 있어요. 제한 시간 안에 풀며 실력을 확인해요.</li></ul>',
       },
       {
         t: '시험 직전엔 이것만 기억하세요',
